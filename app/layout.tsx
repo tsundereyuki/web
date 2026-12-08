@@ -6,6 +6,7 @@ import RouteShell from "./components/layout/route-shell";
 import favicon from "./icon.png";
 import DeferredFonts from "./components/layout/deferred-fonts";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
+import { Analytics } from "@vercel/analytics/next";
 import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
@@ -49,6 +50,7 @@ export default function RootLayout({
             <RouteShell>{children}</RouteShell>
           </TooltipProvider>
         </AnimateUIProvider>
+        <Analytics />
         <Script
           defer
           src="/hub/p.js"
