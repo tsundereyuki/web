@@ -1,0 +1,11 @@
+{
+  "title": "Status",
+  "pages": [
+    "index",
+    "live-status",
+    "spotify-widget",
+    "github-showcase",
+    "status-icon",
+    "widget-preloads"
+  ]
+}

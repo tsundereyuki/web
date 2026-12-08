@@ -16,7 +16,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
     { name: "YouTube", url: "https://www.youtube.com/" },
     { name: "Gmail", url: "https://mail.google.com/" },
     { name: "ChatGPT", url: "https://chatgpt.com/" },
-    { name: "Spotify", url: "https://open.spotify.com/" },
     { name: "Rynnie", url: "/" },
   ],
 };

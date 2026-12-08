@@ -25,7 +25,7 @@ test("shortcuts reject executable URLs and credentials", () => {
   }
   for (const url of [
     "/",
-    "/listen",
+    "/developing",
     "https://example.com",
     "http://localhost:3001/",
   ]) {

@@ -103,23 +103,23 @@ test("Live browser requests bypass caching while sharing in-flight polls", async
     finish = resolve;
   });
   const fetchMock = context.mock.method(globalThis, "fetch", () => upstream);
-  const first = requestWidget("/test/live-spotify", { cache: "no-store" });
-  const overlapping = requestWidget("/test/live-spotify", {
+  const first = requestWidget("/test/live-widget", { cache: "no-store" });
+  const overlapping = requestWidget("/test/live-widget", {
     cache: "no-store",
   });
   assert.equal(first, overlapping);
   assert.equal(fetchMock.mock.calls.length, 1);
   assert.equal(fetchMock.mock.calls[0].arguments[1]?.cache, "no-store");
-  finish(Response.json({ spotify: { title: "First song" } }));
+  finish(Response.json({ widget: { title: "First value" } }));
   await first;
 
   fetchMock.mock.mockImplementation(async () =>
-    Response.json({ spotify: { title: "Next song" } }),
+    Response.json({ widget: { title: "Next value" } }),
   );
-  const next = await requestWidget<{ spotify: { title: string } }>(
-    "/test/live-spotify",
+  const next = await requestWidget<{ widget: { title: string } }>(
+    "/test/live-widget",
     { cache: "no-store" },
   );
   assert.equal(fetchMock.mock.calls.length, 2);
-  assert.equal(next.spotify.title, "Next song");
+  assert.equal(next.widget.title, "Next value");
 });

@@ -18,7 +18,7 @@ export function normalizeRepos(value: unknown): Repo[] {
       name: readString(repo, "name") || "Untitled repository",
       description:
         readString(repo, "description") || "A project from my GitHub profile.",
-      url: readString(repo, "html_url") || "https://github.com/rnnve",
+      url: readString(repo, "html_url") || "https://github.com/tsundereyuki",
       language: readString(repo, "language"),
       stars:
         typeof repo.stargazers_count === "number" ? repo.stargazers_count : 0,
@@ -38,41 +38,57 @@ export function normalizeRepos(value: unknown): Repo[] {
     .slice(0, 4);
 }
 
-function activityLevel(count: number) {
-  if (count === 0) return 0;
-  if (count < 2) return 1;
-  if (count < 4) return 2;
-  if (count < 7) return 3;
-  return 4;
-}
-
-export function activityCells(value: unknown) {
-  const eventCounts = new Map<string, number>();
+// Build complete Sunday–Saturday columns around the current UTC calendar year.
+export function activityCells(value: unknown, now = new Date()) {
+  const year = now.getUTCFullYear();
+  const counts = new Map<string, { count: number; level: number }>();
   if (Array.isArray(value)) {
-    for (const event of value) {
-      if (!isRecord(event)) continue;
-      const createdAt = readString(event, "created_at");
-      if (!createdAt) continue;
-      const day = createdAt.slice(0, 10);
-      const payload = isRecord(event.payload) ? event.payload : {};
-      const weight =
-        readString(event, "type") === "PushEvent" &&
-        typeof payload.size === "number"
-          ? Math.max(1, payload.size)
-          : 1;
-      eventCounts.set(day, (eventCounts.get(day) ?? 0) + weight);
+    for (const day of value) {
+      if (
+        !isRecord(day) ||
+        typeof day.date !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
+        typeof day.count !== "number" ||
+        !Number.isFinite(day.count) ||
+        day.count < 0
+      )
+        continue;
+      counts.set(day.date, {
+        count: Math.floor(day.count),
+        level: 0,
+      });
     }
   }
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const start = new Date(today);
-  start.setDate(start.getDate() - today.getDay() - 41 * 7);
-  return Array.from({ length: 42 * 7 }, (_, index) => {
-    const date = new Date(start);
-    date.setDate(start.getDate() + index);
+  const peak = Math.max(
+    0,
+    ...[...counts]
+      .filter(
+        ([date]) =>
+          date.startsWith(`${year}-`) && date <= now.toISOString().slice(0, 10),
+      )
+      .map(([, day]) => day.count),
+  );
+  for (const day of counts.values()) {
+    day.level =
+      day.count === 0
+        ? 0
+        : Math.max(1, Math.ceil((day.count / Math.max(1, peak)) * 4));
+  }
+  const start = new Date(Date.UTC(year, 0, 1));
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+  const end = new Date(Date.UTC(year, 11, 31));
+  end.setUTCDate(end.getUTCDate() + 6 - end.getUTCDay());
+  const today = now.toISOString().slice(0, 10);
+  const length = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+  return Array.from({ length }, (_, index) => {
+    const date = new Date(start.getTime() + index * 86400000);
     const key = date.toISOString().slice(0, 10);
-    const count = eventCounts.get(key) ?? 0;
-    const level = activityLevel(count);
-    return { key, count, level };
+    const inYear = date.getUTCFullYear() === year;
+    const future = key > today;
+    const { count, level } =
+      inYear && !future
+        ? (counts.get(key) ?? { count: 0, level: 0 })
+        : { count: 0, level: 0 };
+    return { key, count, level, inYear, future };
   });
 }

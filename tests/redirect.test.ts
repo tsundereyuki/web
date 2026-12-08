@@ -29,7 +29,7 @@ test("redirect destinations reject executable schemes, credentials, and ambiguou
   for (const value of [
     undefined,
     "",
-    "/listen",
+    "/developing",
     "//example.com",
     "example.com",
     "javascript:alert(1)",

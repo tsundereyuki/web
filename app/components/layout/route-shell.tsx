@@ -4,18 +4,22 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-// The new-tab route never imports the portfolio's animations or widgets.
+// Standalone routes never import the portfolio's animations or widgets.
 const PortfolioShell = dynamic(() => import("./portfolio-shell"));
 
 export default function RouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/newtab" || pathname === "/nt") return children;
-  if (
+  const standalone =
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/") ||
+    pathname === "/_nf" ||
+    pathname === "/nf" ||
+    pathname === "/newtab" ||
+    pathname === "/nt" ||
     pathname === "/redirect" ||
     pathname.startsWith("/redirect/") ||
     pathname === "/r" ||
-    pathname.startsWith("/r/")
-  )
-    return children;
-  return <PortfolioShell>{children}</PortfolioShell>;
+    pathname.startsWith("/r/");
+
+  return standalone ? children : <PortfolioShell>{children}</PortfolioShell>;
 }

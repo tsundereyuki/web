@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 
-export const SITE_URL = "https://rynni.cc";
-export const SITE_NAME = "Rynnie";
+// Canonical production origin for sitemap URLs, canonicals, and robots.
+export const SITE_URL = "https://yuki.in.th";
+export const SITE_NAME = "yuki's site :3";
 
 export type PageContent = {
   title: string;
@@ -21,8 +22,8 @@ export type PublicPageRoute = {
 };
 
 export const HOME_CONTENT: PageContent = {
-  title: "rynnie",
-  description: "Ryn's personal site.",
+  title: "/yuki",
+  description: "yuki's website :3",
 };
 
 // One source for the existing page metadata and the generated images.
@@ -37,33 +38,25 @@ export const PUBLIC_PAGES: readonly PublicPageRoute[] = [
     pattern: "/developing",
     sitemap: { changeFrequency: "weekly", priority: 0.7 },
     load: () => ({
-      title: "Developing · Rynnie",
+      title: "/yuki/developing",
       description:
-        "Rynnie’s GitHub projects, recent activity, and development stack.",
+        "Yuki’s GitHub projects, recent activity, and development stack.",
     }),
   },
   {
     pattern: "/birthday",
     sitemap: { changeFrequency: "yearly", priority: 0.5 },
     load: () => ({
-      title: "Birthday · Rynnie",
-      description: "Counting down to Rynnie’s next birthday on December 31.",
-    }),
-  },
-  {
-    pattern: "/listen",
-    sitemap: { changeFrequency: "daily", priority: 0.5 },
-    load: () => ({
-      title: "Listening · Rynnie",
-      description: "A little look at what Rynnie has been listening to.",
+      title: "/yuki/birthday",
+      description: "Counting down to Yuki’s next birthday on December 31.",
     }),
   },
   {
     pattern: "/ask",
     sitemap: { changeFrequency: "monthly", priority: 0.5 },
     load: () => ({
-      title: "Ask · Rynnie",
-      description: "Send Rynnie an anonymous question.",
+      title: "/yuki/ask",
+      description: "Send me an anonymous question.",
     }),
   },
   {

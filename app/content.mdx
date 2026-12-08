@@ -1,0 +1,29 @@
+import AgeCalculator from "./components/home/age-calculator";
+import Link from "./components/layout/intent-link";
+import { BIRTH_DATE } from "./lib/birthday";
+
+export function ThaiBio({ initialNow }) {
+  return (
+    <>
+      เราอายุ{" "}
+      <strong>
+        <AgeCalculator birthDate={BIRTH_DATE} initialNow={initialNow} /> ปี เป็นนักพัฒนา Semi-Full Stack
+      </strong>{" "}
+      ทำงานเกี่ยวกับ <strong>บอท Discord และเว็บไซต์</strong> เป็นหลัก และออกแบบได้นิดหน่อย ดูโปรเจกต์ส่วนใหญ่ของเราได้ที่{" "}
+      <Link href="/developing">หน้าผลงานและงานพัฒนา</Link>
+    </>
+  );
+}
+
+export function EnglishBio({ initialNow }) {
+  return (
+    <>
+      I'm a{" "}
+      <strong>
+        <AgeCalculator birthDate={BIRTH_DATE} initialNow={initialNow} /> years old Semi-Full Stack Developer
+      </strong>
+      . I mainly build <strong>Discord bots and websites</strong>, with a little design work too. You can find most of my projects on my{" "}
+      <Link href="/developing">Developing page</Link>.
+    </>
+  );
+}

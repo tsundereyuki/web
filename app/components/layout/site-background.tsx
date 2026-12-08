@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Aurora from "../effects/aurora";
-import { DEFAULT_SITE_ACCENT, interpolateAccent } from "@/app/lib/cover-accent";
+import ShapeGrid from "../effects/ShapeGrid";
+import { DEFAULT_SITE_ACCENT } from "@/app/lib/site-accent";
 
 export default function SiteBackground() {
   const [accent, setAccent] = useState(DEFAULT_SITE_ACCENT);
@@ -10,7 +10,7 @@ export default function SiteBackground() {
     const root = document.documentElement;
     const update = () =>
       setAccent(
-        getComputedStyle(root).getPropertyValue("--site-accent").trim() ||
+        root.style.getPropertyValue("--site-accent").trim() ||
           DEFAULT_SITE_ACCENT,
       );
     update();
@@ -21,24 +21,27 @@ export default function SiteBackground() {
     });
     return () => observer.disconnect();
   }, []);
+
   return (
     <div
       className="site-background fixed inset-0 z-0 overflow-hidden pointer-events-none bg-background"
       aria-hidden="true"
     >
-      <Aurora
-        colorStops={
-          accent === DEFAULT_SITE_ACCENT
-            ? ["#ffffff", "#9aa0ad", "#ffffff"]
-            : [accent, interpolateAccent(accent, "#000000", 0.35), accent]
-        }
-        amplitude={1.25}
-        blend={0}
-        height={0.24}
-        speed={2.2}
-        glow={0.6}
-        brightness={0.8}
-        direction="bottom"
+      <ShapeGrid
+        shape="cross"
+        direction="diagonal"
+        lineColor="#2a2734"
+        hoverColor={accent}
+        hoverFillColor={accent}
+        fillOpacity={0.15}
+        cellSize={40}
+        speed={0.5}
+        tiltX={0}
+        tiltY={0}
+        rainbow={false}
+        trail={0.55}
+        twinkle={0.55}
+        clickCascade={false}
       />
     </div>
   );

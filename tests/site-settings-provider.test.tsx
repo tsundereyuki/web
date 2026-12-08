@@ -5,13 +5,13 @@ import { act } from "react";
 import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
 import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import Aurora from "../app/components/effects/aurora";
+import ShapeGrid from "../app/components/effects/ShapeGrid";
 import { createRequire } from "node:module";
 
 const { mock } = createRequire(import.meta.url)("bun:test");
 import { SETTINGS_KEY } from "../app/lib/site-settings";
 
-test("language controls, locale preferences, and accent-driven background work without WebGL", async (context) => {
+test("language controls, locale preferences, and ShapeGrid hover colors follow the site accent", async (context) => {
   const browser = createWindow(
     '<!doctype html><html><body><div id="root"></div></body></html>',
   );
@@ -85,13 +85,13 @@ test("language controls, locale preferences, and accent-driven background work w
   );
   for (const [key, value] of Object.entries(globals))
     Object.defineProperty(globalThis, key, { configurable: true, value });
-  const originalAurora = Aurora;
+  const originalShapeGrid = ShapeGrid;
   const { createRoot } = await import("react-dom/client");
   const root = createRoot(browser.document.getElementById("root")!);
   context.after(async () => {
     await act(async () => root.unmount());
-    mock.module("../app/components/effects/aurora", () => ({
-      default: originalAurora,
+    mock.module("../app/components/effects/ShapeGrid", () => ({
+      default: originalShapeGrid,
     }));
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
@@ -104,7 +104,6 @@ test("language controls, locale preferences, and accent-driven background work w
         <PathnameContext.Provider value="/">
           <PortfolioNavbar />
         </PathnameContext.Provider>
-        <Aurora />
       </SiteSettingsProvider>,
     ),
   );
@@ -115,7 +114,6 @@ test("language controls, locale preferences, and accent-driven background work w
     false,
     "automatic selection must not become an explicit preference",
   );
-  assert.ok(browser.document.querySelector('canvas[aria-hidden="true"]'));
   const toggle = browser.document.querySelector<HTMLButtonElement>(
     'button[aria-controls="site-language-controls"]',
   )!;
@@ -158,10 +156,14 @@ test("language controls, locale preferences, and accent-driven background work w
   });
   assert.equal(browser.document.documentElement.lang, "th");
   assert.equal(url.hash, "#work", "section anchors are preserved");
-  mock.module("../app/components/effects/aurora", () => ({
-    default: ({ colorStops }: { colorStops: string[] }) => (
-      <div data-palette={JSON.stringify(colorStops)} />
-    ),
+  mock.module("../app/components/effects/ShapeGrid", () => ({
+    default: ({
+      hoverColor,
+      hoverFillColor,
+    }: {
+      hoverColor: string;
+      hoverFillColor: string;
+    }) => <div data-palette={JSON.stringify([hoverColor, hoverFillColor])} />,
   }));
   const { default: SiteBackground } =
     await import("../app/components/layout/site-background");
@@ -172,7 +174,7 @@ test("language controls, locale preferences, and accent-driven background work w
         .querySelector("[data-palette]")!
         .getAttribute("data-palette")!,
     );
-  assert.deepEqual(palette(), ["#ffffff", "#9aa0ad", "#ffffff"]);
+  assert.deepEqual(palette(), ["#ededed", "#ededed"]);
   await act(async () => {
     browser.document.documentElement.style.setProperty(
       "--site-accent",
@@ -180,12 +182,12 @@ test("language controls, locale preferences, and accent-driven background work w
     );
     accentChanged();
   });
-  assert.deepEqual(palette(), ["#ff0000", "#a60000", "#ff0000"]);
+  assert.deepEqual(palette(), ["#ff0000", "#ff0000"]);
   await act(async () => {
     browser.document.documentElement.style.removeProperty("--site-accent");
     accentChanged();
   });
-  assert.deepEqual(palette(), ["#ffffff", "#9aa0ad", "#ffffff"]);
+  assert.deepEqual(palette(), ["#ededed", "#ededed"]);
   await act(async () => root.render(null));
   assert.equal(
     disconnected,

@@ -1,0 +1,11 @@
+{
+  "title": "Rynnie Docs",
+  "pages": [
+    "introduction",
+    "---Pages---",
+    "index",
+    "getting-started",
+    "customization",
+    "components"
+  ]
+}

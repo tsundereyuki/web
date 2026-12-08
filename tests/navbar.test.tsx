@@ -15,9 +15,16 @@ test("header preserves portfolio routes without language hashes and the active p
       </SiteSettingsProvider>
     </PathnameContext.Provider>,
   );
-  for (const path of ["/", "/developing", "/listen", "/birthday", "/ask"]) {
+  for (const path of [
+    "/",
+    "/developing",
+    "/birthday",
+    "/ask",
+    "/docs",
+  ]) {
     assert.ok(html.includes(`href="${path}"`));
   }
+  assert.match(html, /aria-label="Docs"/);
   assert.match(
     html,
     /aria-current="page"[^>]*href="\/developing"|href="\/developing"[^>]*aria-current="page"/,
@@ -26,14 +33,8 @@ test("header preserves portfolio routes without language hashes and the active p
   assert.match(html, /aria-label="Primary navigation"/);
   assert.match(html, /aria-label="Developing"/);
   const active = createDocument(html).querySelector('a[aria-current="page"]');
-  assert.equal(
-    active?.querySelector("[data-current-page]")?.textContent,
-    "Developing",
-  );
-  assert.equal(
-    createDocument(html).querySelectorAll("[data-current-page]").length,
-    1,
-  );
+  assert.equal(active?.querySelector("[data-current-page]"), undefined);
+  assert.equal(active?.querySelector("svg")?.getAttribute("aria-hidden"), "true");
   const document = createDocument(html);
   assert.equal(document.querySelectorAll("[data-active-highlight]").length, 1);
   assert.equal(
@@ -56,7 +57,7 @@ test("header preserves portfolio routes without language hashes and the active p
     "Last.fm",
     "Instagram",
     "NameMC",
-    "Mail",
+    "inquiries[at]yuki[dot]in[dot]th",
   ]) {
     assert.ok(socials.querySelector(`[aria-label^="${name} "]`));
   }
@@ -65,7 +66,7 @@ test("header preserves portfolio routes without language hashes and the active p
       'button[aria-controls="site-language-controls"][aria-expanded="false"]',
     ),
   );
-  assert.ok(html.includes('href="https://github.com/rnnve"'));
+  assert.ok(html.includes('href="https://github.com/tsundereyuki"'));
   assert.ok(html.includes('href="https://haunt.gg/rnn"'));
 });
 
@@ -80,7 +81,7 @@ test("shared buttons continue to support links", () => {
   assert.doesNotMatch(link, /<button/);
 });
 
-test("the top navigation shows the home page label on the root route", () => {
+test("the top navigation marks home without a visible label", () => {
   const html = renderToStaticMarkup(
     <PathnameContext.Provider value="/">
       <SiteSettingsProvider>
@@ -90,8 +91,7 @@ test("the top navigation shows the home page label on the root route", () => {
   );
   const active = createDocument(html).querySelector('a[aria-current="page"]');
   assert.equal(active?.getAttribute("href"), "/");
-  assert.equal(
-    active?.querySelector("[data-current-page]")?.textContent,
-    "Home",
-  );
+  assert.equal(active?.getAttribute("aria-label"), "Home");
+  assert.equal(active?.querySelector("[data-current-page]"), undefined);
+  assert.equal(active?.querySelector("svg")?.getAttribute("aria-hidden"), "true");
 });

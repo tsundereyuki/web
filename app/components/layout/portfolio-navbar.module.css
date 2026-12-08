@@ -1,271 +1,280 @@
 .position {
   position: fixed;
   z-index: 60;
-  top: calc(24px + env(safe-area-inset-top, 0px));
-  left: max(24px, env(safe-area-inset-left, 0px));
-  right: max(24px, env(safe-area-inset-right, 0px));
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  animation: navbar-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  gap: 12px;
 }
-
-.rail {
+.rail,
+.socials {
   display: flex;
   align-items: center;
   gap: 2px;
   width: max-content;
   max-width: 100%;
   padding: 4px;
-  border: 1px solid rgb(255 255 255 / 7%);
+  border: 1px solid #ffffff1c;
   border-radius: 12px;
-  background: rgb(22 22 22 / 85%);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: color-mix(in srgb, var(--background) 58%, transparent);
+  box-shadow:
+    inset 0 1px 0 #ffffff0a,
+    0 8px 32px #00000030;
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
 }
-
 .item {
   position: relative;
-  display: flex;
+  display: inline-flex;
   flex: 0 0 32px;
-  cursor: pointer;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0;
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
+  border-radius: 6px;
   color: var(--text-muted);
   text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
   transition:
-    color 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    color 180ms ease,
+    background-color 180ms ease;
 }
-
-.item > svg,
-.icon {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
+.item:hover {
+  color: var(--text);
+  background: var(--surface-hover);
 }
-
 .item[aria-current="page"] {
-  flex: 0 1 auto;
-  width: auto;
-  min-width: 32px;
-  padding-inline: 8px;
   color: var(--site-accent);
+  background: transparent;
 }
-
-.currentLabel {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.item[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--surface-selected);
 }
-
 .item:focus-visible {
   outline: 2px solid var(--site-accent);
   outline-offset: 3px;
 }
-
-.tooltip {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 50%;
-  transform: translate(-50%, -4px);
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--page-background);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 300ms;
-}
-
-.item[aria-current="page"] .tooltip {
-  display: none;
-}
-
-.item:focus-visible .tooltip {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-}
-
-.content {
-  --header-space: calc(88px + env(safe-area-inset-top, 0px));
-  padding-top: var(--header-space);
-}
-
-.content :global(.page-transition-content) {
-  min-height: calc(100svh - var(--header-space));
-}
-
-.content :global(.page-transition-content) > main:not(:global(.home-page)) {
-  padding-top: 32px;
-}
-
-@media (hover: hover) {
-  .item:hover {
-    color: var(--text);
-    background: var(--surface-hover);
-  }
-  .item:hover .tooltip {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, 0);
-  }
-}
-
-.utilities {
-  margin-left: auto;
-  flex-shrink: 0;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.socials {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.languagePanel {
-  animation: page-label-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes navbar-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes page-label-enter {
-  from {
-    opacity: 0;
-    transform: translateX(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@media (max-width: 1023px) {
-  .position {
-    flex-wrap: wrap;
-    top: calc(16px + env(safe-area-inset-top, 0px));
-  }
-  .content {
-    --header-space: calc(144px + env(safe-area-inset-top, 0px));
-  }
-}
-
-@media (max-width: 767px) {
-  .position {
-    left: 16px;
-    right: 16px;
-  }
-  .item:first-child .tooltip {
-    left: 0;
-    transform: translateY(-4px);
-  }
-  .item:last-child .tooltip {
-    right: 0;
-    left: auto;
-    transform: translateY(-4px);
-  }
-  .item:first-child:is(:hover, :focus-visible) .tooltip,
-  .item:last-child:is(:hover, :focus-visible) .tooltip {
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 380px) {
-  .utilities {
-    flex-wrap: wrap;
-  }
-  .content {
-    --header-space: calc(192px + env(safe-area-inset-top, 0px));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .position,
-  .currentLabel,
-  .languagePanel,
-  .item,
-  .tooltip {
-    animation: none;
-    transition: none;
-  }
-}
-
 .item:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  opacity: 0.35;
 }
-
-.navigationGroup {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: 100%;
-  min-width: 0;
-}
-
 .icon {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+.icon svg,
+.item > svg {
+  width: 16px;
+  height: 16px;
 }
 
-.icon svg {
-  width: 18px;
-  height: 18px;
+.label {
+  display: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
+.navItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .activeHighlight {
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--site-accent) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--site-accent) 32%, transparent);
   border-radius: inherit;
-  background: color-mix(in srgb, var(--site-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--site-accent) 15%, transparent);
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--site-accent) 8%, transparent);
   pointer-events: none;
 }
-
+.separator {
+  width: 1px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-inline: 3px;
+  background: #ffffff14;
+}
+.socialItem {
+  flex-basis: 32px;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.socialItem:hover,
+.socialItem:focus-visible {
+  color: var(--site-active-accent, var(--social-brand-color));
+  background: transparent;
+}
+.socialItem > svg {
+  width: 16px;
+  height: 16px;
+}
+.tooltipContent {
+  z-index: 90;
+}
+.navigationGroup {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.utilities {
+  margin-left: auto;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.languagePanel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+}
+.content {
+  --header-space: calc(80px + env(safe-area-inset-top, 0px));
+  padding-top: var(--header-space);
+}
+.content:has(:global(.home-page)) {
+  --header-space: calc(72px + env(safe-area-inset-top, 0px));
+}
+.content :global(.page-transition-content) {
+  min-height: calc(100svh - var(--header-space));
+}
+.content :global(.page-transition-content) > main:not(:global(.home-page)) {
+  padding-top: 32px;
+}
+.content:has(:global(main[data-no-scroll])) {
+  overflow: hidden;
+  height: 100svh;
+  max-height: 100svh;
+  padding-bottom: 0;
+}
+.content:has(:global(main[data-no-scroll])) :global(.page-transition-content) {
+  height: calc(100svh - var(--header-space));
+  min-height: 0;
+  max-height: calc(100svh - var(--header-space));
+  overflow: hidden;
+}
+.content:has(:global(main[data-no-scroll]))
+  :global(.page-transition-content)
+  > main {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  box-sizing: border-box;
+}
 @media (max-width: 767px) {
-  .content {
-    --header-space: calc(192px + env(safe-area-inset-top, 0px));
+  .position {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    left: auto;
+    width: max-content;
   }
+  .navigationGroup {
+    position: fixed;
+    z-index: 60;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    transform: translateX(-50%);
+  }
+  .rail {
+    padding: 4px;
+  }
+  .rail .item {
+    width: 32px;
+    flex-basis: 32px;
+    height: 32px;
+  }
+  .socials {
+    padding: 0;
+    gap: 0;
+    border-radius: 0;
+  }
+  .socialItem {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .socialItem > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .utilities {
+    margin-left: 0;
+  }
+  .languagePanel {
+    top: auto;
+    bottom: calc(100% + 10px);
+    right: 0;
+  }
+  .content {
+    --header-space: calc(64px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  .content:has(:global(main[data-no-scroll])) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    height: 100svh;
+  }
+  .content:has(:global(main[data-no-scroll]))
+    :global(.page-transition-content) {
+    height: calc(
+      100svh - var(--header-space) - 72px - env(safe-area-inset-bottom, 0px)
+    );
+    max-height: calc(
+      100svh - var(--header-space) - 72px - env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+@media (min-width: 768px) {
+  .position {
+    justify-content: center;
+  }
+  .utilities {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .rail .navItem {
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 6px 12px;
+    border-radius: 10px;
+  }
+  .rail .navItem .icon {
+    display: none;
+  }
+  .rail .navItem .label {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+}
+
+.socials {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

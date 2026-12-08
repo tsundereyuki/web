@@ -12,7 +12,7 @@ export function statusCacheHeaders(freshSeconds: number) {
 
 type StatusService = {
   name: string;
-  key: "discord" | "spotify";
+  key: string;
   url: string;
   // Zero disables both the upstream data cache and the response CDN cache.
   freshSeconds: number;
@@ -44,8 +44,8 @@ async function fetchStatus(
     throw new Error(diagnostics.join(";"));
   }
 
-  // A cached Spotify progress value belongs to the upstream response time,
-  // rather than the time this route happens to serve the cached body.
+  // A cached value belongs to the upstream response time, rather than the
+  // time this route happens to serve the cached body.
   const sourceTime = Date.parse(response.headers.get("date") ?? "");
   return {
     status: (await response.json()) as unknown,

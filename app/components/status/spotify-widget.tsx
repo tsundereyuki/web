@@ -1,7 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import { StatusIcon } from "./status-icon";
 import type { SpotifyView } from "@/app/lib/status-types";
@@ -19,6 +18,69 @@ import {
 } from "@/app/lib/lyrics-playback";
 import useTrackLyrics from "@/app/hooks/use-track-lyrics";
 import styles from "./spotify-widget.module.css";
+
+const largestLyricSize = 14;
+const smallestLyricSize = 8;
+
+export function fittedLyricSize(
+  textWidth: number,
+  maxWidth: number,
+  maxSize = largestLyricSize,
+) {
+  if (textWidth <= maxWidth || textWidth <= 0 || maxWidth <= 0) return maxSize;
+  return Math.max(
+    smallestLyricSize,
+    Math.floor((maxSize * maxWidth) / textWidth),
+  );
+}
+
+function LyricLine({
+  text,
+  current = false,
+  center = false,
+  gridRow,
+}: {
+  text: string;
+  current?: boolean;
+  center?: boolean;
+  gridRow: number;
+}) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const fit = () => {
+      const maxWidth = element.clientWidth;
+      if (maxWidth <= 0) return;
+      element.style.fontSize = "";
+      const maxSize =
+        Number.parseFloat(getComputedStyle(element).fontSize) ||
+        largestLyricSize;
+      let size = fittedLyricSize(element.scrollWidth, maxWidth, maxSize);
+      element.style.fontSize = `${size}px`;
+      while (element.scrollWidth > maxWidth && size > smallestLyricSize) {
+        size -= 1;
+        element.style.fontSize = `${size}px`;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    const parent = element.parentElement;
+    if (parent) observer.observe(parent);
+    return () => observer.disconnect();
+  }, [text]);
+  return (
+    <p
+      ref={ref}
+      aria-current={current || undefined}
+      data-center={center || undefined}
+      style={{ gridRow }}
+      title={text}
+    >
+      {text}
+    </p>
+  );
+}
 
 function SpotifyArtwork({ src }: { src: string }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -47,7 +109,6 @@ export default function SpotifyWidget({
   syncedAt?: number;
 }) {
   const { t } = useSiteSettings();
-  const reducedMotion = useReducedMotion();
   const [clock, setClock] = useState(0);
   const [playback, setPlayback] = useState<LyricsPlayback | null>(null);
   useEffect(() => {
@@ -88,6 +149,11 @@ export default function SpotifyWidget({
     0,
     lines.findLastIndex((line) => line.time <= progress),
   );
+  const windowStart =
+    lines.length <= 3
+      ? 0
+      : Math.min(Math.max(0, previewIndex - 1), lines.length - 3);
+  const visibleLines = lines.slice(windowStart, windowStart + 3);
   const artist = spotify.primaryArtist || spotify.artist.split(/,\s+/)[0];
   const title = spotify.isPlaying
     ? spotify.title
@@ -100,18 +166,11 @@ export default function SpotifyWidget({
     lines.length > 0;
 
   return (
-    <motion.section
-      initial={{ opacity: reducedMotion ? 1 : 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeInOut" }}
+    <section
       className={`${styles.card} ${compact ? styles.compact : ""}`}
       aria-labelledby="spotify-widget-title"
     >
       <div className={styles.track}>
-        <div className={styles.artwork}>
-          <SpotifyArtwork src={spotify.artwork} />
-        </div>
         <div className={styles.copy}>
           <h2
             id="spotify-widget-title"
@@ -154,26 +213,21 @@ export default function SpotifyWidget({
             )}
           </h2>
         </div>
+        <div className={styles.artwork}>
+          <SpotifyArtwork src={spotify.artwork} />
+        </div>
       </div>
       {showLyrics && (
-        <div className={styles.preview} key={previewIndex}>
-          {[
-            lines[previewIndex - 1],
-            lines[previewIndex],
-            lines[previewIndex + 1],
-          ].map((line, slot) =>
-            line ? (
-              <p
-                key={slot}
-                aria-current={previewIndex + slot - 1 === index || undefined}
-                data-center={slot === 1 || undefined}
-                style={{ gridRow: slot + 1 }}
-                title={line.text}
-              >
-                {line.text}
-              </p>
-            ) : null,
-          )}
+        <div className={styles.preview} key={windowStart}>
+          {visibleLines.map((line, slot) => (
+            <LyricLine
+              key={`${windowStart}-${line.time}-${slot}`}
+              text={line.text}
+              current={windowStart + slot === index}
+              center={slot === 1}
+              gridRow={slot + 1}
+            />
+          ))}
         </div>
       )}
       {error && (
@@ -181,6 +235,6 @@ export default function SpotifyWidget({
           {error}
         </p>
       )}
-    </motion.section>
+    </section>
   );
 }
