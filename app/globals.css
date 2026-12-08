@@ -116,31 +116,10 @@
     sans-serif;
 }
 
-@keyframes loading-pattern-drift {
-  to {
-    background-position: 34px -34px;
-  }
-}
-
-@keyframes loading-symbol-fill {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
 @keyframes pulse {
   50% {
     opacity: 0.5;
     transform: scale(0.82);
-  }
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -153,31 +132,6 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes equalize {
-  to {
-    height: 25%;
-  }
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -250% 0;
-  }
-}
-
-@keyframes home-dot {
-  50% {
-    opacity: 0.25;
-    transform: translateY(-3px) scale(1.35);
-  }
-}
-
-@keyframes compact-text-scroll {
-  to {
-    transform: translateX(-42%);
   }
 }
 
@@ -198,28 +152,6 @@
     opacity: 0;
     transform: translate(calc(-50% + var(--confetti-x)), 55vh)
       rotate(var(--confetti-rotate));
-  }
-}
-
-@keyframes external-backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes external-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
-}
-
-@keyframes site-waves-drift {
-  from {
-    transform: translate3d(-1%, -1%, 0) scale(1.02);
-  }
-  to {
-    transform: translate3d(1%, 1%, 0) scale(1.04);
   }
 }
 

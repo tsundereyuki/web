@@ -7,10 +7,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
 };
 
 /** Punycode + Unicode hostnames that should open the site in Thai. */
-export const THAI_IDN_HOSTS = [
-  "xn--12c9d9bs.xn--o3cw4h",
-  "ยูกิ.ไทย",
-] as const;
+const THAI_IDN_HOSTS = ["xn--12c9d9bs.xn--o3cw4h", "ยูกิ.ไทย"] as const;
 
 export function languageFromHash(hash: string): Language | null {
   try {

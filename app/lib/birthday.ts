@@ -4,11 +4,7 @@ const BANGKOK_OFFSET = 7 * 60 * 60 * 1_000;
 const DAY = 24 * 60 * 60 * 1_000;
 
 /** Midnight Asia/Bangkok for a calendar day (month is 1–12). */
-export function bangkokMidnight(
-  year: number,
-  month: number,
-  day: number,
-): number {
+function bangkokMidnight(year: number, month: number, day: number): number {
   const mm = String(month).padStart(2, "0");
   const dd = String(day).padStart(2, "0");
   return Date.parse(`${year}-${mm}-${dd}T00:00:00+07:00`);
@@ -38,11 +34,12 @@ export function getBirthdayCountdown(now: number) {
   const birthdayStart = bangkokMidnight(year, 12, 31);
   const birthdayEnd = bangkokMidnight(year + 1, 1, 1);
   const isBirthday = now >= birthdayStart && now < birthdayEnd;
-  const target = now < birthdayStart
-    ? birthdayStart
-    : isBirthday
+  const target =
+    now < birthdayStart
       ? birthdayStart
-      : bangkokMidnight(year + 1, 12, 31);
+      : isBirthday
+        ? birthdayStart
+        : bangkokMidnight(year + 1, 12, 31);
   const remaining = isBirthday
     ? 0
     : Math.max(0, Math.ceil((target - now) / 1_000));

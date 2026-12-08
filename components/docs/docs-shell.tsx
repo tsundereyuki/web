@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { resolveDocsReturn } from "@/app/lib/docs-return";
+
+const noopSubscribe = () => () => {};
 
 export default function DocsShell({
   tree,
@@ -12,13 +14,13 @@ export default function DocsShell({
   tree: PageTree.Root;
   children: ReactNode;
 }) {
-  const [backHref, setBackHref] = useState("/");
-
-  useEffect(() => {
-    setBackHref(
-      resolveDocsReturn(document.referrer, window.location.origin, "/"),
-    );
-  }, []);
+  // The referrer never changes during a visit, so there is nothing to subscribe to.
+  // The server snapshot keeps hydration on "/" until the browser value is known.
+  const backHref = useSyncExternalStore(
+    noopSubscribe,
+    () => resolveDocsReturn(document.referrer, window.location.origin, "/"),
+    () => "/",
+  );
 
   return (
     <DocsLayout

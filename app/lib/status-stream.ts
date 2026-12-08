@@ -3,7 +3,7 @@ import { isRecord } from "./json";
 type Snapshot = { data: unknown; error: string | null; updatedAt: number };
 const initial: Snapshot = { data: null, error: null, updatedAt: 0 };
 
-function statusStream(service: "discord" | "spotify") {
+function statusStream(service: "spotify") {
   const listeners = new Set<() => void>();
   let snapshot = initial;
   let socket: WebSocket | null = null;
@@ -87,5 +87,4 @@ function statusStream(service: "discord" | "spotify") {
   };
 }
 
-export const discordStream = statusStream("discord");
 export const spotifyStream = statusStream("spotify");

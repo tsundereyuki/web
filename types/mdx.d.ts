@@ -1,7 +1,7 @@
 declare module "*.mdx" {
-  import type { ReactElement } from "react";
+  import type { ComponentType, ReactElement } from "react";
 
-  const content: any;
+  const content: ComponentType<Record<string, unknown>>;
   export default content;
 
   export const ThaiBio: (props: { initialNow?: number }) => ReactElement;

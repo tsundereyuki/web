@@ -1,4 +1,4 @@
-export type Activity = {
+type Activity = {
   name?: string;
   type?: string;
   details?: string | null;
@@ -37,17 +37,4 @@ export type SpotifyView = {
   duration: number;
   url: string;
   device: { name: string; type: string } | null;
-};
-export type GitHubView = {
-  login: string;
-  name: string;
-  avatarUrl: string;
-  profileUrl: string;
-  bio: string;
-  location: string;
-  blog: string;
-  repositories: number;
-  followers: number;
-  following: number;
-  joinedAt: string;
 };

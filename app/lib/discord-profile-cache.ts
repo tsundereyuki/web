@@ -29,9 +29,7 @@ function readStorage(): Entry | null {
       typeof saved.savedAt !== "number"
     )
       return null;
-    const profile = normalizeDiscord(
-      "profile" in saved ? saved.profile : null,
-    );
+    const profile = normalizeDiscord("profile" in saved ? saved.profile : null);
     if (!profile) return null;
     return { profile, savedAt: saved.savedAt };
   } catch {
@@ -110,7 +108,7 @@ export function clearDiscordProfileCache() {
   if (typeof window !== "undefined") window.clearTimeout(refreshTimer);
 }
 
-export function refreshDiscordProfile() {
+function refreshDiscordProfile() {
   if (pending) return pending;
   pending = fetch("/api/status")
     .then(async (response) => {
