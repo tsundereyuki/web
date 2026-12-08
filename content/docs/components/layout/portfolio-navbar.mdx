@@ -11,6 +11,10 @@ Primary portfolio navigation rail on desktop and dock on mobile.
 
 `app/components/layout/portfolio-navbar.tsx`
 
+## Behavior
+
+Every item shows its icon. Only the current page also shows its label beside the icon; the other pages stay icon-only, with their names in tooltips and `aria-label`, until you switch to them. When you switch pages, the old label closes, the new one opens, and the highlight slides and stretches with them. All three share one spring (Motion), the switch starts on click before the new page renders, and reduced motion makes it instant.
+
 ## Group
 
 Layout

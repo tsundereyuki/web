@@ -79,26 +79,55 @@
 }
 
 .label {
-  display: none;
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+}
+.labelText {
+  display: block;
+  width: max-content;
+  padding-right: 10px;
   font-size: 13px;
   font-weight: 500;
+  line-height: 16px;
   white-space: nowrap;
 }
 
 .navItem {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+}
+/* Pills are a fixed icon box plus the label, which only the current page shows. */
+.rail {
+  position: relative;
+}
+.rail .navItem {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  width: auto;
+  min-width: 32px;
+}
+.rail .navItem .icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
 }
 .activeHighlight {
   position: absolute;
-  inset: 0;
+  top: 4px;
+  left: 0;
+  height: 32px;
   border: 1px solid color-mix(in srgb, var(--site-accent) 32%, transparent);
-  border-radius: inherit;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--site-accent) 15%, transparent);
-  box-shadow: inset 0 1px 0
-    color-mix(in srgb, var(--site-accent) 8%, transparent);
   pointer-events: none;
+}
+/* Before the highlight is measured (first paint, no script), mark the page in place. */
+.rail:not([data-highlight-ready]) .item[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--site-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--site-accent) 15%, transparent);
 }
 .separator {
   width: 1px;
@@ -194,8 +223,6 @@
     padding: 4px;
   }
   .rail .item {
-    width: 32px;
-    flex-basis: 32px;
     height: 32px;
   }
   .socials {
@@ -246,20 +273,6 @@
     position: absolute;
     top: 0;
     right: 0;
-  }
-  .rail .navItem {
-    flex: 0 0 auto;
-    width: auto;
-    height: auto;
-    min-width: 0;
-    padding: 6px 12px;
-    border-radius: 10px;
-  }
-  .rail .navItem .icon {
-    display: none;
-  }
-  .rail .navItem .label {
-    display: block;
   }
 }
 
