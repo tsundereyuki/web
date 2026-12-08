@@ -9,6 +9,7 @@ import {
 import defaultMdxComponents, { createRelativeLink } from "fumadocs-ui/mdx";
 import DocsBackButton from "../../../components/docs/docs-back-button";
 import DocsGithubInfo from "../../../components/docs/docs-github-info";
+import Color from "../../../components/mdx/color";
 import { source } from "../../lib/docs-source";
 
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -28,6 +29,7 @@ export default async function DocumentationPage({ params }: Props) {
             ...defaultMdxComponents,
             a: createRelativeLink(source, page),
             GithubInfo: DocsGithubInfo,
+            Color,
           }}
         />
       </DocsBody>

@@ -25,7 +25,10 @@ export default function LanguageSwitcher(
         setLanguage(next);
       }}
     >
-      <IconLanguage size={16} stroke={1.8} aria-hidden="true" />
+      {/* The navbar's rail sizes items around a fixed 32px icon box. */}
+      <span data-icon-box className="grid size-8 shrink-0 place-items-center">
+        <IconLanguage size={16} stroke={1.8} aria-hidden="true" />
+      </span>
     </Button>
   );
 }

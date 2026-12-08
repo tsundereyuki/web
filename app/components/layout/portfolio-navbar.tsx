@@ -334,11 +334,13 @@ export default function PortfolioNavbar() {
                             )}
                             onClick={() => setMenuOpen(false)}
                           >
-                            <IconLink
-                              size={16}
-                              stroke={1.8}
-                              aria-hidden="true"
-                            />
+                            <span className={styles.icon}>
+                              <IconLink
+                                size={16}
+                                stroke={1.8}
+                                aria-hidden="true"
+                              />
+                            </span>
                           </a>
                         </Button>
                       </TooltipTrigger>
@@ -365,11 +367,13 @@ export default function PortfolioNavbar() {
                               setMenuOpen(false);
                             }}
                           >
-                            <IconBook
-                              size={16}
-                              stroke={1.8}
-                              aria-hidden="true"
-                            />
+                            <span className={styles.icon}>
+                              <IconBook
+                                size={16}
+                                stroke={1.8}
+                                aria-hidden="true"
+                              />
+                            </span>
                           </Link>
                         </Button>
                       </TooltipTrigger>

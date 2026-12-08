@@ -6,7 +6,9 @@ import styles from "./home.module.css";
 import type { loadDiscordProfile } from "./lib/discord-profile";
 import type { DiscordProfile } from "./lib/status-types";
 import { useSiteSettings } from "./components/settings/site-settings-provider";
-import { EnglishBio, ThaiBio } from "./content.mdx";
+import EnglishBio from "./bio/en.mdx";
+import ThaiBio from "./bio/th.mdx";
+import { inlineMdxComponents } from "@/components/mdx/site-components";
 
 function ProfileStatus({
   profile,
@@ -46,9 +48,15 @@ export default function Home({
               <article className={styles.bio}>
                 <p>
                   {language === "th" ? (
-                    <ThaiBio initialNow={initialNow} />
+                    <ThaiBio
+                      initialNow={initialNow}
+                      components={inlineMdxComponents}
+                    />
                   ) : (
-                    <EnglishBio initialNow={initialNow} />
+                    <EnglishBio
+                      initialNow={initialNow}
+                      components={inlineMdxComponents}
+                    />
                   )}
                 </p>
               </article>

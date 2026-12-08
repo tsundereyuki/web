@@ -1,6 +1,6 @@
 ---
 title: Customization
-description: Adjust the accent, logos, projects, and documentation.
+description: Adjust the accent, logos, bio, projects, and documentation.
 ---
 
 ## Accent
@@ -18,6 +18,18 @@ bunx --bun shadcn@latest add @logoforge/github
 ```
 
 Navigation and status widgets use monochrome marks. The technology stack uses color marks. Brands not available in LogoForge retain their existing artwork.
+
+## Bio and colored text
+
+The home bio is markdown: `app/bio/en.mdx` and `app/bio/th.mdx`, one per language. Use `**bold**`, `[links](/developing)`, and the `<color>` tag to color text:
+
+```mdx
+<color>default pink</color>
+<color blue>a named color</color>
+<color value="#ff8800">any CSS color</color>
+```
+
+That renders as <color>default pink</color>, <color blue>a named color</color>, and <color value="#ff8800">any CSS color</color>. Named colors are `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, and `pink` (see `components/mdx/color.tsx`). The tag works in docs pages too.
 
 ## Projects and live data
 
