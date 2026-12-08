@@ -65,6 +65,10 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
     document: browser.document,
     navigator,
     Event: browser.Event,
+    // Motion checks element types when the navbar's popout menu animates.
+    HTMLElement: browser.HTMLElement,
+    SVGElement: browser.SVGElement,
+    Element: browser.Element,
     getComputedStyle: (element: HTMLElement) => element.style,
     MutationObserver: class {
       constructor(callback: () => void) {
@@ -115,24 +119,29 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
     "automatic selection must not become an explicit preference",
   );
   const toggle = browser.document.querySelector<HTMLButtonElement>(
-    'button[aria-controls="site-language-controls"]',
+    'button[aria-controls="site-menu"]',
   )!;
-  const panel = browser.document.getElementById("site-language-controls")!;
+  const menu = () => browser.document.getElementById("site-menu");
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(panel.hidden, true);
+  assert.equal(menu(), null);
   await act(async () => toggle.click());
   assert.equal(toggle.getAttribute("aria-expanded"), "true");
-  assert.equal(panel.hidden, false);
+  assert.ok(menu()?.querySelector('a[href="https://haunt.gg/rnn"]'));
+  assert.ok(menu()?.querySelector('a[href="/docs"]'));
+  assert.ok(menu()?.querySelector("button[data-language-toggle]"));
   await act(async () => toggle.click());
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(panel.hidden, true);
   await act(async () => toggle.click());
-  const english = browser.document.querySelector('button[lang="en"]')!;
+  const toggleLanguage = () =>
+    browser.document.querySelector<HTMLButtonElement>(
+      "button[data-language-toggle]",
+    )!;
+  assert.equal(toggleLanguage().getAttribute("lang"), "en");
   await act(async () => {
-    (english as HTMLButtonElement).click();
+    toggleLanguage().click();
   });
   assert.equal(browser.document.documentElement.lang, "en");
-  assert.equal(english.getAttribute("aria-pressed"), "true");
+  assert.equal(toggleLanguage().getAttribute("lang"), "th");
   assert.equal(JSON.parse(entries.get(SETTINGS_KEY)!).language, "en");
   assert.equal(url.hash, "");
   await act(async () => {
@@ -143,9 +152,8 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
     "en",
     "manual selection overrides the browser locale",
   );
-  const thai = browser.document.querySelector('button[lang="th"]')!;
   await act(async () => {
-    (thai as HTMLButtonElement).click();
+    toggleLanguage().click();
   });
   assert.equal(browser.document.documentElement.lang, "th");
   assert.equal(JSON.parse(entries.get(SETTINGS_KEY)!).language, "th");

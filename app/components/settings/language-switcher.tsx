@@ -1,38 +1,31 @@
 "use client";
 
+import { IconLanguage } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "./site-settings-provider";
 
-export default function LanguageSwitcher() {
-  const { language, setLanguage, t } = useSiteSettings();
+/** One icon button that switches to the other language; its name is announced in that language. */
+export default function LanguageSwitcher(
+  props: React.ComponentProps<typeof Button>,
+) {
+  const { language, setLanguage } = useSiteSettings();
+  const next = language === "th" ? "en" : "th";
+  const name = next === "th" ? "เปลี่ยนเป็นภาษาไทย" : "Switch to English";
   return (
-    <div
-      role="group"
-      aria-label={t("Language", "ภาษา")}
-      className="flex gap-1 rounded-lg border border-border bg-background/90 p-1 text-xs font-semibold backdrop-blur-lg"
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      lang={next}
+      data-language-toggle
+      aria-label={name}
+      {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        setLanguage(next);
+      }}
     >
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        lang="en"
-        aria-pressed={language === "en"}
-        onClick={() => setLanguage("en")}
-        className="h-8 aria-pressed:bg-accent"
-      >
-        English
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        lang="th"
-        aria-pressed={language === "th"}
-        onClick={() => setLanguage("th")}
-        className="h-8 aria-pressed:bg-accent"
-      >
-        ไทย
-      </Button>
-    </div>
+      <IconLanguage size={16} stroke={1.8} aria-hidden="true" />
+    </Button>
   );
 }

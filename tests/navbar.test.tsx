@@ -15,10 +15,10 @@ test("header preserves portfolio routes without language hashes and the active p
       </SiteSettingsProvider>
     </PathnameContext.Provider>,
   );
-  for (const path of ["/", "/developing", "/birthday", "/ask", "/docs"]) {
+  for (const path of ["/", "/developing", "/birthday", "/ask"]) {
     assert.ok(html.includes(`href="${path}"`));
   }
-  assert.match(html, /aria-label="Docs"/);
+  assert.match(html, /aria-label="Show more"/);
   assert.match(
     html,
     /aria-current="page"[^>]*href="\/developing"|href="\/developing"[^>]*aria-current="page"/,
@@ -34,17 +34,11 @@ test("header preserves portfolio routes without language hashes and the active p
   );
   const document = createDocument(html);
   assert.equal(document.querySelectorAll("[data-active-highlight]").length, 1);
-  assert.equal(
-    document.querySelector('[aria-label="Primary navigation"]')
-      ?.nextElementSibling?.id,
-    "site-language-controls",
-  );
+  // The popout menu (socials, docs, language) only mounts once opened.
+  assert.equal(document.getElementById("site-menu"), null);
   const socials = document.querySelector('[aria-label="Social links"]')!;
   assert.equal(socials.children.length, 6);
   assert.equal(socials.parentElement?.parentElement?.tagName, "HEADER");
-  assert.ok(
-    document.getElementById("site-language-controls")?.hasAttribute("hidden"),
-  );
   assert.ok(
     socials.querySelector('a[href="https://www.last.fm/user/iqrfumi"]'),
   );
@@ -60,11 +54,10 @@ test("header preserves portfolio routes without language hashes and the active p
   }
   assert.ok(
     document.querySelector(
-      'button[aria-controls="site-language-controls"][aria-expanded="false"]',
+      'button[aria-controls="site-menu"][aria-expanded="false"]',
     ),
   );
   assert.ok(html.includes('href="https://github.com/tsundereyuki"'));
-  assert.ok(html.includes('href="https://haunt.gg/rnn"'));
 });
 
 test("only the current page shows its label beside the icon", () => {

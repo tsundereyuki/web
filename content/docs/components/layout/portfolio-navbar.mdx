@@ -15,6 +15,8 @@ Primary portfolio navigation rail on desktop and dock on mobile.
 
 Every item shows its icon. Only the current page also shows its label beside the icon; the other pages stay icon-only, with their names in tooltips and `aria-label`, until you switch to them. When you switch pages, the old label closes, the new one opens, and the highlight slides and stretches with them. All three share one spring (Motion), the switch starts on click before the new page renders, and reduced motion makes it instant.
 
+After the pages, a chevron button expands the rail to the right to reveal Socials (opens in a new tab), Docs, and the language toggle. The extra items open their real width with the same spring as the page labels, and the chevron turns to point back. Clicking outside, pressing Escape (which returns focus to the chevron), or choosing a link collapses it; switching language keeps it open.
+
 ## Group
 
 Layout

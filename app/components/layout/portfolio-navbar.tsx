@@ -12,10 +12,10 @@ import {
   IconHomeFilled,
   IconCake,
   IconMailFilled,
-  IconLanguage,
   IconLink,
   IconCode,
   IconBook,
+  IconChevronRight,
 } from "@tabler/icons-react";
 import Link from "./intent-link";
 import { usePathname } from "next/navigation";
@@ -136,9 +136,9 @@ export default function PortfolioNavbar() {
   const reducedMotion = useReducedMotion() ?? false;
   const transition = reducedMotion ? INSTANT : SPRING;
   const rail = useRef<HTMLElement>(null);
-  const [languageVisible, setLanguageVisible] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const group = useRef<HTMLDivElement>(null);
-  const languageButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const pageReady = usePageReady();
   const pathname = usePathname();
   // Rendering the next route can block the main thread for a moment. Switch the
@@ -151,15 +151,14 @@ export default function PortfolioNavbar() {
     pending && pending.from === pathname ? pending.href : pathname;
   const highlight = useRailHighlight(rail, activeHref, reducedMotion);
   useEffect(() => {
-    if (!languageVisible) return;
+    if (!menuOpen) return;
     const dismiss = (event: PointerEvent) => {
-      if (!group.current?.contains(event.target as Node))
-        setLanguageVisible(false);
+      if (!group.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setLanguageVisible(false);
-        languageButton.current?.focus();
+        setMenuOpen(false);
+        menuButton.current?.focus();
       }
     };
     document.addEventListener("pointerdown", dismiss);
@@ -168,7 +167,7 @@ export default function PortfolioNavbar() {
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [languageVisible]);
+  }, [menuOpen]);
   const navItems = [
     { name: t("Home", "หน้าแรก"), href: "/", icon: IconHomeFilled },
     { name: t("Developing", "งานพัฒนา"), href: "/developing", icon: IconCode },
@@ -210,7 +209,7 @@ export default function PortfolioNavbar() {
                       aria-label={name}
                       aria-current={activeHref === href ? "page" : undefined}
                       onClick={(event) => {
-                        setLanguageVisible(false);
+                        setMenuOpen(false);
                         if (
                           event.button === 0 &&
                           !event.metaKey &&
@@ -264,79 +263,30 @@ export default function PortfolioNavbar() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  className={`${styles.item} ${styles.navItem}`}
-                  asChild
-                >
-                  <a
-                    href="https://haunt.gg/rnn"
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={t(
-                      "Socials (opens in a new tab)",
-                      "โซเชียล (เปิดในแท็บใหม่)",
-                    )}
-                  >
-                    <IconLink size={16} stroke={1.8} aria-hidden="true" />
-                  </a>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent
-                side="bottom"
-                sideOffset={9}
-                collisionPadding={8}
-                className={styles.tooltipContent}
-              >
-                {t("Socials", "โซเชียล")}
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  ref={languageButton}
+                  ref={menuButton}
                   variant="ghost"
                   size="icon"
                   className={`${styles.item} ${styles.navItem}`}
                   aria-label={
-                    languageVisible
-                      ? t("Hide language switcher", "ซ่อนตัวเลือกภาษา")
-                      : t("Show language switcher", "แสดงตัวเลือกภาษา")
+                    menuOpen
+                      ? t("Show less", "แสดงน้อยลง")
+                      : t("Show more", "แสดงเพิ่มเติม")
                   }
-                  aria-expanded={languageVisible}
-                  aria-controls="site-language-controls"
-                  onClick={() => setLanguageVisible((value) => !value)}
+                  aria-expanded={menuOpen}
+                  aria-controls="site-menu"
+                  onClick={() => setMenuOpen((open) => !open)}
                 >
-                  <IconLanguage size={16} stroke={1.8} aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent
-                side="bottom"
-                sideOffset={9}
-                collisionPadding={8}
-                className={styles.tooltipContent}
-              >
-                {t("Language", "ภาษา")}
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" asChild>
-                  <Link
-                    href="/docs"
-                    className={`${styles.item} ${styles.navItem}`}
-                    aria-label={t("Docs", "เอกสาร")}
-                    onClick={() => {
-                      rememberDocsReturn(
-                        `${pathname}${window.location.search}`,
-                      );
-                      setLanguageVisible(false);
-                    }}
+                  <motion.span
+                    className={styles.icon}
+                    animate={{ rotate: menuOpen ? 180 : 0 }}
+                    transition={transition}
                   >
-                    <span className={styles.icon}>
-                      <IconBook size={16} stroke={1.8} aria-hidden="true" />
-                    </span>
-                  </Link>
+                    <IconChevronRight
+                      size={16}
+                      stroke={1.8}
+                      aria-hidden="true"
+                    />
+                  </motion.span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent
@@ -345,17 +295,113 @@ export default function PortfolioNavbar() {
                 collisionPadding={8}
                 className={styles.tooltipContent}
               >
-                {t("Docs", "เอกสาร")}
+                {menuOpen
+                  ? t("Show less", "แสดงน้อยลง")
+                  : t("Show more", "แสดงเพิ่มเติม")}
               </TooltipContent>
             </Tooltip>
+            {/* Socials, docs, and language slide out of the rail's right side, opening their real width like the page labels. */}
+            <AnimatePresence initial={false}>
+              {menuOpen && (
+                <motion.div
+                  key="more"
+                  id="site-menu"
+                  role="group"
+                  aria-label={t("More", "เพิ่มเติม")}
+                  className={styles.more}
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: "auto", opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={transition}
+                  onUpdate={keepOnFrameLoop}
+                >
+                  <div className={styles.moreItems}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={`${styles.item} ${styles.navItem}`}
+                          asChild
+                        >
+                          <a
+                            href="https://haunt.gg/rnn"
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={t(
+                              "Socials (opens in a new tab)",
+                              "โซเชียล (เปิดในแท็บใหม่)",
+                            )}
+                            onClick={() => setMenuOpen(false)}
+                          >
+                            <IconLink
+                              size={16}
+                              stroke={1.8}
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="bottom"
+                        sideOffset={9}
+                        collisionPadding={8}
+                        className={styles.tooltipContent}
+                      >
+                        {t("Socials", "โซเชียล")}
+                      </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link
+                            href="/docs"
+                            className={`${styles.item} ${styles.navItem}`}
+                            aria-label={t("Docs", "เอกสาร")}
+                            onClick={() => {
+                              rememberDocsReturn(
+                                `${pathname}${window.location.search}`,
+                              );
+                              setMenuOpen(false);
+                            }}
+                          >
+                            <IconBook
+                              size={16}
+                              stroke={1.8}
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="bottom"
+                        sideOffset={9}
+                        collisionPadding={8}
+                        className={styles.tooltipContent}
+                      >
+                        {t("Docs", "เอกสาร")}
+                      </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <LanguageSwitcher
+                          className={`${styles.item} ${styles.navItem}`}
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="bottom"
+                        sideOffset={9}
+                        collisionPadding={8}
+                        className={styles.tooltipContent}
+                      >
+                        {t("ภาษาไทย", "English")}
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </nav>
-          <div
-            id="site-language-controls"
-            hidden={!languageVisible}
-            className={styles.languagePanel}
-          >
-            <LanguageSwitcher />
-          </div>
         </div>
         <div className={styles.utilities}>
           <SocialLinks />

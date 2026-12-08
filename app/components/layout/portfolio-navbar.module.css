@@ -165,11 +165,19 @@
   flex-shrink: 0;
   max-width: 100%;
 }
-.languagePanel {
-  position: absolute;
-  z-index: 2;
-  top: calc(100% + 8px);
-  right: 0;
+.more {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  /* Room for the focus outline of the revealed items. */
+  margin-block: -4px;
+  padding-block: 4px;
+}
+.moreItems {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
 }
 .content {
   --header-space: calc(80px + env(safe-area-inset-top, 0px));
@@ -241,11 +249,6 @@
   }
   .utilities {
     margin-left: 0;
-  }
-  .languagePanel {
-    top: auto;
-    bottom: calc(100% + 10px);
-    right: 0;
   }
   .content {
     --header-space: calc(64px + env(safe-area-inset-top, 0px));
