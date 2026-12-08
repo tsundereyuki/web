@@ -5,8 +5,9 @@ import {
   DocsDescription,
   DocsPage,
   DocsTitle,
-} from "fumadocs-ui/layouts/flux/page";
+} from "fumadocs-ui/layouts/glass/page";
 import defaultMdxComponents, { createRelativeLink } from "fumadocs-ui/mdx";
+import { APIPage } from "../../../components/docs/api-page";
 import DocsGithubInfo from "../../../components/docs/docs-github-info";
 import Color from "../../../components/mdx/color";
 import { source } from "../../lib/docs-source";
@@ -16,6 +17,19 @@ export default async function DocumentationPage({ params }: Props) {
   const { slug } = await params;
   const page = source.getPage(slug);
   if (!page) notFound();
+
+  if (page.data.type === "openapi") {
+    return (
+      <DocsPage toc={page.data.toc} full>
+        <DocsTitle>{page.data.title}</DocsTitle>
+        <DocsDescription>{page.data.description}</DocsDescription>
+        <DocsBody>
+          <APIPage {...page.data.getOpenAPIPageProps()} />
+        </DocsBody>
+      </DocsPage>
+    );
+  }
+
   const MDX = page.data.body;
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>

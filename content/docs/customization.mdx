@@ -1,23 +1,23 @@
 ---
 title: Customization
-description: Adjust the accent, logos, bio, projects, and documentation.
+description: Change the colors, logos, bio, featured projects, and docs.
 ---
 
-## Accent
+## Colors
 
-The site and docs use one dark theme. Shared design tokens live in `app/globals.css`. The default white accent is used for active navigation and social icons.
+The site and the docs share one dark theme. Its colors are set in `app/globals.css`, with white as the accent for the active navigation item and the social icons.
 
-The portfolio navbar uses shadcn Buttons and Tooltips. Its main navigation has a translucent blurred panel; social icons are presented without a surrounding background panel.
+The navbar is built from shadcn Buttons and Tooltips. The main links sit on a translucent, blurred panel; the social icons have no panel behind them.
 
 ## Brand logos
 
-The LogoForge registry is configured in `components.json`. Local components are stored under `components/logos`.
+Logos come from the LogoForge registry, set up in `components.json`, and are saved under `components/logos`. To add one:
 
 ```bash
 bunx --bun shadcn@latest add @logoforge/github
 ```
 
-Navigation and status widgets use monochrome marks. The technology stack uses color marks. Brands not available in LogoForge retain their existing artwork.
+The navbar and status widgets use single-color logos; the tech stack on Developing uses full-color ones. Brands LogoForge doesn't have keep their existing artwork.
 
 ## Bio and colored text
 
@@ -39,12 +39,12 @@ For a gradient, list two or more colors in `gradient` (named or CSS, each with a
 
 ## Projects and live data
 
-Featured repositories are selected in `app/config/portfolio.ts`. Server routes under `app/api` fetch the Discord profile, GitHub repositories, and contribution data, while the homepage subscribes to live Spotify playback for the now-playing card. Synced lyrics come from Spicy Lyrics, lrc.red, or LRCLIB through the lyrics API; unconfigured providers are skipped.
+Choose the featured repositories in `app/config/portfolio.ts`; they show in the order listed, and an empty list shows the four most recently updated. The routes in `app/api` fetch the Discord profile, GitHub repositories, and contribution data. The home page listens for live Spotify playback for the now-playing card, and the lyrics API tries Spicy Lyrics, lrc.red, then LRCLIB, skipping any source that isn't configured.
 
-Use your own service endpoints and webhook configuration when adapting the site for another profile. Review the README for configuration details.
+If you adapt the site for someone else, point it at your own API and webhooks. The README covers the setup.
 
-## Documentation
+## Docs
 
-Add `.mdx` files under `content/docs`. Each page needs `title` and `description` frontmatter. Headings generate the page table of contents. Update `content/docs/meta.json` to control sidebar order.
+Add `.mdx` files under `content/docs`, each with a `title` and `description` in the frontmatter. Headings become the page outline, and the `meta.json` in each folder sets the sidebar order. Links to other `.mdx` files are turned into docs URLs.
 
-Fumadocs provides the documentation layout and search endpoint at `/api/search`. Relative `.mdx` links resolve to documentation routes.
+Fumadocs draws the docs with its Glass layout and serves search at `/api/search`. The API References pages are generated from the API's OpenAPI spec, set in `app/lib/openapi.ts`.

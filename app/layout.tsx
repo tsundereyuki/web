@@ -53,9 +53,9 @@ export default function RootLayout({
         <Analytics />
         <Script
           defer
-          src="/hub/p.js"
-          data-site="prt_ls8d2qywl0a2v8fhbw5u"
-          data-api="/hub/e"
+          src="https://yuki.in.th/hub/p.js"
+          data-site="prt_ubmv3htp0pks131pcobe"
+          data-api="https://yuki.in.th/hub/e"
         />
       </body>
     </html>

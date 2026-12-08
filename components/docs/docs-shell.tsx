@@ -7,14 +7,15 @@ import {
   type ReactNode,
 } from "react";
 import type * as PageTree from "fumadocs-core/page-tree";
-import { DocsLayout, NavigationPanel } from "fumadocs-ui/layouts/flux";
-import DocsBackButton from "./docs-back-button";
+import { DocsLayout } from "fumadocs-ui/layouts/glass";
 import {
   Sidebar,
+  SidebarDrawer,
   SidebarProvider,
-  SidebarTrigger,
   useSidebar,
-} from "fumadocs-ui/layouts/flux/slots/sidebar";
+  type SidebarProps,
+} from "fumadocs-ui/layouts/glass/slots/sidebar";
+import DocsBackButton from "./docs-back-button";
 import { resolveDocsReturn } from "@/app/lib/docs-return";
 import {
   markSection,
@@ -23,16 +24,23 @@ import {
 
 const noopSubscribe = () => () => {};
 
-// Flux (fumadocs-ui 16.19.4) renders its bottom navigation panel, which holds
-// the sidebar toggle, outside its own sidebar provider, so the toggle throws
-// "Missing SidebarContext". The provider is lifted above the whole layout
-// instead, and the layout's own copy becomes a pass-through.
-const PassThrough = ({ children }: { children?: ReactNode }) => <>{children}</>;
+// Glass renders a sidebar's children below the page tree, so "Back to site"
+// sits at the bottom of the floating sidebar.
+function SidebarWithBack({ children, ...props }: SidebarProps) {
+  return (
+    <Sidebar {...props}>
+      {children}
+      <div className="docs-sidebar-footer">
+        <DocsBackButton />
+      </div>
+    </Sidebar>
+  );
+}
 const sidebarSlots = {
-  root: Sidebar,
-  provider: PassThrough,
-  trigger: SidebarTrigger,
-  useSidebar,
+  main: SidebarWithBack,
+  drawer: SidebarDrawer,
+  provider: SidebarProvider,
+  use: useSidebar,
 };
 
 export default function DocsShell({
@@ -51,9 +59,7 @@ export default function DocsShell({
   );
 
   // Coming from the site, slide the docs in from the right, matching the site's
-  // own page transitions. Only the content container moves: Flux's bottom
-  // panel is fixed, and a transform on its parent would drag it along. The
-  // Web Animations API runs it on the compositor and leaves no transform behind.
+  // own page transitions. The Web Animations API runs it on the compositor and leaves no transform behind.
   const [direction] = useState(() => sectionEntryDirection("docs"));
   useLayoutEffect(() => {
     markSection("docs");
@@ -75,7 +81,7 @@ export default function DocsShell({
   }, [direction]);
 
   return (
-    <SidebarProvider>
+    <div className="docs-root">
       <DocsLayout
         tree={tree}
         nav={{ title: "Rynnie / Docs", url: "/docs" }}
@@ -85,21 +91,15 @@ export default function DocsShell({
           { text: "Website", url: "/", on: "nav" },
           {
             text: "GitHub",
-            url: "https://github.com/rnnve/web",
+            url: "https://github.com/tsundereyuki/web",
             external: true,
             on: "nav",
           },
         ]}
-        containerProps={{ className: "docs-root" }}
         slots={{ sidebar: sidebarSlots }}
-        // "Back to site" sits in the panel's empty left slot (Flux puts section
-        // tabs there, which these docs don't use), beside search and the sidebar.
-        renderNavigationPanel={(props) => (
-          <NavigationPanel {...props} tabDropdown={<DocsBackButton />} />
-        )}
       >
         {children}
       </DocsLayout>
-    </SidebarProvider>
+    </div>
   );
 }

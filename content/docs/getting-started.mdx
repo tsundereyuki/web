@@ -1,38 +1,39 @@
 ---
 title: Getting started
-description: Clone the repository and run it locally with Bun.
+description: Clone the repository and run the site locally with Bun.
 ---
 
 ## Requirements
 
-Use Bun 1.4.4, as specified by the repository, and a current Node.js version compatible with Next.js 16. This project is developed with Node.js 24.
+- Bun `1.4.4`, the version the repository pins.
+- Node.js 24 or another version Next.js 16 supports.
 
-## Install
+## Install and run
 
 ```bash
-git clone https://github.com/rnnve/web.git
+git clone https://github.com/tsundereyuki/web.git
 cd web
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Open `http://localhost:3000`. The documentation is available at `/docs`.
+Open `http://localhost:3000`. These docs are at `/docs`.
 
-## Optional configuration
+## Optional settings
 
-Create `.env.local` for optional server configuration:
+The site runs without any settings. Put any of these in `.env.local` to turn features on:
 
-| Variable                       | Purpose                                                 |
-| ------------------------------ | ------------------------------------------------------- |
-| `GITHUB_TOKEN`                 | Increase GitHub API rate limits with a read-only token. |
-| `SPICYLYRICS_API_KEY`          | Enable the Spicy Lyrics provider.                       |
-| `LRC_RED_CONTACT_EMAIL`        | Identify requests to lrc.red.                           |
-| `ASK_DISCORD_WEBHOOK_URL`      | Set the destination for anonymous questions.            |
-| `BIRTHDAY_DISCORD_WEBHOOK_URL` | Set the destination for birthday wishes.                |
+| Variable                       | What it does                                             |
+| ------------------------------ | -------------------------------------------------------- |
+| `GITHUB_TOKEN`                 | Raises GitHub's rate limit. A read-only token is enough. |
+| `SPICYLYRICS_API_KEY`          | Turns on Spicy Lyrics as a lyrics source.                |
+| `LRC_RED_CONTACT_EMAIL`        | Identifies the site in requests to lrc.red.              |
+| `ASK_DISCORD_WEBHOOK_URL`      | Where anonymous questions are sent.                      |
+| `BIRTHDAY_DISCORD_WEBHOOK_URL` | Where birthday wishes are sent.                          |
 
-Restart the server after changing configuration. Keep credentials out of client code and Git. Configure your own webhook destinations when deploying a copy.
+Restart the server after changing them. Never put these values in client code or commit them. If you deploy your own copy, use your own webhooks.
 
-## Validate changes
+## Before you commit
 
 ```bash
 bun run lint
@@ -41,4 +42,4 @@ bun test
 bun run build
 ```
 
-Read `AGENTS.md` before changing code. The version-specific Next.js guides are bundled in `node_modules/next/dist/docs/`.
+Read `AGENTS.md` before changing code. This version of Next.js differs from older ones, and its guides are in `node_modules/next/dist/docs/`.

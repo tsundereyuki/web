@@ -1,47 +1,47 @@
 ---
 title: Development
-description: Repository details, local scripts, and how to contribute changes.
+description: The repository, tools, scripts, and how to add a docs page.
 ---
 
 ## Repository
 
-This project is maintained on GitHub. Stars and forks below are loaded from the GitHub API.
+The code is on GitHub. The star and fork counts below come live from the GitHub API.
 
-<GithubInfo owner="rnnve" repo="web" />
+<GithubInfo owner="tsundereyuki" repo="web" />
 
-Clone from `https://github.com/rnnve/web.git`. Issues and pull requests go to that repository.
+Clone it from `https://github.com/tsundereyuki/web.git`, and open issues and pull requests there.
 
-## Tooling
+## Tools
 
-| Tool | Notes |
-| ---- | ----- |
-| Bun `1.4.4` | Package manager and test runner (`package.json` `packageManager`) |
-| Next.js `16` | App Router; read `AGENTS.md` and `node_modules/next/dist/docs/` before changing framework code |
-| TypeScript | Prefer `bunx tsc --noEmit` for type checks |
-| ESLint / Prettier | `bun run lint` and `bun run format` |
+| Tool             | Notes                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| Bun `1.4.4`      | Installs packages and runs the tests. The version is pinned in `package.json`.                  |
+| Next.js `16`     | App Router. Read `AGENTS.md` and `node_modules/next/dist/docs/` before changing framework code. |
+| TypeScript       | Check types with `bunx tsc --noEmit`.                                                           |
+| ESLint, Prettier | Run `bun run lint` and `bun run format`.                                                        |
 
-## Common scripts
+## Scripts
 
 ```bash
-bun install --frozen-lockfile
-bun run dev
-bun run lint
-bun test
-bun run build
+bun install --frozen-lockfile  # install exactly what the lockfile lists
+bun run dev                    # start the dev server on port 3000
+bun run lint                   # lint
+bun test                       # run the tests
+bun run build                  # production build
 ```
 
-Profile images under `public/pfp/` regenerate a manifest on `dev` and `build` via `scripts/generate-pfp-manifest.mjs`.
+`dev` and `build` both run `scripts/generate-pfp-manifest.mjs` first, which rebuilds the list of profile pictures in `public/pfp/`.
 
-## Documentation source
+## Adding a docs page
 
-MDX pages live in `content/docs`. Sidebar order is controlled by `content/docs/meta.json`. Search is served from `/api/search`.
+Docs pages are MDX files in `content/docs`, and search is served from `/api/search`.
 
-When you add a page:
+1. Create the `.mdx` file with a `title` and a `description` in its frontmatter.
+2. Add the file name to the `meta.json` in the same folder; that list sets the sidebar order.
+3. Link to the new page from related pages.
 
-1. Create the `.mdx` file with `title` and `description` frontmatter.
-2. List it in `meta.json`.
-3. Link it from related pages when useful.
+The API References section is not written by hand: it is generated from the API's OpenAPI spec at [api.yuki.in.th/openapi.json](https://api.yuki.in.th/openapi.json) when the site builds.
 
-## Optional GitHub token
+## GitHub token
 
-Set `GITHUB_TOKEN` in `.env.local` for higher GitHub API rate limits (status widgets, contribution data, and this repository card). A read-only token is enough. Restart the server after changing environment variables.
+GitHub limits requests made without a token. Set `GITHUB_TOKEN` in `.env.local` to raise that limit for the status widgets, the contribution calendar, and the repository card above. A read-only token is enough. Restart the server after changing it.

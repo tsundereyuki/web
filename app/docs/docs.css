@@ -1,6 +1,9 @@
 @import "tailwindcss" source(none);
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
+/* preset.css leaves out the Glass layout's generated classes. */
+@import "fumadocs-ui/css/generated/glass.css";
+@import "fumadocs-openapi/css/preset.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -32,4 +35,15 @@
 .docs-back-button:hover {
   background: var(--color-fd-accent);
   color: var(--color-fd-accent-foreground);
+}
+
+.docs-sidebar-footer {
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--color-fd-border);
+}
+
+/* Glass renders top-level pages as inline links straight inside the scroll
+   area, so pages under a separator ("Pages") ran together on one line. */
+#nd-sidebar [data-radix-scroll-area-viewport] > div > a {
+  display: flex;
 }
