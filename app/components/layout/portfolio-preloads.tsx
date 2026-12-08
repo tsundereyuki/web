@@ -20,17 +20,27 @@ export default function PortfolioPreloads() {
   const router = useRouter();
 
   useEffect(() => {
-    for (const href of PORTFOLIO_ROUTES) {
-      router.prefetch(href);
+    const warm = () => {
+      for (const href of PORTFOLIO_ROUTES) {
+        router.prefetch(href);
+      }
+
+      preload(GITHUB_STATUS, { as: "fetch", crossOrigin: "anonymous" });
+
+      void import("../../developing/developing");
+
+      void requestWidget(GITHUB_STATUS).catch(() => {
+        // Developing falls back to its empty showcase when GitHub is unavailable.
+      });
+    };
+
+    // Run after the current page has loaded and gone idle, so warming never competes with first paint or input.
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
     }
-
-    preload(GITHUB_STATUS, { as: "fetch", crossOrigin: "anonymous" });
-
-    void import("../../developing/developing");
-
-    void requestWidget(GITHUB_STATUS).catch(() => {
-      // Developing falls back to its empty showcase when GitHub is unavailable.
-    });
+    const id = setTimeout(warm, 2000);
+    return () => clearTimeout(id);
   }, [router]);
 
   return null;

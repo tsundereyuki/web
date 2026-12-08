@@ -1,27 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { IconArrowUpRight } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { useSiteSettings } from "../settings/site-settings-provider";
 
-type PendingLink = {
+export type PendingLink = {
   href: string;
   target: string;
   displayUrl: string;
 };
 
+const loadDialog = () => import("./external-link-dialog");
+// The dialog pulls in Radix and Motion; keep them out of the first load and fetch them once the page is idle.
+const ExternalLinkDialog = dynamic(loadDialog, { ssr: false });
+
 export default function ExternalLinkConfirmation() {
-  const { t } = useSiteSettings();
   const [pendingLink, setPendingLink] = useState<PendingLink | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const handleExternalLink = (event: MouseEvent) => {
@@ -42,6 +36,7 @@ export default function ExternalLinkConfirmation() {
       )
         return;
       event.preventDefault();
+      setMounted(true);
       setPendingLink({
         href: destination.href,
         target: anchor.target,
@@ -50,6 +45,17 @@ export default function ExternalLinkConfirmation() {
     };
     document.addEventListener("click", handleExternalLink);
     return () => document.removeEventListener("click", handleExternalLink);
+  }, []);
+
+  useEffect(() => {
+    // Warm the chunk after load so the first external click opens without a network wait.
+    const warm = () => void loadDialog();
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 5000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(warm, 3000);
+    return () => clearTimeout(id);
   }, []);
 
   const continueToDestination = () => {
@@ -63,55 +69,12 @@ export default function ExternalLinkConfirmation() {
     }
   };
 
+  if (!mounted) return null;
   return (
-    <Dialog
-      open={pendingLink !== null}
-      onOpenChange={(open) => {
-        if (!open) setPendingLink(null);
-      }}
-    >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <span className="mb-1 grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <IconArrowUpRight size={16} aria-hidden="true" />
-          </span>
-          <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            {t("External destination", "ลิงก์ภายนอก")}
-          </p>
-          <DialogTitle>
-            {t("Leave this website?", "ออกจากเว็บไซต์นี้หรือไม่?")}
-          </DialogTitle>
-          <DialogDescription>
-            {t(
-              "You’re about to visit a website outside of Ryn’s personal site.",
-              "คุณกำลังจะไปยังเว็บไซต์ภายนอกเว็บไซต์ส่วนตัวของ Ryn",
-            )}
-          </DialogDescription>
-        </DialogHeader>
-        {pendingLink && (
-          <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/40 px-3 py-2">
-            <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
-              {t("Continue to", "ไปยัง")}
-            </span>
-            <strong className="min-w-0 text-right text-xs font-medium break-all">
-              {pendingLink.displayUrl}
-            </strong>
-          </div>
-        )}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setPendingLink(null)}
-          >
-            {t("Stay here", "อยู่ที่นี่")}
-          </Button>
-          <Button type="button" onClick={continueToDestination}>
-            {t("Continue", "ดำเนินการต่อ")}
-            <IconArrowUpRight size={16} aria-hidden="true" />
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ExternalLinkDialog
+      pendingLink={pendingLink}
+      onCancel={() => setPendingLink(null)}
+      onContinue={continueToDestination}
+    />
   );
 }
