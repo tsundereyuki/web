@@ -1,11 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
 import IntentLink from "@/app/components/layout/intent-link";
 import Color from "./color";
+import Flag from "./flag";
 
 /** Components available to the site's own markdown (the home bio). */
 export const siteMdxComponents = {
   // `<color>` is renamed to `<Color>` at compile time (see remark-color-tag).
   Color,
+  // `<Flag nonbinary />`, `<Flag genderfluid />`: small inline pride flags.
+  Flag,
   // Internal links keep client-side navigation and intent prefetching.
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (
@@ -15,8 +18,16 @@ export const siteMdxComponents = {
     ),
 };
 
-/** Inline markdown: drop the paragraph wrapper so the text can sit inside an existing element. */
+/**
+ * Markdown that sits inside an existing <p> (the home bio): paragraphs can't
+ * nest there, so each one becomes a block <span>. A blank line in the source
+ * still starts a new line, as in normal markdown.
+ */
 export const inlineMdxComponents = {
   ...siteMdxComponents,
-  p: ({ children }: { children?: ReactNode }) => <>{children}</>,
+  p: ({ children }: { children?: ReactNode }) => (
+    <span className="block" data-md-paragraph>
+      {children}
+    </span>
+  ),
 };

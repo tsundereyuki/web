@@ -29,6 +29,11 @@ const nextConfig: NextConfig = {
         hostname: "cdn.discordapp.com",
         pathname: "/avatars/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+        pathname: "/clan-badges/**",
+      },
     ],
   },
   // Preserve navigation headers so Markdown negotiation can leave React requests alone.

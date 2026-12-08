@@ -80,15 +80,20 @@ export default function Developing() {
           </p>
         </header>
         <WidgetPreloads />
-        <div className="grid gap-6">
-          <ContributionGraph
-            contributions={github.contributions}
-            loading={githubLoading}
-          />
-          <div className="grid gap-6 md:grid-cols-2 md:items-start">
-            <SelectedProjects repos={github.repos} loading={githubLoading} />
+        {/*
+          Two columns on desktop: a compact contribution graph with the stack
+          under it, and the projects beside them. The graph's squares follow its
+          width, so half the page keeps it from towering over everything.
+        */}
+        <div className="grid gap-6 md:grid-cols-2 md:items-start">
+          <div className="grid min-w-0 gap-6">
+            <ContributionGraph
+              contributions={github.contributions}
+              loading={githubLoading}
+            />
             <Stacks />
           </div>
+          <SelectedProjects repos={github.repos} loading={githubLoading} />
         </div>
       </FitToHeight>
     </main>

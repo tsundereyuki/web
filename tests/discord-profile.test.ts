@@ -70,13 +70,53 @@ test("the status only counts while a Discord client is connected", () => {
   assert.equal(status({}), "dnd");
 });
 
+test("the Server Tag comes from primaryGuild with a 32px badge URL", () => {
+  const primaryGuild = {
+    identityGuildId: "826970371261464626",
+    identityEnabled: true,
+    tag: "暁山瑞希",
+    badge: "6ec4f917c553b2bee55c1777da752071",
+  };
+  const parsed = normalizeDiscord({
+    success: true,
+    data: { ...profile, primaryGuild },
+  });
+  assert.deepEqual(parsed?.serverTag, {
+    tag: "暁山瑞希",
+    badge:
+      "https://cdn.discordapp.com/clan-badges/826970371261464626/6ec4f917c553b2bee55c1777da752071.png?size=32",
+  });
+  // A cached (already normalized) profile keeps its tag.
+  assert.deepEqual(normalizeDiscord(parsed)?.serverTag, parsed?.serverTag);
+  // Hidden tags, and parts that don't belong in a URL, are dropped.
+  assert.equal(
+    normalizeDiscord({
+      data: {
+        ...profile,
+        primaryGuild: { ...primaryGuild, identityEnabled: false },
+      },
+    })?.serverTag,
+    undefined,
+  );
+  assert.deepEqual(
+    normalizeDiscord({
+      data: { ...profile, primaryGuild: { ...primaryGuild, badge: "../x" } },
+    })?.serverTag,
+    { tag: "暁山瑞希" },
+  );
+  assert.equal(
+    normalizeDiscord({ data: { ...profile, primaryGuild: null } })?.serverTag,
+    undefined,
+  );
+});
+
 test("a stored profile renders immediately and refreshes once a day", async (context) => {
   const entries = installStorage(context);
   const fetchMock = context.mock.method(globalThis, "fetch", async () =>
     Response.json({ discord: { data: profile }, updatedAt: Date.now() }),
   );
   entries.set(
-    "ryn:discord-profile",
+    "ryn:discord-profile:v2",
     JSON.stringify({ profile, savedAt: Date.now() - 60_000 }),
   );
   assert.equal(getDiscordProfileSnapshot()?.displayName, "Hanami");
@@ -86,7 +126,7 @@ test("a stored profile renders immediately and refreshes once a day", async (con
 
   clearDiscordProfileCache();
   entries.set(
-    "ryn:discord-profile",
+    "ryn:discord-profile:v2",
     JSON.stringify({
       profile: { ...profile, displayName: "Old" },
       savedAt: Date.now() - DISCORD_PROFILE_TTL_MS - 1_000,
@@ -109,7 +149,7 @@ test("a stored profile renders immediately and refreshes once a day", async (con
     throw new Error("offline");
   });
   entries.set(
-    "ryn:discord-profile",
+    "ryn:discord-profile:v2",
     JSON.stringify({
       profile,
       savedAt: Date.now() - DISCORD_PROFILE_TTL_MS - 1_000,

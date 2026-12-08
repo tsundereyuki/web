@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
+import Image from "next/image";
 import { IconStack2 } from "@tabler/icons-react";
 import { NextjsLogo } from "@/components/logos/nextjs";
 import { AstroLogo } from "@/components/logos/astro";
@@ -18,11 +19,6 @@ type Tool = {
   color: string;
   logo: ReactNode;
 };
-const iconProps = {
-  viewBox: "0 0 48 48",
-  role: "img",
-  focusable: false,
-} as const;
 const tools: Tool[] = [
   {
     name: "Next.js",
@@ -94,7 +90,13 @@ const tools: Tool[] = [
     href: "https://bun.sh",
     color: "#f6d7b0",
     logo: (
-      <BunLogo variant="color" title="" aria-hidden="true" focusable={false} />
+      <BunLogo
+        variant="color"
+        mode="light"
+        title=""
+        aria-hidden="true"
+        focusable={false}
+      />
     ),
   },
   {
@@ -102,16 +104,8 @@ const tools: Tool[] = [
     href: "https://elysiajs.com",
     color: "#e879f9",
     logo: (
-      <svg {...iconProps}>
-        <path
-          d="M24 5c10 0 18 8 18 18 0 12-9 20-22 20-8 0-14-5-14-12 0-6 4-10 10-11-2-8 2-15 8-15Z"
-          fill="currentColor"
-        />
-        <path
-          d="M17 28c4-5 10-7 17-5-2 8-7 13-15 13-3 0-5-2-5-4 0-2 1-3 3-4Z"
-          fill="var(--surface-panel)"
-        />
-      </svg>
+      // Elysia's own mark (from svgl), greys lifted for the dark cards.
+      <Image src="/logos/elysiajs.svg" alt="" width={16} height={16} />
     ),
   },
   {
@@ -178,7 +172,7 @@ function Stacks() {
               className="inline-flex h-8 items-center gap-2 rounded-lg border bg-card px-2.5 text-xs text-foreground no-underline transition-colors hover:bg-muted"
             >
               <span
-                className="grid size-4 place-items-center [&>svg]:size-4"
+                className="grid size-4 place-items-center [&>img]:size-4 [&>svg]:size-4"
                 style={{ color: tool.color }}
                 aria-hidden="true"
               >

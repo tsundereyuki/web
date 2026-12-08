@@ -24,6 +24,14 @@ export type DiscordProfile = {
   desktop?: boolean;
   web?: boolean;
   guildName?: string;
+  /** The Server Tag shown beside the name (Discord's "primary guild"). */
+  serverTag?: ServerTag;
+};
+export type ServerTag = {
+  /** The tag's letters, e.g. "暁山瑞希". */
+  tag: string;
+  /** The tag's badge icon on Discord's CDN, 32px. */
+  badge?: string;
 };
 export type SpotifyView = {
   isPlaying: boolean;

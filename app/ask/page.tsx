@@ -11,10 +11,11 @@ export default function AskPage() {
   return (
     <main
       data-no-scroll
-      className="mx-auto grid h-full w-[min(880px,calc(100%-48px))] items-center gap-8 overflow-hidden max-[767px]:w-[calc(100%-32px)] max-[767px]:gap-6 lg:w-[min(960px,calc(100%-64px))] lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-12"
+      // Developing's column width and heading style, centred on the screen.
+      className="mx-auto flex h-full w-[min(1100px,calc(100%-40px))] flex-col items-center justify-center overflow-hidden"
     >
-      <header className="max-w-sm lg:max-w-none">
-        <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <header className="mb-8 w-full max-w-xl shrink-0 text-center">
+        <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
           <IconMessageQuestion size={14} stroke={1.75} aria-hidden="true" />
           <LocalizedText en="Anonymous note" th="ข้อความไม่ระบุชื่อ" />
         </p>
@@ -31,7 +32,7 @@ export default function AskPage() {
           />
         </p>
       </header>
-      <section aria-labelledby="ask-title">
+      <section aria-labelledby="ask-title" className="w-full max-w-xl">
         <AskForm />
       </section>
     </main>

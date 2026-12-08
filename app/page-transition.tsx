@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
+import { markSection, sectionEntryDirection } from "./lib/section-transition";
 
 const PageReadyContext = createContext(true);
 
@@ -33,8 +34,13 @@ export default function PageTransition({
   const pathname = usePathname();
   const wrapper = useRef<HTMLDivElement>(null);
   // Track the previous page to pick the slide direction. The first paint
-  // (direction 0) doesn't animate; only client-side navigations do.
-  const [route, setRoute] = useState({ path: pathname, direction: 0 });
+  // (direction 0) doesn't animate; only client-side navigations do, including
+  // coming back from the docs, which slides the site in from the left.
+  const [route, setRoute] = useState(() => ({
+    path: pathname,
+    direction: sectionEntryDirection("site"),
+  }));
+  useEffect(() => markSection("site"), []);
   if (route.path !== pathname) {
     const step = pageIndex(pathname) - pageIndex(route.path);
     setRoute({ path: pathname, direction: step < 0 ? -1 : 1 });

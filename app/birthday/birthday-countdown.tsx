@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import { IconCake } from "@tabler/icons-react";
-import { Card, CardContent } from "@/components/ui/card";
 import Counter from "../components/ui/counter";
 import { getBirthdayCountdown } from "../lib/birthday";
 import { useSiteSettings } from "../components/settings/site-settings-provider";
@@ -85,11 +84,7 @@ function ConfettiBurst() {
   );
 }
 
-export default function BirthdayCountdown({
-  wishes,
-}: {
-  wishes?: ReactNode;
-}) {
+export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
   const { language, t } = useSiteSettings();
   const unitLabels = {
     years: t("Years", "ปี"),
@@ -149,12 +144,20 @@ export default function BirthdayCountdown({
     : t("December 31", "31 ธันวาคม");
 
   return (
-    <div className="flex h-full min-h-0 flex-col justify-center gap-6 overflow-hidden lg:gap-8">
+    <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-6 overflow-hidden">
       {celebrating ? <ConfettiBurst /> : null}
-      <header className="max-w-xl shrink-0">
-        <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <header className="max-w-xl shrink-0 text-center">
+        <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
           <IconCake size={14} stroke={1.75} aria-hidden="true" />
-          {t("December 31, midnight Bangkok", "31 ธันวาคม เที่ยงคืน กรุงเทพฯ")}
+          {countdown ? (
+            <time dateTime={new Date(countdown.target).toISOString()}>
+              {dateLabel}
+            </time>
+          ) : (
+            dateLabel
+          )}
+          <span aria-hidden="true">·</span>
+          {t("midnight, Bangkok time", "เที่ยงคืน เวลากรุงเทพฯ")}
         </p>
         <h1
           id="birthday-title"
@@ -166,7 +169,7 @@ export default function BirthdayCountdown({
             : t("Until the next birthday", "นับถอยหลังถึงวันเกิด")}
         </h1>
         <p
-          className="mt-2 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground"
+          className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground"
           aria-live="polite"
         >
           {countdown
@@ -181,71 +184,62 @@ export default function BirthdayCountdown({
                 )
             : t("The next year is on its way.", "ปีถัดไปกำลังจะมาถึง")}
         </p>
-        <p className="mt-3 text-sm text-pretty text-muted-foreground">
-          {countdown ? (
-            <time dateTime={new Date(countdown.target).toISOString()}>
-              {dateLabel}
-            </time>
-          ) : (
-            dateLabel
-          )}
-          <span aria-hidden="true"> · </span>
-          {t("Bangkok time", "เวลากรุงเทพฯ")}
-        </p>
       </header>
-      <div className="grid min-h-0 shrink-0 gap-6 max-[767px]:min-h-0 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-stretch lg:gap-8">
-        <Card
-          className="justify-center lg:h-full"
+      {/*
+        One centred column: the countdown sits open under the heading as the
+        page's centrepiece, and the wish box follows at the same width.
+      */}
+      <div className="flex min-h-0 w-full max-w-xl shrink-0 flex-col gap-8">
+        <div
           role="timer"
           aria-label={t(
             "Time until the next birthday",
             "เวลาที่เหลือก่อนวันเกิดครั้งถัดไป",
           )}
           aria-busy={!countdown}
+          className="flex items-start justify-center gap-1 sm:gap-2"
         >
-          <CardContent className="flex flex-1 items-center justify-center gap-1 px-3 py-6 sm:gap-2 sm:px-6 sm:py-8">
-            {units.map((unit, index) => (
-              <Fragment key={unit}>
-                <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-                  <div className="flex min-w-0 items-center gap-1 text-xl font-semibold tracking-tight sm:text-3xl">
-                    {countdown ? (
-                      <Counter
-                        value={countdown[unit]}
-                        minDigits={2}
-                        format={{ useGrouping: false }}
-                        direction="down"
-                        duration={0.6}
-                        bounce={0.15}
-                        stagger={0.025}
-                        intro={animateEntrance}
-                        fontSize="1em"
-                        fontWeight={600}
-                      />
-                    ) : (
-                      <span
-                        className="text-muted-foreground"
-                        aria-label="Loading"
-                      >
-                        --
-                      </span>
-                    )}
-                    {index < units.length - 1 && (
-                      <span
-                        className="text-muted-foreground [line-height:1]"
-                        aria-hidden="true"
-                      >
-                        :
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {unitLabels[unit]}
-                  </span>
+          {units.map((unit, index) => (
+            <Fragment key={unit}>
+              <div className="flex min-w-0 flex-col items-center gap-2 text-center">
+                <div className="flex min-w-0 items-center gap-1 text-2xl font-semibold tracking-tight sm:text-5xl">
+                  {countdown ? (
+                    <Counter
+                      value={countdown[unit]}
+                      minDigits={2}
+                      format={{ useGrouping: false }}
+                      direction="down"
+                      duration={0.6}
+                      bounce={0.15}
+                      stagger={0.025}
+                      intro={animateEntrance}
+                      fontSize="1em"
+                      fontWeight={600}
+                    />
+                  ) : (
+                    <span
+                      className="text-muted-foreground"
+                      aria-label="Loading"
+                    >
+                      --
+                    </span>
+                  )}
+                  {index < units.length - 1 && (
+                    <span
+                      className="text-muted-foreground [line-height:1]"
+                      aria-hidden="true"
+                    >
+                      :
+                    </span>
+                  )}
                 </div>
-              </Fragment>
-            ))}
-          </CardContent>
-        </Card>
+                <span className="text-xs text-muted-foreground">
+                  {unitLabels[unit]}
+                </span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
         {wishes}
       </div>
     </div>

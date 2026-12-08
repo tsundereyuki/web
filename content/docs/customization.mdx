@@ -27,9 +27,15 @@ The home bio is markdown: `app/bio/en.mdx` and `app/bio/th.mdx`, one per languag
 <color>default pink</color>
 <color blue>a named color</color>
 <color value="#ff8800">any CSS color</color>
+<color gradient="pink, blue">a gradient</color>
+<color gradient="yellow, purple 40%, teal" direction="down-right">
+  a diagonal gradient
+</color>
 ```
 
-That renders as <color>default pink</color>, <color blue>a named color</color>, and <color value="#ff8800">any CSS color</color>. Named colors are `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, and `pink` (see `components/mdx/color.tsx`). The tag works in docs pages too.
+That renders as <color>default pink</color>, <color blue>a named color</color>, and <color value="#ff8800">any CSS color</color>. Named colors are `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, and `claude` (see `components/mdx/color.tsx`). The tag works in docs pages too.
+
+For a gradient, list two or more colors in `gradient` (named or CSS, each with an optional position like `purple 40%`) and pick a `direction`: `right` (the default), `left`, `up`, `down`, combinations like `down-right`, an angle such as `45` (degrees), or any CSS direction like `to bottom right`. Gradients flow slowly in their direction (paused for visitors who prefer reduced motion); add `static` to keep one still, as in `<color gradient="pink, blue" static>`. That renders as <color gradient="pink, blue">a gradient</color> and <color gradient="yellow, purple 40%, teal" direction="down-right">a diagonal gradient</color>.
 
 ## Projects and live data
 

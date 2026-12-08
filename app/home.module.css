@@ -90,13 +90,23 @@
   background: #f06570;
 }
 
+/* Lets the bio run 5px past the column's right edge; the left edge stays put. */
+.bio {
+  margin-right: -5px;
+}
+
 .bio p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 23px;
   text-wrap: pretty;
+}
+
+/* Paragraphs in the markdown bio (see inlineMdxComponents). */
+.bio [data-md-paragraph] + [data-md-paragraph] {
+  margin-top: 8px;
 }
 
 .bio strong,
@@ -132,6 +142,35 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Discord's Server Tag: a small dark chip with the badge and the tag's letters. */
+.serverTag {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 5px 0 3px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.serverTag img {
+  display: block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
 }
 
 .status {
@@ -180,6 +219,9 @@
   .profileText span {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .nameRow strong {
+    min-width: 0;
   }
   .status {
     justify-content: flex-start;

@@ -12,6 +12,8 @@ export const NAMED_COLORS = {
   blue: "#60a5fa",
   purple: "#c084fc",
   pink: "#f472b6",
+  /** Claude's brand coral. */
+  claude: "#d97757",
 } as const;
 
 type ColorName = keyof typeof NAMED_COLORS;
@@ -22,27 +24,150 @@ export const DEFAULT_COLOR: ColorName = "pink";
 const isColorName = (name: string): name is ColorName =>
   Object.hasOwn(NAMED_COLORS, name);
 
+/** Short direction words for gradients; anything else is passed through as CSS. */
+const DIRECTIONS: Record<string, string> = {
+  right: "to right",
+  left: "to left",
+  up: "to top",
+  top: "to top",
+  down: "to bottom",
+  bottom: "to bottom",
+  "up-right": "to top right",
+  "up-left": "to top left",
+  "down-right": "to bottom right",
+  "down-left": "to bottom left",
+};
+
+/** "right", "down-left", "45" (degrees), "45deg", "to bottom right"… */
+export function gradientDirection(direction?: string) {
+  const value = direction?.trim().toLowerCase() ?? "";
+  if (!value) return "to right";
+  if (DIRECTIONS[value]) return DIRECTIONS[value];
+  if (/^-?\d+(\.\d+)?$/.test(value)) return `${value}deg`;
+  return value;
+}
+
+/** Splits "pink, blue 40%, rgb(1, 2, 3)" on top-level commas, mapping named colors. */
+export function gradientStops(list: string) {
+  const stops: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const character of list) {
+    if (character === "(") depth++;
+    if (character === ")") depth--;
+    if (character === "," && depth === 0) {
+      stops.push(current);
+      current = "";
+    } else current += character;
+  }
+  stops.push(current);
+  return stops
+    .map((stop) => stop.trim())
+    .filter(Boolean)
+    .map((stop) => {
+      const [first, ...rest] = stop.split(/\s+/);
+      return isColorName(first)
+        ? [NAMED_COLORS[first], ...rest].join(" ")
+        : stop;
+    });
+}
+
+const POSITION = /^-?\d*\.?\d+(%|px|em|rem)$/;
+
+/**
+ * The animated gradient is a tile twice the text's size holding the colors
+ * there and back (A, B, C, B, A), so sliding it by one tile loops seamlessly.
+ * Stop positions don't survive the mirroring, so they're dropped.
+ */
+function loopStops(stops: string[]) {
+  const colors = stops.map((stop) => {
+    const parts = stop.split(/\s+/);
+    while (parts.length > 1 && POSITION.test(parts.at(-1)!)) parts.pop();
+    return parts.join(" ");
+  });
+  return [...colors, ...colors.slice(0, -1).reverse()];
+}
+
+/** Slides the tile along the gradient's own direction (see globals.css). */
+function flowStyle(angle: string): Record<string, string> {
+  const vertical = angle === "to top" || angle === "to bottom";
+  const backward = vertical ? angle === "to top" : angle.includes("left");
+  // On a 200% tile, background-position -200% moves it one tile right (or
+  // down), and 200% one tile left (or up).
+  const shift = backward ? "200%" : "-200%";
+  return vertical
+    ? {
+        backgroundSize: "100% 200%",
+        "--color-flow-from": "0 0",
+        "--color-flow-to": `0 ${shift}`,
+      }
+    : {
+        backgroundSize: "200% 100%",
+        "--color-flow-from": "0 0",
+        "--color-flow-to": `${shift} 0`,
+      };
+}
+
 /**
  * Markdown `<color>` tag:
  * `<color>text</color>` uses the default (pink; the site accent is near-white),
- * `<color pink>text</color>` a named color, and
- * `<color value="#ff8800">text</color>` any CSS color.
+ * `<color pink>text</color>` a named color,
+ * `<color value="#ff8800">text</color>` any CSS color, and
+ * `<color gradient="pink, blue" direction="right">text</color>` a gradient.
+ * Gradient stops can be named or CSS colors, with optional positions
+ * ("pink, purple 30%, #60a5fa"). `direction` takes right/left/up/down,
+ * combinations like down-right, an angle ("45" or "45deg"), or any CSS
+ * direction ("to bottom right"); it defaults to right. Gradients flow
+ * slowly in their direction; add `static` to keep one still.
  */
 export default function Color({
   value,
+  gradient,
+  direction,
   children,
   ...flags
-}: { value?: string; children?: ReactNode } & Record<string, unknown>) {
+}: {
+  value?: string;
+  gradient?: string;
+  direction?: string;
+  children?: ReactNode;
+} & Record<string, unknown>) {
+  const stops = gradient ? gradientStops(gradient) : [];
+  if (stops.length >= 2) {
+    const angle = gradientDirection(direction);
+    const animated = flags.static !== true;
+    return (
+      <span
+        data-color="gradient"
+        data-animated={animated || undefined}
+        style={{
+          backgroundImage: `linear-gradient(${angle}, ${(animated ? loopStops(stops) : stops).join(", ")})`,
+          backgroundClip: "text",
+          WebkitBackgroundClip: "text",
+          color: "transparent",
+          WebkitTextFillColor: "transparent",
+          // Each wrapped line gets the whole gradient, not a slice of it.
+          boxDecorationBreak: "clone",
+          WebkitBoxDecorationBreak: "clone",
+          ...(animated ? flowStyle(angle) : {}),
+        }}
+      >
+        {children}
+      </span>
+    );
+  }
   const named = Object.keys(flags).find(
     (key) => flags[key] === true && isColorName(key),
   ) as ColorName | undefined;
   const name = value && isColorName(value) ? value : named;
+  // A one-color "gradient" is just that color.
+  const single = stops[0];
   const color = name
     ? NAMED_COLORS[name]
-    : value?.trim() || NAMED_COLORS[DEFAULT_COLOR];
+    : single || value?.trim() || NAMED_COLORS[DEFAULT_COLOR];
   return (
     <span
-      data-color={name ?? (value?.trim() ? "custom" : DEFAULT_COLOR)}
+      data-color={name ?? (single || value?.trim() ? "custom" : DEFAULT_COLOR)}
       style={{ color }}
     >
       {children}

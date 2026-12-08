@@ -7,7 +7,10 @@ import {
 } from "./discord-profile";
 import type { DiscordProfile } from "./status-types";
 
-const STORAGE_KEY = "ryn:discord-profile";
+// Bump the version when the stored profile gains fields (v2: serverTag), so
+// copies saved without them aren't preferred over a fresh server profile.
+const STORAGE_KEY = "ryn:discord-profile:v2";
+const LEGACY_STORAGE_KEYS = ["ryn:discord-profile"];
 
 type Entry = { profile: DiscordProfile; savedAt: number };
 
@@ -40,6 +43,7 @@ function readStorage(): Entry | null {
 function writeStorage(entry: Entry) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
+    for (const key of LEGACY_STORAGE_KEYS) localStorage.removeItem(key);
   } catch {
     // The in-memory copy still covers this visit.
   }
@@ -51,7 +55,9 @@ function sameProfile(left: DiscordProfile, right: DiscordProfile) {
     left.displayName === right.displayName &&
     left.globalName === right.globalName &&
     left.avatar === right.avatar &&
-    left.status === right.status
+    left.status === right.status &&
+    left.serverTag?.tag === right.serverTag?.tag &&
+    left.serverTag?.badge === right.serverTag?.badge
   );
 }
 

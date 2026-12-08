@@ -50,3 +50,67 @@ test("markdown maps <color> tags to the component", async () => {
   assert.match(html, /<span data-color="pink"[^>]*>pink<\/span>/);
   assert.match(html, /<span data-color="custom" style="color:#ff8800">orange/);
 });
+
+test("<color gradient> fills the text with a gradient in the given direction", () => {
+  const html = renderToStaticMarkup(
+    <Color
+      gradient="pink, #60a5fa 40%, rgb(1, 2, 3)"
+      direction="down-right"
+      static
+    >
+      hi
+    </Color>,
+  );
+  assert.match(html, /data-color="gradient"/);
+  assert.ok(
+    html.includes(
+      `linear-gradient(to bottom right, ${NAMED_COLORS.pink}, #60a5fa 40%, rgb(1, 2, 3))`,
+    ),
+  );
+  assert.match(html, /background-clip:text/);
+  assert.doesNotMatch(html, /data-animated/);
+  // Defaults to left-to-right; numbers are degrees.
+  assert.ok(
+    renderToStaticMarkup(<Color gradient="red, blue">hi</Color>).includes(
+      "linear-gradient(to right,",
+    ),
+  );
+  assert.ok(
+    renderToStaticMarkup(
+      <Color gradient="red, blue" direction="45">
+        hi
+      </Color>,
+    ).includes("linear-gradient(45deg,"),
+  );
+  // A single stop is a plain color.
+  assert.match(
+    renderToStaticMarkup(<Color gradient="blue">hi</Color>),
+    new RegExp(`color:${NAMED_COLORS.blue}`),
+  );
+});
+
+test("gradients flow by default, looping over a mirrored tile", () => {
+  const html = renderToStaticMarkup(
+    <Color gradient="red, blue 40%" direction="left">
+      hi
+    </Color>,
+  );
+  assert.match(html, /data-animated="true"/);
+  // Positions are dropped and the colors mirrored, so the tile loops.
+  assert.ok(
+    html.includes(
+      `linear-gradient(to left, ${NAMED_COLORS.red}, ${NAMED_COLORS.blue}, ${NAMED_COLORS.red})`,
+    ),
+  );
+  assert.match(html, /background-size:200% 100%/);
+  // Flowing leftward: position 200% on a 200% tile moves it one tile left.
+  assert.match(html, /--color-flow-to:200% 0/);
+  assert.match(
+    renderToStaticMarkup(
+      <Color gradient="red, blue" direction="down">
+        hi
+      </Color>,
+    ),
+    /background-size:100% 200%.*--color-flow-to:0 -200%/,
+  );
+});

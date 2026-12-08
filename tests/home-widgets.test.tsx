@@ -62,6 +62,10 @@ test("home removes duplicate social actions and shows Discord display name above
     username: "handle",
     displayName: "Display Name",
     globalName: "Global Name",
+    serverTag: {
+      tag: "TAG",
+      badge: "https://cdn.discordapp.com/clan-badges/1/abc.png?size=32",
+    },
   };
   mock.module("../app/hooks/use-portfolio-status", () => ({
     default: () => ({
@@ -104,7 +108,14 @@ test("home removes duplicate social actions and shows Discord display name above
 
   const name = document.querySelector('[aria-label="Discord profile"] strong')!;
   assert.equal(name.textContent, "Display Name");
-  assert.equal(name.nextElementSibling?.textContent, "@handle");
+  // The name shares a row with the Server Tag; the handle is the next line.
+  assert.equal(name.parentElement?.nextElementSibling?.textContent, "@handle");
+  const tag = name.nextElementSibling!;
+  assert.equal(tag.textContent, "TAG");
+  assert.equal(
+    tag.querySelector("img")?.getAttribute("src"),
+    "https://cdn.discordapp.com/clan-badges/1/abc.png?size=32",
+  );
   const navigation = createDocument(
     renderToStaticMarkup(
       <PathnameContext.Provider value="/">

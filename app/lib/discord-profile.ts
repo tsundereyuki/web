@@ -1,5 +1,5 @@
 import { isRecord, readString } from "./json";
-import type { DiscordProfile } from "./status-types";
+import type { DiscordProfile, ServerTag } from "./status-types";
 
 export const DISCORD_PROFILE_URL = "https://api.yuki.in.th/v2/discord/user/1";
 export const DISCORD_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -27,6 +27,38 @@ function activeStatus(record: Record<string, unknown>) {
   return flags.some((client) => record[client] === true) ? status : "offline";
 }
 
+const BADGE_ORIGIN = "https://cdn.discordapp.com/clan-badges/";
+
+/**
+ * The Server Tag from the API's `primaryGuild`, or from an already normalized
+ * (cached) profile's `serverTag`. The badge URL is
+ * clan-badges/<identityGuildId>/<badge>.png?size=32; both parts are checked
+ * before they go into the URL.
+ */
+function readServerTag(record: Record<string, unknown>): ServerTag | null {
+  const guild = isRecord(record.primaryGuild)
+    ? record.primaryGuild
+    : isRecord(record.primary_guild)
+      ? record.primary_guild
+      : null;
+  if (guild) {
+    if (guild.identityEnabled === false || guild.identity_enabled === false)
+      return null;
+    const tag = readString(guild, "tag").trim();
+    if (!tag) return null;
+    const guildId = readString(guild, "identityGuildId", "identity_guild_id");
+    const badge = readString(guild, "badge");
+    return /^\d+$/.test(guildId) && /^[a-f0-9]+$/i.test(badge)
+      ? { tag, badge: `${BADGE_ORIGIN}${guildId}/${badge}.png?size=32` }
+      : { tag };
+  }
+  if (!isRecord(record.serverTag)) return null;
+  const tag = readString(record.serverTag, "tag").trim();
+  if (!tag) return null;
+  const badge = readString(record.serverTag, "badge");
+  return badge.startsWith(BADGE_ORIGIN) ? { tag, badge } : { tag };
+}
+
 export function normalizeDiscord(value: unknown): DiscordProfile | null {
   if (!isRecord(value)) return null;
   let record = value;
@@ -37,6 +69,7 @@ export function normalizeDiscord(value: unknown): DiscordProfile | null {
   const globalName = readString(record, "globalName", "global_name");
   const avatar = readString(record, "avatar", "avatarUrl", "avatar_url");
   const status = activeStatus(record);
+  const serverTag = readServerTag(record);
   if (!username && !displayName && !globalName && !avatar) return null;
   return {
     ...(username ? { username } : {}),
@@ -44,6 +77,7 @@ export function normalizeDiscord(value: unknown): DiscordProfile | null {
     ...(globalName ? { globalName } : {}),
     ...(avatar ? { avatar } : {}),
     ...(status ? { status } : {}),
+    ...(serverTag ? { serverTag } : {}),
   };
 }
 

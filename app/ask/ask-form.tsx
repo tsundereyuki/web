@@ -3,14 +3,7 @@
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { IconArrowUpRight } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSiteSettings } from "../components/settings/site-settings-provider";
@@ -88,9 +81,6 @@ export default function AskForm({
   }
 
   const label = birthday ? t("Wish", "คำอวยพร") : t("Question", "คำถาม");
-  const hint = birthday
-    ? t("One message for this birthday.", "ข้อความเดียวสำหรับวันเกิดนี้")
-    : t("One question for this visit.", "หนึ่งคำถามต่อการเข้าชม");
   const feedback = sent
     ? birthday
       ? t(
@@ -151,7 +141,7 @@ export default function AskForm({
               className={
                 embedded
                   ? "field-sizing-fixed min-h-36 flex-1 lg:min-h-48"
-                  : "min-h-40 lg:min-h-56"
+                  : "min-h-36 lg:min-h-40"
               }
             />
           </div>
@@ -188,12 +178,8 @@ export default function AskForm({
   if (embedded) return fields;
 
   return (
-    <Card>
-      <CardHeader className="lg:hidden">
-        <CardTitle>{label}</CardTitle>
-        <CardDescription>{hint}</CardDescription>
-      </CardHeader>
-      {fields}
-    </Card>
+    // The page heading above already says what this is, so the card holds
+    // just the form.
+    <Card>{fields}</Card>
   );
 }

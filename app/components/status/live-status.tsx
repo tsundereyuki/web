@@ -46,12 +46,32 @@ export default function LiveStatus({
           />
         </span>
         <span className={styles.profileText}>
-          <strong>
-            {discord?.displayName ||
-              discord?.globalName ||
-              discord?.username ||
-              "Rynnie"}
-          </strong>
+          <span className={styles.nameRow}>
+            <strong>
+              {discord?.displayName ||
+                discord?.globalName ||
+                discord?.username ||
+                "Rynnie"}
+            </strong>
+            {discord?.serverTag && (
+              <span
+                className={styles.serverTag}
+                title={t("Server Tag", "แท็กเซิร์ฟเวอร์")}
+              >
+                {discord.serverTag.badge && (
+                  <Image
+                    src={discord.serverTag.badge}
+                    alt=""
+                    width={14}
+                    height={14}
+                    // Already a 32px image from Discord's CDN.
+                    unoptimized
+                  />
+                )}
+                <span>{discord.serverTag.tag}</span>
+              </span>
+            )}
+          </span>
           <span>@{discord?.username || "melrynni"}</span>
         </span>
       </div>

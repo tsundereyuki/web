@@ -105,7 +105,7 @@
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
@@ -169,5 +169,81 @@
   ::selection {
     background: #fff;
     color: #000;
+  }
+}
+
+/*
+ * Root-wide rules for <html class="site-root"> (app/layout.tsx). They sit in
+ * the utilities layer with a class in the selector, so they keep the same
+ * precedence over component utilities they had as inline Tailwind classes.
+ */
+@layer utilities {
+  .site-root {
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    background: var(--page-background);
+    color: var(--text);
+  }
+  .site-root *,
+  .site-root *::before,
+  .site-root *::after {
+    box-sizing: border-box;
+  }
+  .site-root::-webkit-scrollbar,
+  .site-root body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .site-root :is(button, input, textarea, select) {
+    font: inherit;
+  }
+  .site-root :is(a, button) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-root :is(a, button):focus-visible {
+    outline: 3px solid var(--site-accent);
+    outline-offset: 3px;
+  }
+  /* The new-tab page shouldn't bounce when it reaches an edge. */
+  .site-root:has(.nt-page),
+  .site-root:has(.nt-page) body {
+    overscroll-behavior: none;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .site-root :is(a, button):hover {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-root {
+      scroll-behavior: auto;
+    }
+    .site-root *,
+    .site-root *::before,
+    .site-root *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Animated <color gradient> text (components/mdx/color.tsx). */
+[data-color="gradient"][data-animated] {
+  animation: color-gradient-flow 6s linear infinite;
+}
+@keyframes color-gradient-flow {
+  from {
+    background-position: var(--color-flow-from);
+  }
+  to {
+    background-position: var(--color-flow-to);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-color="gradient"][data-animated] {
+    animation: none;
   }
 }
