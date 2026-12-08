@@ -25,7 +25,7 @@ function statusStream(service: "spotify") {
   function connect() {
     if (document.hidden || socket || !listeners.size) return;
     try {
-      socket = new WebSocket(`wss://api.rynni.cc/ws/${service}`);
+      socket = new WebSocket(`wss://api.yuki.in.th/ws/${service}`);
     } catch {
       reconnect();
       return;

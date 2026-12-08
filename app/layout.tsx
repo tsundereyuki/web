@@ -6,7 +6,7 @@ import RouteShell from "./components/layout/route-shell";
 import favicon from "./icon.png";
 import DeferredFonts from "./components/layout/deferred-fonts";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
-import "./font-faces.css";
+import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
 export const metadata: Metadata = {

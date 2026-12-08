@@ -338,7 +338,7 @@ test("Live Spotify responses pick up each song change without data or CDN cachin
     assert.equal(options.cache, "no-store");
     assert.equal(options.next, undefined);
     assert.equal(new Headers(options.headers).get("Cache-Control"), "no-cache");
-    assert.equal(call.arguments[0], "https://api.rynni.cc/api/v2/spotify");
+    assert.equal(call.arguments[0], "https://api.yuki.in.th/v2/spotify");
   }
 });
 

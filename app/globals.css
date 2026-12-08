@@ -165,4 +165,9 @@
   html {
     @apply font-sans;
   }
+  /* Selected text: white highlight with black text so it stays readable. */
+  ::selection {
+    background: #fff;
+    color: #000;
+  }
 }

@@ -64,7 +64,7 @@ Set these optional variables in `.env.local` or on the host. Restart after chang
 
 Set your own webhooks when deploying a copy. Built-in webhook defaults are Base64-encoded, not encrypted.
 
-The Discord profile is fetched server-side from `api.rynni.cc` and revalidated daily in `app/lib/discord-profile.ts`. The browser subscribes to `wss://api.rynni.cc/ws/spotify` from `app/lib/status-stream.ts` for the now-playing card. GitHub data uses the handler in `app/api/status/github/`.
+The Discord profile is fetched server-side from `api.yuki.in.th` and revalidated daily in `app/lib/discord-profile.ts`. The browser subscribes to `wss://api.yuki.in.th/ws/spotify` from `app/lib/status-stream.ts` for the now-playing card. GitHub data uses the handler in `app/api/status/github/`.
 
 Lyrics are looked up in this order: [Spicy Lyrics](https://developers.spicylyrics.org/docs) when a key and Spotify track ID exist, then [lrc.red](https://lrc.red/api) when the contact email is set, then [LRCLIB](https://lrclib.net/docs.txt). Unconfigured providers are skipped. Credentials stay on the server.
 

@@ -1,11 +1,11 @@
-/* Fontsource variable WOFF2 subsets; SIL OFL licenses are in webfonts/. */
+/* Noto Sans SC, loaded on demand by deferred-fonts.tsx. Variable WOFF2 subsets from Fontsource; SIL OFL in files/noto-sans-sc/. */
 
 @font-face {
   font-family: "Noto Sans SC Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-4-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-4-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+1f1e9-1f1f5, U+1f1f7-1f1ff, U+1f21a, U+1f232, U+1f234-1f237,
@@ -19,7 +19,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-5-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-5-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+fee3, U+fef3, U+ff03-ff04, U+ff07, U+ff0a, U+ff17-ff19, U+ff1c-ff1d,
@@ -34,7 +34,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-6-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-6-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+f0a7, U+f0b2, U+f0b7, U+f0c9, U+f0d8, U+f0da, U+f0dc-f0dd, U+f0e0, U+f0e6,
@@ -54,7 +54,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-21-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-21-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+9f83, U+9f85-9f8d, U+9f90-9f91, U+9f94-9f96, U+9f98, U+9f9b-9f9c, U+9f9e,
@@ -76,7 +76,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-22-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-22-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+9e30-9e33, U+9e35-9e3b, U+9e3e, U+9e40-9e44, U+9e46-9e4e, U+9e51, U+9e53,
@@ -96,7 +96,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-23-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-23-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+9c82-9c83, U+9c85-9c8c, U+9c8e-9c92, U+9c94-9c9b, U+9c9e-9ca3,
@@ -116,7 +116,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-24-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-24-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+9a80, U+9a83, U+9a85, U+9a88-9a8a, U+9a8d-9a8e, U+9a90, U+9a92-9a93,
@@ -139,7 +139,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-25-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-25-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+98dd, U+98e1-98e2, U+98e7-98ea, U+98ec, U+98ee-98ef, U+98f2, U+98f4,
@@ -162,7 +162,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-26-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-26-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+975b-975c, U+9763, U+9765-9766, U+976c-976d, U+9773, U+9776, U+977a,
@@ -184,7 +184,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-27-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-27-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+95c4-95ca, U+95cc-95cd, U+95d4-95d6, U+95d8, U+95e1-95e2, U+95e9,
@@ -206,7 +206,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-28-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-28-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+94f5, U+94f7, U+94f9, U+94fb-94fd, U+94ff, U+9503-9504, U+9506-9507,
@@ -222,7 +222,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-29-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-29-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+941c-942b, U+942d-942e, U+9432-9433, U+9435, U+9438, U+943a, U+943e,
@@ -237,7 +237,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-30-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-30-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+92ec-92ed, U+92f0, U+92f3, U+92f8, U+92fc, U+9304, U+9306, U+9310, U+9312,
@@ -254,7 +254,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-31-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-31-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+9163-9164, U+9169, U+9170, U+9172, U+9174, U+9179-917a, U+917d-917e,
@@ -276,7 +276,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-32-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-32-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+9004, U+900b, U+9011, U+9015-9016, U+901e, U+9021, U+9026, U+902d, U+902f,
@@ -298,7 +298,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-33-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-33-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8e41-8e42, U+8e47, U+8e49-8e4b, U+8e50-8e53, U+8e59-8e5a, U+8e5f-8e60,
@@ -320,7 +320,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-34-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-34-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8cbd, U+8cbf-8cc4, U+8cc7-8cc8, U+8cca, U+8ccd, U+8cd1, U+8cd3,
@@ -343,7 +343,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-35-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-35-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8b80, U+8b83, U+8b8a, U+8b8c, U+8b90, U+8b93, U+8b99-8b9a, U+8ba0, U+8ba3,
@@ -363,7 +363,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-36-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-36-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8a15-8a18, U+8a1a-8a1b, U+8a1d, U+8a1f, U+8a22-8a23, U+8a25, U+8a2b,
@@ -386,7 +386,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-37-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-37-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8882, U+8884-8886, U+8888, U+888f, U+8892-8893, U+889b, U+88a2, U+88a4,
@@ -408,7 +408,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-38-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-38-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+86f4, U+86f8-86f9, U+86fb, U+86fe, U+8703, U+8706-870a, U+870d,
@@ -431,7 +431,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-39-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-39-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8548, U+854e, U+8553, U+8556-8557, U+8559, U+855e, U+8561, U+8564-8565,
@@ -453,7 +453,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-40-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-40-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+83c5, U+83c8-83c9, U+83cb, U+83d1, U+83d3-83d6, U+83d8, U+83db, U+83dd,
@@ -476,7 +476,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-41-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-41-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+82bc, U+82be, U+82c0-82c2, U+82c4-82c8, U+82ca-82cc, U+82ce, U+82d0,
@@ -497,7 +497,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-42-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-42-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8166-8169, U+816b, U+816d, U+8171, U+8173-8174, U+8178, U+817c-817d,
@@ -518,7 +518,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-43-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-43-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+8016, U+8018-8019, U+801c, U+801e, U+8026-802a, U+8031, U+8034-8035,
@@ -538,7 +538,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-44-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-44-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7ef0-7ef2, U+7ef6, U+7efa-7efb, U+7efe, U+7f01-7f04, U+7f08, U+7f0a-7f12,
@@ -558,7 +558,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-45-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-45-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7dd2, U+7dd4, U+7dd6-7dd8, U+7dda-7de0, U+7de2-7de6, U+7de8-7ded, U+7def,
@@ -578,7 +578,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-46-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-46-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7ce8, U+7cec, U+7cf0, U+7cf5-7cf9, U+7cfc, U+7cfe, U+7d00, U+7d04-7d0b,
@@ -597,7 +597,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-47-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-47-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7bd3-7bd4, U+7bd9-7bda, U+7bdd, U+7be0-7be1, U+7be4-7be6, U+7be9-7bea,
@@ -617,7 +617,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-48-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-48-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7ae6, U+7af4-7af7, U+7afa-7afb, U+7afd-7b0a, U+7b0c, U+7b0e-7b0f, U+7b13,
@@ -635,7 +635,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-49-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-49-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+798b-798e, U+7992, U+7994-7995, U+7997-7998, U+799a-799c, U+799f,
@@ -657,7 +657,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-50-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-50-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+784c, U+784e-7854, U+7856-7857, U+7859-785a, U+7865, U+7869-786a, U+786d,
@@ -679,7 +679,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-51-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-51-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7722, U+7726, U+7728, U+772b-7730, U+7732-7736, U+7739-773a, U+773d-773f,
@@ -699,7 +699,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-52-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-52-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7613-7619, U+761b-761d, U+761f-7622, U+7625, U+7627-762a, U+762e-7630,
@@ -719,7 +719,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-53-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-53-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+750d, U+750f, U+7511, U+7513, U+7515, U+7517, U+7519, U+7521-7527, U+752a,
@@ -739,7 +739,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-54-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-54-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+73f0, U+73f2, U+73f4-73f5, U+73f7, U+73f9-73fa, U+73fc-73fd, U+73ff-7402,
@@ -760,7 +760,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-55-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-55-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+72e6, U+72e8, U+72ef-72f0, U+72f2-72f4, U+72f6-72f7, U+72f9-72fb, U+72fd,
@@ -780,7 +780,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-56-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-56-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+71a8, U+71af, U+71b1-71bc, U+71be, U+71c1-71c2, U+71c4, U+71c8-71cb,
@@ -801,7 +801,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-57-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-57-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+700b, U+700d, U+7015, U+7018, U+701b, U+701d-701f, U+7023, U+7026-7028,
@@ -824,7 +824,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-58-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-58-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+6ed9, U+6edb, U+6edd, U+6edf-6ee0, U+6ee2, U+6ee6, U+6eea, U+6eec,
@@ -844,7 +844,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-59-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-59-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+6dc3, U+6dc5-6dc6, U+6dc9, U+6dcc, U+6dcf, U+6dd2-6dd3, U+6dd6,
@@ -865,7 +865,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-60-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-60-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+6cb1-6cb2, U+6cb4-6cb5, U+6cb7, U+6cba, U+6cbc-6cbd, U+6cc1-6cc3,
@@ -885,7 +885,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-61-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-61-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+6b83-6b86, U+6b89, U+6b8d, U+6b91-6b93, U+6b95, U+6b97-6b98, U+6b9a-6b9b,
@@ -905,7 +905,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-62-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-62-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+69fe-6a01, U+6a06, U+6a09, U+6a0b, U+6a11, U+6a13, U+6a17-6a19, U+6a1b,
@@ -926,7 +926,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-63-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-63-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+68d3, U+68d7, U+68dd, U+68df, U+68e1, U+68e3-68e4, U+68e6-68ed,
@@ -946,7 +946,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-64-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-64-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+678b-678d, U+678f, U+6792-6793, U+6796, U+6798, U+679e-67a1, U+67a5,
@@ -967,7 +967,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-65-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-65-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+6631, U+6633-6634, U+6636, U+663a-663b, U+663d, U+6641, U+6644-6645,
@@ -989,7 +989,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-66-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-66-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+64f1-64f2, U+64f4, U+64f7-64f8, U+64fa, U+64fc, U+64fe-64ff, U+6503,
@@ -1011,7 +1011,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-67-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-67-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+63b8-63bc, U+63be, U+63c0, U+63c3-63c4, U+63c6, U+63c8, U+63cd-63ce,
@@ -1031,7 +1031,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-68-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-68-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+622c, U+622e-6230, U+6232, U+6238, U+623b, U+623d-623e, U+6243, U+6246,
@@ -1053,7 +1053,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-69-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-69-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+60ed-60ee, U+60f0-60f1, U+60f4, U+60f6, U+60fa, U+6100, U+6106,
@@ -1075,7 +1075,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-70-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-70-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5fc4, U+5fc9, U+5fcb, U+5fce-5fd6, U+5fda-5fde, U+5fe1-5fe2, U+5fe4-5fe5,
@@ -1096,7 +1096,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-71-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-71-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5e98, U+5e9b, U+5e9d, U+5ea0-5ea5, U+5ea8, U+5eab, U+5eaf, U+5eb3,
@@ -1117,7 +1117,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-72-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-72-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5d26-5d27, U+5d2e-5d34, U+5d3c-5d3e, U+5d41-5d44, U+5d46-5d48,
@@ -1139,7 +1139,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-73-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-73-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5bec, U+5bee-5bf0, U+5bf2-5bf3, U+5bf5-5bf6, U+5bfe, U+5c02-5c03, U+5c05,
@@ -1160,7 +1160,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-74-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-74-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5aa0, U+5aa3-5aa4, U+5aaa, U+5aae-5aaf, U+5ab1-5ab2, U+5ab4-5ab5,
@@ -1181,7 +1181,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-75-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-75-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+596a, U+596c-596e, U+5977, U+597b-597c, U+5981, U+598f, U+5997-5998,
@@ -1202,7 +1202,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-76-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-76-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5820, U+5822-5823, U+5825-5826, U+582c, U+582f, U+5831, U+583a, U+583d,
@@ -1224,7 +1224,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-77-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-77-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+56f9, U+56fc, U+56ff-5700, U+5703-5704, U+5709-570a, U+570c-570d, U+570f,
@@ -1245,7 +1245,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-78-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-78-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+55f5-55f7, U+55fb, U+55fe, U+5600-5601, U+5605-5606, U+5608, U+560c-560d,
@@ -1264,7 +1264,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-79-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-79-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+550f, U+5511-5514, U+5516-5517, U+5519, U+551b, U+551d-551e, U+5520,
@@ -1283,7 +1283,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-80-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-80-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+53e7-53e9, U+53f1, U+53f4-53f5, U+53fa-5400, U+5402, U+5405-5407, U+540b,
@@ -1303,7 +1303,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-81-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-81-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5289, U+528b, U+528d, U+528f, U+5291-5293, U+529a, U+52a2, U+52a6-52a7,
@@ -1325,7 +1325,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-82-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-82-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5104, U+5106-5107, U+5109-510b, U+510d, U+510f-5110, U+5113, U+5115,
@@ -1347,7 +1347,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-83-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-83-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+4fd1, U+4fd3, U+4fda-4fdc, U+4fdf-4fe0, U+4fe2-4fe4, U+4fe6, U+4fe8,
@@ -1368,7 +1368,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-84-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-84-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+4ea3, U+4ea5, U+4eb0-4eb1, U+4eb3-4eb6, U+4eb8-4eb9, U+4ebb-4ebe,
@@ -1388,7 +1388,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-85-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-85-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+3129, U+3131, U+3134, U+3137, U+3139, U+3141-3142, U+3145, U+3147-3148,
@@ -1410,7 +1410,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-86-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-86-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+279f-27a2, U+27a4-27a5, U+27a8, U+27b0, U+27b2-27b3, U+27b9, U+27e8-27e9,
@@ -1430,7 +1430,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-87-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-87-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+2651-2655, U+2658, U+265a-265b, U+265d-265e, U+2660-266d, U+266f, U+267b,
@@ -1448,7 +1448,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-88-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-88-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+2550-2551, U+2554, U+2557, U+255a-255b, U+255d, U+255f-2560, U+2562-2563,
@@ -1464,7 +1464,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-89-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-89-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+23f0, U+23f3, U+2445, U+2449, U+2465-2471, U+2474-249b, U+24b8, U+24c2,
@@ -1478,7 +1478,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-90-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-90-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+207c-2083, U+208c-208e, U+2092, U+20a6, U+20a8-20ad, U+20af, U+20b1,
@@ -1499,7 +1499,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-91-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-91-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+1d34-1d35, U+1d38-1d3a, U+1d3c, U+1d3f-1d40, U+1d49, U+1d4e-1d4f, U+1d52,
@@ -1519,7 +1519,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-97-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-97-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+2ae-2b3, U+2b5-2bf, U+2c2-2c3, U+2c6-2d1, U+2d8-2da, U+2dc, U+2e1-2e3,
@@ -1534,7 +1534,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-98-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-98-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+176-17f, U+192, U+194, U+19a-19b, U+19d, U+1a0-1a1, U+1a3-1a4, U+1aa,
@@ -1551,7 +1551,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-99-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-99-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+a1-a4, U+a6-a8, U+aa, U+ac, U+af, U+b1, U+b3-b6, U+b8-ba, U+bc-d6,
@@ -1566,7 +1566,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-100-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-100-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+221a, U+2264, U+2464, U+25a0, U+3008, U+4e10, U+512a, U+5152, U+5201,
@@ -1597,7 +1597,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-101-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-101-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+161, U+926, U+928, U+939, U+93f-940, U+94d, U+e17, U+e22, U+e44, U+25c7,
@@ -1628,7 +1628,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-102-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-102-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+10c, U+627-629, U+639, U+644, U+64a, U+203b, U+2265, U+2463, U+2573,
@@ -1659,7 +1659,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-103-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-103-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+60, U+631, U+2606, U+3014-3015, U+309c, U+33a1, U+4e52, U+4ec6, U+4f86,
@@ -1690,7 +1690,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-104-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-104-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+2003, U+2193, U+2462, U+4e19, U+4e2b, U+4e36, U+4ea8, U+4ed1, U+4ed7,
@@ -1721,7 +1721,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-105-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-105-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+5e, U+2190, U+250a, U+25bc, U+25cf, U+4e56, U+4ea9, U+4f3d, U+4f6c,
@@ -1752,7 +1752,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-106-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-106-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+b0, U+2191, U+2460-2461, U+25c6, U+300e-300f, U+4e1b, U+4e7e, U+4ed5,
@@ -1783,7 +1783,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-107-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-107-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+200b, U+2103, U+4e18, U+4e27-4e28, U+4e38, U+4e59, U+4e8f, U+4ead, U+4ec7,
@@ -1814,7 +1814,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-108-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-108-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+24, U+4e08, U+4e43, U+4e4f, U+4ef0, U+4f2a, U+507f, U+50ac, U+50bb,
@@ -1845,7 +1845,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-109-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-109-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+a5, U+2192, U+2605, U+4e11, U+4e22, U+4e32, U+4f0d, U+4f0f, U+4f69,
@@ -1876,7 +1876,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-110-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-110-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+300c-300d, U+4e54, U+4e58, U+4e95, U+4ec1, U+4f2f, U+4f38, U+4fa3, U+4fca,
@@ -1907,7 +1907,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-111-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-111-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+4e4c, U+4e88, U+4ea1, U+4ea6, U+4ed3-4ed4, U+4eff, U+4f30, U+4fa7, U+4fc4,
@@ -1938,7 +1938,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-112-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-112-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+23, U+3d, U+4e01, U+4e39, U+4e73, U+4ecd, U+4ed9, U+4eea, U+4f0a, U+4f1f,
@@ -1969,7 +1969,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-113-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-113-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+26, U+3c, U+d7, U+4e4e, U+4e61, U+4e71, U+4ebf, U+4f26, U+5012, U+51ac,
@@ -2000,7 +2000,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-114-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-114-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+7e, U+2026, U+4e03, U+4e25, U+4e30, U+4e34, U+4e45, U+4e5d, U+4e89,
@@ -2031,7 +2031,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-115-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-115-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+25, U+4e14, U+4e1d, U+4e3d, U+4e49, U+4e60, U+4e9a, U+4eb2, U+4ec5,
@@ -2062,7 +2062,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-116-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-116-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+2b, U+40, U+3000, U+300a-300b, U+4e16, U+4e66, U+4e70, U+4e91-4e92,
@@ -2093,7 +2093,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-117-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-117-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+4e, U+201c-201d, U+3010-3011, U+4e07, U+4e1c, U+4e24, U+4e3e, U+4e48,
@@ -2124,7 +2124,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-118-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-118-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+d, U+3e, U+5f, U+7c, U+a0, U+a9, U+4e09-4e0b, U+4e0d-4e0e, U+4e13, U+4e1a,
@@ -2154,7 +2154,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./webfonts/noto-sans-sc/noto-sans-sc-119-wght-normal.woff2")
+  src: url("./files/noto-sans-sc/noto-sans-sc-119-wght-normal.woff2")
     format("woff2");
   unicode-range:
     U+20-22, U+27-2a, U+2c-3b, U+3f, U+41-4d, U+4f-5d, U+61-7b, U+7d, U+ab,

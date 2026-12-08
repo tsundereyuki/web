@@ -8,6 +8,7 @@ import {
   SelectedProjects,
 } from "../components/status/github-showcase";
 import WidgetPreloads from "../components/status/widget-preloads";
+import FitToHeight from "../components/layout/fit-to-height";
 import { readWidgetSnapshot, requestWidget } from "../lib/widget-request";
 import { useSiteSettings } from "../components/settings/site-settings-provider";
 
@@ -57,35 +58,39 @@ export default function Developing() {
 
   return (
     <main
-      className="mx-auto w-[min(1100px,calc(100%-40px))] pb-24 max-[767px]:pb-32"
+      className="mx-auto flex h-full w-[min(1100px,calc(100%-40px))] flex-col"
       aria-label={t("Developing", "งานพัฒนา")}
+      data-no-scroll
     >
-      <header className="mb-8 max-w-xl">
-        <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <IconCode size={14} stroke={1.75} aria-hidden="true" />
-          {t("Code & craft", "โค้ดและงานสร้างสรรค์")}
-        </p>
-        <h1 className="text-3xl font-medium tracking-tight">
-          {t("Developing", "งานพัฒนา")}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {t(
-            "Discord bots, websites, and the tools I use to bring ideas to life.",
-            "บอท Discord เว็บไซต์ และเครื่องมือที่เราใช้สร้างไอเดียให้เป็นจริง",
-          )}
-        </p>
-      </header>
-      <WidgetPreloads />
-      <div className="grid gap-8">
-        <ContributionGraph
-          contributions={github.contributions}
-          loading={githubLoading}
-        />
-        <div className="grid gap-8 md:grid-cols-2 md:items-start">
-          <SelectedProjects repos={github.repos} loading={githubLoading} />
-          <Stacks />
+      {/* The page doesn't scroll: everything shrinks to fit the viewport instead. */}
+      <FitToHeight className="min-h-0 flex-1">
+        <header className="mb-6 max-w-xl">
+          <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <IconCode size={14} stroke={1.75} aria-hidden="true" />
+            {t("Code & craft", "โค้ดและงานสร้างสรรค์")}
+          </p>
+          <h1 className="text-3xl font-medium tracking-tight">
+            {t("Developing", "งานพัฒนา")}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t(
+              "Discord bots, websites, and the tools I use to bring ideas to life.",
+              "บอท Discord เว็บไซต์ และเครื่องมือที่เราใช้สร้างไอเดียให้เป็นจริง",
+            )}
+          </p>
+        </header>
+        <WidgetPreloads />
+        <div className="grid gap-6">
+          <ContributionGraph
+            contributions={github.contributions}
+            loading={githubLoading}
+          />
+          <div className="grid gap-6 md:grid-cols-2 md:items-start">
+            <SelectedProjects repos={github.repos} loading={githubLoading} />
+            <Stacks />
+          </div>
         </div>
-      </div>
+      </FitToHeight>
     </main>
   );
 }

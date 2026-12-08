@@ -1,0 +1,45 @@
+/*
+ * Site fonts. Layout imports this file; the Latin and Thai faces load up front.
+ * The Noto Sans CJK faces (noto-sans-*.css) are loaded on demand by
+ * app/components/layout/deferred-fonts.tsx when CJK text appears.
+ */
+@import "./google-sans-flex.css";
+@import "./ibm-plex-sans-thai.css";
+
+:where(.font-app-ui) :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+/* Keep Latin and Thai consistent. Use lang to prioritize CJK glyph forms. */
+:where(.font-app-ui, .font-app-ui [lang]) {
+  --font-app-cjk:
+    "Noto Sans JP Variable", "Noto Sans SC Variable", "Noto Sans TC Variable",
+    "Noto Sans KR Variable";
+  --font-app-ui:
+    "Google Sans Flex Variable", "IBM Plex Sans Thai", var(--font-app-cjk),
+    system-ui, sans-serif;
+  font-family: var(--font-app-ui);
+}
+
+:where(.font-app-ui, .font-app-ui [lang]):where(:lang(zh)) {
+  --font-app-cjk:
+    "Noto Sans SC Variable", "Noto Sans JP Variable", "Noto Sans TC Variable",
+    "Noto Sans KR Variable";
+}
+
+:where(.font-app-ui, .font-app-ui [lang]):where(
+  :lang(zh-Hant),
+  :lang(zh-TW),
+  :lang(zh-HK),
+  :lang(zh-MO)
+) {
+  --font-app-cjk:
+    "Noto Sans TC Variable", "Noto Sans JP Variable", "Noto Sans SC Variable",
+    "Noto Sans KR Variable";
+}
+
+:where(.font-app-ui, .font-app-ui [lang]):where(:lang(ko)) {
+  --font-app-cjk:
+    "Noto Sans KR Variable", "Noto Sans JP Variable", "Noto Sans SC Variable",
+    "Noto Sans TC Variable";
+}

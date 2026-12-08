@@ -12,6 +12,21 @@ export function isDiscordProfileFresh(savedAt: number, now = Date.now()) {
   );
 }
 
+const CLIENTS = ["mobile", "desktop", "web"] as const;
+
+/**
+ * Discord can report a status while no client is connected, so the status only
+ * counts when the mobile, desktop or web flag is true; otherwise it's "offline".
+ * Payloads without any of those flags (such as a cached, already normalized
+ * profile) keep the status they carry.
+ */
+function activeStatus(record: Record<string, unknown>) {
+  const status = readString(record, "status");
+  const flags = CLIENTS.filter((client) => typeof record[client] === "boolean");
+  if (!flags.length) return status;
+  return flags.some((client) => record[client] === true) ? status : "offline";
+}
+
 export function normalizeDiscord(value: unknown): DiscordProfile | null {
   if (!isRecord(value)) return null;
   let record = value;
@@ -21,7 +36,7 @@ export function normalizeDiscord(value: unknown): DiscordProfile | null {
   const displayName = readString(record, "displayName", "display_name");
   const globalName = readString(record, "globalName", "global_name");
   const avatar = readString(record, "avatar", "avatarUrl", "avatar_url");
-  const status = readString(record, "status");
+  const status = activeStatus(record);
   if (!username && !displayName && !globalName && !avatar) return null;
   return {
     ...(username ? { username } : {}),

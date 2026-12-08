@@ -35,13 +35,13 @@ export default function Home({
   discordUpdatedAt?: number;
   profile?: ReturnType<typeof loadDiscordProfile>;
 }) {
-  const { language } = useSiteSettings();
+  const { language, t } = useSiteSettings();
   return (
     <main className="home-page" aria-label="Home">
       <section id="top" className={styles.hero}>
         <div className={styles.content}>
           <header className={styles.identity}>
-            <h1>Hey, I&apos;m Yuki.</h1>
+            <h1>{t("Hey, I'm Yuki.", "สวัสดี เรายูกิ")}</h1>
           </header>
           <div className={styles.overview}>
             <div className={styles.about}>

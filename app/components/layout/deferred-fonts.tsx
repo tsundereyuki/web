@@ -4,10 +4,10 @@ import { useEffect } from "react";
 
 type Family = "JP" | "SC" | "TC" | "KR";
 const loaders = {
-  JP: () => import("../../font-cjk-jp.css"),
-  SC: () => import("../../font-cjk-sc.css"),
-  TC: () => import("../../font-cjk-tc.css"),
-  KR: () => import("../../font-cjk-kr.css"),
+  JP: () => import("../../fonts/noto-sans-jp.css"),
+  SC: () => import("../../fonts/noto-sans-sc.css"),
+  TC: () => import("../../fonts/noto-sans-tc.css"),
+  KR: () => import("../../fonts/noto-sans-kr.css"),
 };
 const cjkText =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\u3000-\u303f]/u;

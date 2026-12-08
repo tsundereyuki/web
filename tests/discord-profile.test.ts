@@ -56,6 +56,20 @@ test("discord profiles normalize the live and status-route envelopes", () => {
   assert.equal(isDiscordProfileFresh(Date.now() - 1_000), true);
 });
 
+test("the status only counts while a Discord client is connected", () => {
+  const status = (flags: Record<string, boolean>) =>
+    normalizeDiscord({ success: true, data: { ...profile, ...flags } })?.status;
+  assert.equal(status({ mobile: false, desktop: true, web: false }), "dnd");
+  assert.equal(status({ mobile: true, desktop: false, web: false }), "dnd");
+  assert.equal(status({ mobile: false, desktop: false, web: true }), "dnd");
+  assert.equal(
+    status({ mobile: false, desktop: false, web: false }),
+    "offline",
+  );
+  // Without any client flags (e.g. a cached profile) the status is kept.
+  assert.equal(status({}), "dnd");
+});
+
 test("a stored profile renders immediately and refreshes once a day", async (context) => {
   const entries = installStorage(context);
   const fetchMock = context.mock.method(globalThis, "fetch", async () =>
