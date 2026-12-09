@@ -40,7 +40,8 @@ export default function Location({
       data-location={place}
       // Inherit the color (and a <color> gradient's transparent fill) instead
       // of the page's link color, so <color> around it still shows.
-      style={{ color: "inherit" }}
+      // No underline: the bio and docs underline links, but a place reads as text.
+      style={{ color: "inherit", textDecoration: "none" }}
     >
       {children ?? place}
     </a>

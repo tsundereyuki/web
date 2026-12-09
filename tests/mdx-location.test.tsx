@@ -41,7 +41,7 @@ test("<Location> inherits the color of a surrounding <color>", () => {
   );
   assert.match(
     html,
-    /data-preset="nonbinary"[^>]*><a [^>]*style="color:inherit"/,
+    /data-preset="nonbinary"[^>]*><a [^>]*style="color:inherit;text-decoration:none"/,
   );
 });
 
