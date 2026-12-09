@@ -1,7 +1,4 @@
 {
   "title": "Open Graph",
-  "pages": [
-    "index",
-    "og-template"
-  ]
+  "pages": ["index", "og-template"]
 }

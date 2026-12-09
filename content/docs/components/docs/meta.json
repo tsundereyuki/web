@@ -1,8 +1,4 @@
 {
   "title": "Docs",
-  "pages": [
-    "index",
-    "docs-shell",
-    "docs-github-info"
-  ]
+  "pages": ["index", "docs-shell", "docs-github-info"]
 }

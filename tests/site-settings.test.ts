@@ -70,7 +70,13 @@ test("Thai IDN hosts are recognized in punycode and Unicode forms", () => {
   ]) {
     assert.equal(isThaiIdnHost(host), true);
   }
-  for (const host of ["rynnie.cc", "www.rynnie.cc", "localhost", "", "example.ไทย"]) {
+  for (const host of [
+    "rynnie.cc",
+    "www.rynnie.cc",
+    "localhost",
+    "",
+    "example.ไทย",
+  ]) {
     assert.equal(isThaiIdnHost(host), false);
   }
 });

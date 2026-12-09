@@ -1,8 +1,4 @@
 {
   "title": "Home",
-  "pages": [
-    "index",
-    "age-calculator",
-    "stacks"
-  ]
+  "pages": ["index", "age-calculator", "stacks"]
 }

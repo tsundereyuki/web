@@ -1,0 +1,51 @@
+---
+title: Color
+description: Colors text with a named color, any CSS color, a gradient, or a preset.
+---
+
+## Usage
+
+```mdx
+<color>default pink</color>
+<color blue>a named color</color>
+<color value="#ff8800">any CSS color</color>
+<color gradient="pink, blue">a gradient</color>
+<color gradient="yellow, purple 40%, teal" direction="down-right">
+  a diagonal gradient
+</color>
+<color nonbinary>a preset</color>
+<color preset="genderfluid" static>
+  a still preset
+</color>
+```
+
+Renders as <color>default pink</color>, <color blue>a named color</color>, <color value="#ff8800">any CSS color</color>, <color gradient="pink, blue">a gradient</color>, <color gradient="yellow, purple 40%, teal" direction="down-right">a diagonal gradient</color>, <color nonbinary>a preset</color> and <color preset="genderfluid" static>a still preset</color>.
+
+## Props
+
+| Prop                      | Value                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(bare name)_ or `value`  | A named color: `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, `claude`. `value` also takes any CSS color. |
+| _(bare name)_ or `preset` | A gradient preset: `nonbinary`, `genderfluid`.                                                                                                      |
+| `gradient`                | Two or more colors, named or CSS, each with an optional position (`purple 40%`). Wins over a preset.                                                |
+| `direction`               | `right` (default), `left`, `up`, `down`, combinations like `down-right`, an angle (`45`), or any CSS direction.                                     |
+| `static`                  | Stops a gradient from flowing.                                                                                                                      |
+
+With no color, `<color>` uses pink.
+
+## Presets
+
+| Preset        | Colors                               | Preview                                |
+| ------------- | ------------------------------------ | -------------------------------------- |
+| `nonbinary`   | `#fcf434, #ffffff, #9c59d1`          | <color nonbinary>Non-binary</color>    |
+| `genderfluid` | `#ff76a4, #ffffff, #c011d7, #2f3cbe` | <color genderfluid>Genderfluid</color> |
+
+Presets use the pride flag colors without their black stripes, which would disappear against the dark page. Add more in `COLOR_PRESETS`.
+
+## Notes
+
+Gradients flow slowly in their direction and pause for visitors who prefer reduced motion. Links and `<Location>` inside `<color>` take its color.
+
+## Source
+
+`components/mdx/color.tsx`. MDX treats lowercase tags as HTML, so `app/lib/mdx/remark-color-tag.ts` renames `<color>` to `<Color>` at compile time.

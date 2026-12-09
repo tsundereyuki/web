@@ -35,7 +35,11 @@ The home bio is markdown: `app/bio/en.mdx` and `app/bio/th.mdx`, one per languag
 
 That renders as <color>default pink</color>, <color blue>a named color</color>, and <color value="#ff8800">any CSS color</color>. Named colors are `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, and `claude` (see `components/mdx/color.tsx`). The tag works in docs pages too.
 
+For a ready-made gradient, use a preset: `<color nonbinary>` or `<color genderfluid>` (or `preset="nonbinary"`), which renders as <color nonbinary>nonbinary</color> and <color genderfluid>genderfluid</color>. Presets use the pride flag colors, leaving out the black stripes, and take `direction` and `static` like any other gradient. Add more in `COLOR_PRESETS` in `components/mdx/color.tsx`. See [Markdown](./components/markdown) for every tag and its props.
+
 For a gradient, list two or more colors in `gradient` (named or CSS, each with an optional position like `purple 40%`) and pick a `direction`: `right` (the default), `left`, `up`, `down`, combinations like `down-right`, an angle such as `45` (degrees), or any CSS direction like `to bottom right`. Gradients flow slowly in their direction (paused for visitors who prefer reduced motion); add `static` to keep one still, as in `<color gradient="pink, blue" static>`. That renders as <color gradient="pink, blue">a gradient</color> and <color gradient="yellow, purple 40%, teal" direction="down-right">a diagonal gradient</color>.
+
+To mention a place, use `<Location province="Chiang Mai" country="Thailand" />`. It shows as "Chiang Mai, Thailand" and opens that area in Google Maps in a new tab; either part can be left out, and text inside the tag replaces the shown label (`<Location province="Bangkok">home</Location>`). It takes its color from around it, so wrap it in `<color>` to color it, gradients and presets included: <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>.
 
 ## Projects and live data
 

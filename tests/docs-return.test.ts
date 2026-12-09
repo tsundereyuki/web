@@ -36,20 +36,12 @@ test("docs return prefers the saved path then a same-origin referrer", () => {
     },
   });
   assert.equal(
-    resolveDocsReturn(
-      "https://rynnie.cc/developing",
-      "https://rynnie.cc",
-      "/",
-    ),
+    resolveDocsReturn("https://rynnie.cc/developing", "https://rynnie.cc", "/"),
     "/developing",
   );
   rememberDocsReturn("/birthday");
   assert.equal(
-    resolveDocsReturn(
-      "https://rynnie.cc/developing",
-      "https://rynnie.cc",
-      "/",
-    ),
+    resolveDocsReturn("https://rynnie.cc/developing", "https://rynnie.cc", "/"),
     "/birthday",
   );
   assert.equal(

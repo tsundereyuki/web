@@ -10,6 +10,8 @@ import defaultMdxComponents, { createRelativeLink } from "fumadocs-ui/mdx";
 import { APIPage } from "../../../components/docs/api-page";
 import DocsGithubInfo from "../../../components/docs/docs-github-info";
 import Color from "../../../components/mdx/color";
+import Flag from "../../../components/mdx/flag";
+import Location from "../../../components/mdx/location";
 import { source } from "../../lib/docs-source";
 
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -42,6 +44,8 @@ export default async function DocumentationPage({ params }: Props) {
             a: createRelativeLink(source, page),
             GithubInfo: DocsGithubInfo,
             Color,
+            Flag,
+            Location,
           }}
         />
       </DocsBody>

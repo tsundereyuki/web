@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import IntentLink from "@/app/components/layout/intent-link";
 import Color from "./color";
 import Flag from "./flag";
+import Location from "./location";
 
 /** Components available to the site's own markdown (the home bio). */
 export const siteMdxComponents = {
@@ -9,6 +10,8 @@ export const siteMdxComponents = {
   Color,
   // `<Flag nonbinary />`, `<Flag genderfluid />`: small inline pride flags.
   Flag,
+  // `<Location province="Chiang Mai" country="Thailand" />`: a Google Maps link.
+  Location,
   // Internal links keep client-side navigation and intent prefetching.
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (

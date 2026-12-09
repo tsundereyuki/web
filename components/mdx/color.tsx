@@ -18,6 +18,21 @@ export const NAMED_COLORS = {
 
 type ColorName = keyof typeof NAMED_COLORS;
 
+/**
+ * Gradient presets for `<color nonbinary>` or `<color preset="nonbinary">`.
+ * Pride flag colors, minus their black stripes, which would vanish against
+ * the dark page.
+ */
+export const COLOR_PRESETS = {
+  nonbinary: "#fcf434, #ffffff, #9c59d1",
+  genderfluid: "#ff76a4, #ffffff, #c011d7, #2f3cbe",
+} as const;
+
+type PresetName = keyof typeof COLOR_PRESETS;
+
+const isPresetName = (name: string): name is PresetName =>
+  Object.hasOwn(COLOR_PRESETS, name);
+
 /** Used by a bare `<color>`. */
 export const DEFAULT_COLOR: ColorName = "pink";
 
@@ -113,7 +128,9 @@ function flowStyle(angle: string): Record<string, string> {
  * `<color>text</color>` uses the default (pink; the site accent is near-white),
  * `<color pink>text</color>` a named color,
  * `<color value="#ff8800">text</color>` any CSS color, and
- * `<color gradient="pink, blue" direction="right">text</color>` a gradient.
+ * `<color gradient="pink, blue" direction="right">text</color>` a gradient, and
+ * `<color nonbinary>text</color>` (or `preset="nonbinary"`) a preset gradient
+ * from COLOR_PRESETS, which takes `direction` and `static` like any other.
  * Gradient stops can be named or CSS colors, with optional positions
  * ("pink, purple 30%, #60a5fa"). `direction` takes right/left/up/down,
  * combinations like down-right, an angle ("45" or "45deg"), or any CSS
@@ -122,23 +139,34 @@ function flowStyle(angle: string): Record<string, string> {
  */
 export default function Color({
   value,
+  preset,
   gradient,
   direction,
   children,
   ...flags
 }: {
   value?: string;
+  preset?: string;
   gradient?: string;
   direction?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
-  const stops = gradient ? gradientStops(gradient) : [];
+  const presetName =
+    preset && isPresetName(preset)
+      ? preset
+      : Object.keys(flags).find(
+          (key): key is PresetName => flags[key] === true && isPresetName(key),
+        );
+  // An explicit gradient wins over a preset.
+  const list = gradient || (presetName && COLOR_PRESETS[presetName]);
+  const stops = list ? gradientStops(list) : [];
   if (stops.length >= 2) {
     const angle = gradientDirection(direction);
     const animated = flags.static !== true;
     return (
       <span
         data-color="gradient"
+        data-preset={gradient ? undefined : presetName}
         data-animated={animated || undefined}
         style={{
           backgroundImage: `linear-gradient(${angle}, ${(animated ? loopStops(stops) : stops).join(", ")})`,

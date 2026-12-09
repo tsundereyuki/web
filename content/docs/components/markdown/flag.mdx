@@ -1,0 +1,22 @@
+---
+title: Flag
+description: A small inline pride flag that links to pronouns.page.
+---
+
+## Usage
+
+```mdx
+<Flag nonbinary />
+<Flag genderfluid />
+<Flag name="nonbinary" />
+```
+
+Renders as <Flag nonbinary /> and <Flag genderfluid />. The flag is sized to the text around it, and clicking it opens that identity's pronouns.page entry in a new tab.
+
+## Flags
+
+`nonbinary` and `genderfluid`. Add more in `FLAGS`, with their stripe colors from top to bottom.
+
+## Source
+
+`components/mdx/flag.tsx`. The [`<color>`](./color) presets of the same names use these flags' colors.

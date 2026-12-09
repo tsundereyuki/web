@@ -13,8 +13,6 @@ import {
   subscribeDiscordProfile,
 } from "../app/lib/discord-profile-cache";
 
-
-
 function installStorage(context: TestContext) {
   const entries = new Map<string, string>();
   const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -43,16 +41,16 @@ const profile = {
 };
 
 test("discord profiles normalize the live and status-route envelopes", () => {
-  assert.deepEqual(
-    normalizeDiscord({ success: true, data: profile }),
-    profile,
-  );
+  assert.deepEqual(normalizeDiscord({ success: true, data: profile }), profile);
   assert.deepEqual(
     normalizeDiscord({ discord: { success: true, data: profile } }),
     profile,
   );
   assert.equal(normalizeDiscord({ success: false }), null);
-  assert.equal(isDiscordProfileFresh(Date.now() - DISCORD_PROFILE_TTL_MS), false);
+  assert.equal(
+    isDiscordProfileFresh(Date.now() - DISCORD_PROFILE_TTL_MS),
+    false,
+  );
   assert.equal(isDiscordProfileFresh(Date.now() - 1_000), true);
 });
 
@@ -184,8 +182,5 @@ test("upstream profile load keeps the response time", async (context) => {
   context.after(() => clearDiscordProfileCache());
   const loaded = await loadDiscordProfile();
   assert.equal(loaded?.profile.username, "hn3yy");
-  assert.equal(
-    loaded?.updatedAt,
-    Date.parse("Tue, 18 Nov 2025 00:00:00 GMT"),
-  );
+  assert.equal(loaded?.updatedAt, Date.parse("Tue, 18 Nov 2025 00:00:00 GMT"));
 });

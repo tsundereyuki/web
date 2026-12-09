@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import Color, { NAMED_COLORS } from "../components/mdx/color";
+import Color, { COLOR_PRESETS, NAMED_COLORS } from "../components/mdx/color";
 
 test("<color> uses the default color, and <color accent> the site accent", () => {
   const html = renderToStaticMarkup(<Color>hi</Color>);
@@ -112,5 +112,49 @@ test("gradients flow by default, looping over a mirrored tile", () => {
       </Color>,
     ),
     /background-size:100% 200%.*--color-flow-to:0 -200%/,
+  );
+});
+
+test("<color nonbinary> and <color preset> use the gradient presets", () => {
+  for (const [name, html] of [
+    [
+      "nonbinary",
+      renderToStaticMarkup(
+        <Color nonbinary static>
+          hi
+        </Color>,
+      ),
+    ],
+    [
+      "genderfluid",
+      renderToStaticMarkup(
+        <Color preset="genderfluid" static>
+          hi
+        </Color>,
+      ),
+    ],
+  ] as const) {
+    assert.match(html, /data-color="gradient"/);
+    assert.match(html, new RegExp(`data-preset="${name}"`));
+    assert.ok(
+      html.includes(`linear-gradient(to right, ${COLOR_PRESETS[name]})`),
+    );
+  }
+  // Presets flow like other gradients and take a direction.
+  const flowing = renderToStaticMarkup(
+    <Color nonbinary direction="left">
+      hi
+    </Color>,
+  );
+  assert.match(flowing, /data-animated="true"/);
+  assert.match(flowing, /linear-gradient\(to left,/);
+  // An explicit gradient wins over a preset.
+  assert.doesNotMatch(
+    renderToStaticMarkup(
+      <Color nonbinary gradient="red, blue">
+        hi
+      </Color>,
+    ),
+    /data-preset/,
   );
 });

@@ -1,0 +1,37 @@
+---
+title: Location
+description: Shows a place as "Province, Country" and opens it in Google Maps.
+---
+
+## Usage
+
+```mdx
+<Location province="Chiang Mai" country="Thailand" />
+<Location country="Japan" />
+<Location province="Bangkok">home</Location>
+<color nonbinary>
+  <Location province="Chiang Mai" country="Thailand" />
+</color>
+```
+
+Renders as <Location province="Chiang Mai" country="Thailand" />, <Location country="Japan" />, <Location province="Bangkok">home</Location> and <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>.
+
+Clicking one opens a Google Maps search for the place in a new tab, which shows that area.
+
+## Props
+
+| Prop       | Value                                                   |
+| ---------- | ------------------------------------------------------- |
+| `province` | The province, state or city.                            |
+| `country`  | The country.                                            |
+| _children_ | Replaces the shown text; the link still uses the place. |
+
+Either `province` or `country` can be left out. With neither, the tag shows only its children.
+
+## With color
+
+`<Location>` takes its color from around it instead of the usual link color, so wrap it in [`<color>`](./color) to color it. Named colors, gradients and presets all work. Inside a gradient, the link underline isn't shown.
+
+## Source
+
+`components/mdx/location.tsx`

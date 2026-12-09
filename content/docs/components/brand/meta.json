@@ -1,7 +1,4 @@
 {
   "title": "Brand",
-  "pages": [
-    "index",
-    "logos"
-  ]
+  "pages": ["index", "logos"]
 }
