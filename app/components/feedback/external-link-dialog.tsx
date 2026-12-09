@@ -76,7 +76,7 @@ export default function ExternalLinkDialog({
                     <span className="mb-1 grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
                       <IconArrowUpRight size={16} aria-hidden="true" />
                     </span>
-                    <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                    <p className="text-2xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
                       {t("External destination", "ลิงก์ภายนอก")}
                     </p>
                     <Dialog.Title className="font-heading text-base leading-none font-medium">
@@ -91,7 +91,7 @@ export default function ExternalLinkDialog({
                   </div>
                   {shown && (
                     <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/40 px-3 py-2">
-                      <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                      <span className="text-2xs tracking-wide text-muted-foreground uppercase">
                         {t("Continue to", "ไปยัง")}
                       </span>
                       <strong className="min-w-0 text-right text-xs font-medium break-all">

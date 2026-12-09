@@ -40,7 +40,7 @@ export default function RedirectScreen({
           <span className="mb-2 grid size-9 place-items-center rounded-lg border bg-muted text-muted-foreground">
             <IconArrowUpRight size={16} aria-hidden="true" />
           </span>
-          <p className="text-[10px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+          <p className="text-2xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
             Rynnie / Link
           </p>
           <CardTitle className="text-2xl tracking-tight">

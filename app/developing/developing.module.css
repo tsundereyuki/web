@@ -44,7 +44,7 @@
   border-radius: 6px;
   background: var(--popover);
   color: var(--popover-foreground);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   white-space: nowrap;
   pointer-events: none;
 }

@@ -88,7 +88,7 @@
   display: block;
   width: max-content;
   padding-right: 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   line-height: 16px;
   white-space: nowrap;

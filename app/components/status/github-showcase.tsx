@@ -114,7 +114,7 @@ export function ContributionGraph({
             ))}
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-muted-foreground">
+        <p className="mt-3 text-2xs text-muted-foreground">
           {t(`January – December ${year}`, `มกราคม – ธันวาคม ${year}`)}
         </p>
       </CardContent>
@@ -204,10 +204,7 @@ export function SelectedProjects({
             rel="noreferrer"
           >
             <IconFolder size={14} stroke={1.75} aria-hidden="true" />
-            {t(
-              "Explore my projects on GitHub",
-              "สำรวจโปรเจกต์ของเราบน GitHub",
-            )}
+            {t("Explore my projects on GitHub", "สำรวจโปรเจกต์ของเราบน GitHub")}
           </a>
         )}
       </div>
