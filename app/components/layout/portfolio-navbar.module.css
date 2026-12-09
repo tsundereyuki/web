@@ -198,16 +198,28 @@
 .content :global(.page-transition-content) > main:not(:global(.home-page)) {
   padding-top: 32px;
 }
-.content:has(:global(main[data-no-scroll])) {
+/*
+ * Pages marked data-no-scroll (Developing, Birthday, Ask) fill exactly the
+ * visible screen and never scroll; their content shrinks to fit instead (see
+ * fit-to-height.tsx). The wrapper is pinned with position: fixed rather than
+ * sized in svh/dvh: iOS Safari's floating toolbar makes those units taller than
+ * what's visible, which pushed the content down. Fixed positioning uses the
+ * same box as the fixed navbar, so the page centres between header and navbar.
+ */
+:global(html:has(main[data-no-scroll])),
+:global(body:has(main[data-no-scroll])) {
   overflow: hidden;
-  height: 100svh;
-  max-height: 100svh;
+  overscroll-behavior: none;
+}
+.content:has(:global(main[data-no-scroll])) {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   padding-bottom: 0;
 }
 .content:has(:global(main[data-no-scroll])) :global(.page-transition-content) {
-  height: 100svh;
+  height: 100%;
   min-height: 0;
-  max-height: 100svh;
   overflow: hidden;
 }
 .content:has(:global(main[data-no-scroll]))
@@ -260,14 +272,9 @@
     --header-space: calc(64px + env(safe-area-inset-top, 0px));
     padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
+  /* Room for the bottom navbar, so the page centres above it. */
   .content:has(:global(main[data-no-scroll])) {
     padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-    height: 100svh;
-  }
-  .content:has(:global(main[data-no-scroll]))
-    :global(.page-transition-content) {
-    height: calc(100svh - 72px - env(safe-area-inset-bottom, 0px));
-    max-height: calc(100svh - 72px - env(safe-area-inset-bottom, 0px));
   }
 }
 @media (min-width: 768px) {

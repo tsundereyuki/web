@@ -17,9 +17,12 @@ const MIN_ZOOM = 0.5;
 export default function FitToHeight({
   children,
   className,
+  contentClassName,
 }: {
   children: ReactNode;
   className?: string;
+  /** Classes for the inner box that gets zoomed, e.g. to centre or lay it out. */
+  contentClassName?: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -75,7 +78,9 @@ export default function FitToHeight({
 
   return (
     <div ref={frame} className={className}>
-      <div ref={content}>{children}</div>
+      <div ref={content} className={contentClassName}>
+        {children}
+      </div>
     </div>
   );
 }

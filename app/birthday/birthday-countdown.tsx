@@ -144,7 +144,7 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
     : t("December 31", "31 ธันวาคม");
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-6 overflow-hidden">
+    <div className="flex w-full flex-col items-center gap-6">
       {celebrating ? <ConfettiBurst /> : null}
       <header className="max-w-xl shrink-0 text-center">
         <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
