@@ -100,6 +100,7 @@ export default function DocsShell({
       >
         {children}
       </DocsLayout>
+      <DocsBackButton floating />
     </div>
   );
 }

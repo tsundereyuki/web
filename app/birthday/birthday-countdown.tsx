@@ -197,46 +197,58 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
             "เวลาที่เหลือก่อนวันเกิดครั้งถัดไป",
           )}
           aria-busy={!countdown}
-          className="flex items-start justify-center gap-1 sm:gap-2"
+          // A grid of equal columns (the widest label sets the width) with the
+          // colons in narrow columns between them, so the numbers sit evenly
+          // spaced however wide their labels are.
+          className="mx-auto grid w-fit max-w-full items-center gap-x-1 gap-y-2 sm:gap-x-2"
+          style={{
+            gridTemplateColumns: units
+              .map(() => "minmax(0, 1fr)")
+              .join(" auto "),
+          }}
         >
           {units.map((unit, index) => (
             <Fragment key={unit}>
-              <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-                <div className="flex min-w-0 items-center gap-1 text-2xl font-semibold tracking-tight sm:text-5xl">
-                  {countdown ? (
-                    <Counter
-                      value={countdown[unit]}
-                      minDigits={2}
-                      format={{ useGrouping: false }}
-                      direction="down"
-                      duration={0.6}
-                      bounce={0.15}
-                      stagger={0.025}
-                      intro={animateEntrance}
-                      fontSize="1em"
-                      fontWeight={600}
-                    />
-                  ) : (
-                    <span
-                      className="text-muted-foreground"
-                      aria-label="Loading"
-                    >
-                      --
-                    </span>
-                  )}
-                  {index < units.length - 1 && (
-                    <span
-                      className="text-muted-foreground [line-height:1]"
-                      aria-hidden="true"
-                    >
-                      :
-                    </span>
-                  )}
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {unitLabels[unit]}
-                </span>
+              <div
+                className="flex justify-center text-2xl font-semibold tracking-tight sm:text-5xl"
+                style={{ gridRow: 1, gridColumn: index * 2 + 1 }}
+              >
+                {countdown ? (
+                  <Counter
+                    value={countdown[unit]}
+                    minDigits={2}
+                    format={{ useGrouping: false }}
+                    direction="down"
+                    duration={0.6}
+                    bounce={0.15}
+                    stagger={0.025}
+                    intro={animateEntrance}
+                    fontSize="1em"
+                    fontWeight={600}
+                  />
+                ) : (
+                  <span className="text-muted-foreground" aria-label="Loading">
+                    --
+                  </span>
+                )}
               </div>
+              {index < units.length - 1 && (
+                <span
+                  className="text-2xl font-semibold text-muted-foreground [line-height:1] sm:text-5xl"
+                  style={{ gridRow: 1, gridColumn: index * 2 + 2 }}
+                  aria-hidden="true"
+                >
+                  :
+                </span>
+              )}
+              <span
+                // Centred on its number; on narrow phones a long label spills evenly
+                // into the colon columns either side instead of off to the right.
+                className="justify-self-center text-xs whitespace-nowrap text-muted-foreground"
+                style={{ gridRow: 2, gridColumn: index * 2 + 1 }}
+              >
+                {unitLabels[unit]}
+              </span>
             </Fragment>
           ))}
         </div>
