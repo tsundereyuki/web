@@ -4,6 +4,7 @@
 /* preset.css leaves out the Glass layout's generated classes. */
 @import "fumadocs-ui/css/generated/glass.css";
 @import "fumadocs-openapi/css/preset.css";
+@import "../type-scale.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -72,4 +73,10 @@
    area, so pages under a separator ("Pages") ran together on one line. */
 #nd-sidebar [data-radix-scroll-area-viewport] > div > a {
   display: flex;
+}
+
+/* Code blocks: the shared 12px size, instead of 13px scaled down to ~11px. */
+.prose pre,
+.prose pre code {
+  font-size: var(--text-xs);
 }

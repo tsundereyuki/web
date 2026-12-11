@@ -13,6 +13,10 @@ import { PythonLogo } from "@/components/logos/python";
 import { CloudflareLogo } from "@/components/logos/cloudflare";
 import { VercelLogo } from "@/components/logos/vercel";
 import { useSiteSettings } from "../settings/site-settings-provider";
+// The site is always dark, so logos with light and dark versions use
+// mode="dark" (one SVG) rather than "auto" (both, swapped by the dark: variant).
+// With "auto", the docs' stylesheet staying loaded after a visit to /docs let
+// its .hidden rule hide the dark version too, leaving a blank space.
 type Tool = {
   name: string;
   href: string;
@@ -27,6 +31,7 @@ const tools: Tool[] = [
     logo: (
       <NextjsLogo
         variant="color"
+        mode="dark"
         title=""
         aria-hidden="true"
         focusable={false}
@@ -40,6 +45,7 @@ const tools: Tool[] = [
     logo: (
       <AstroLogo
         variant="color"
+        mode="dark"
         title=""
         aria-hidden="true"
         focusable={false}
@@ -141,6 +147,7 @@ const tools: Tool[] = [
     logo: (
       <VercelLogo
         variant="color"
+        mode="dark"
         title=""
         aria-hidden="true"
         focusable={false}
