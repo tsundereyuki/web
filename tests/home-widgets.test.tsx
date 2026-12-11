@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { createDocument } from "@mixmark-io/domino";
 import { renderToStaticMarkup } from "react-dom/server";
 import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
-import AgeCalculator from "../app/components/home/age-calculator";
+import AgeCalculator, { ageText } from "../app/components/home/age-calculator";
 import Home from "../app/home";
 import { BIRTH_DATE } from "../app/lib/birthday";
 import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
@@ -19,19 +19,19 @@ import type { DiscordProfile } from "../app/lib/status-types";
 
 const { mock } = createRequire(import.meta.url)("bun:test");
 
-test("the age is calculated in the first render", () => {
+test("the exact age is calculated in the first render", () => {
   const document = createDocument(
     renderToStaticMarkup(<AgeCalculator birthDate={BIRTH_DATE} />),
   );
-  const integer = document.querySelector(
-    ".age-calculator__integer",
-  )?.textContent;
-  const precise = document.querySelector(
-    "[data-slot='sliding-number'] .sr-only",
-  )?.textContent;
-  assert.match(integer ?? "", /^[1-9]\d*$/);
-  assert.match(precise ?? "", /^[1-9]\d*\.\d{10}$/);
-  assert.equal(precise?.split(".")[0], integer);
+  const button = document.querySelector("button.age-calculator");
+  // Shown exact by default; the label is the readable number.
+  assert.equal(button?.getAttribute("aria-pressed"), "true");
+  assert.match(button?.getAttribute("aria-label") ?? "", /^[1-9]\d*\.\d{10}$/);
+  assert.equal(
+    document.querySelector("[data-slot='sliding-number'] .sr-only")
+      ?.textContent,
+    button?.getAttribute("aria-label"),
+  );
 });
 
 test("the first age render uses the server timestamp rather than the client clock", () => {
@@ -44,13 +44,19 @@ test("the first age render uses the server timestamp rather than the client cloc
     ),
   );
   assert.equal(
-    document.querySelector(".age-calculator__integer")?.textContent,
-    "20",
-  );
-  assert.equal(
-    document.querySelector("[data-slot='sliding-number'] .sr-only")
-      ?.textContent,
+    document.querySelector("button.age-calculator")?.getAttribute("aria-label"),
     "20.0000000000",
+  );
+});
+
+test("the exact age has ten decimals", () => {
+  assert.equal(
+    ageText("2000-01-01T00:00:00Z", new Date(Date.UTC(2020, 0, 1))),
+    "20.0000000000",
+  );
+  assert.match(
+    ageText("2000-01-01T00:00:00Z", new Date(Date.UTC(2020, 6, 2))),
+    /^20\.\d{10}$/,
   );
 });
 

@@ -146,7 +146,10 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
   return (
     <div className="flex w-full flex-col items-center gap-6">
       {celebrating ? <ConfettiBurst /> : null}
-      <header className="max-w-xl shrink-0 text-center">
+      <header
+        className="vt-text-center max-w-xl shrink-0 text-center"
+        style={{ viewTransitionName: "page-header" }}
+      >
         <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
           <IconCake size={14} stroke={1.75} aria-hidden="true" />
           {countdown ? (

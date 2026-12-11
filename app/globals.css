@@ -250,3 +250,59 @@
     animation: none;
   }
 }
+
+/*
+ * Smooth text changes (app/lib/view-transition.ts). When text changes length,
+ * e.g. switching language, the old and new text crossfade and each named block
+ * (home title, bio and status, page headers, navbar) slides and resizes to its
+ * new place, pushing what's below it along instead of jumping.
+ *
+ * The browser animates a block's size by scaling snapshots of it, which would
+ * stretch the text. Blocks marked .vt-text keep their snapshots at real size
+ * and reveal them through the resizing box instead: anchored top left, or top
+ * centre for centred text (.vt-text-center).
+ */
+.vt-text {
+  view-transition-class: text;
+}
+.vt-text-center {
+  view-transition-class: text-center;
+}
+::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.3s;
+}
+::view-transition-group(*.text),
+::view-transition-group(*.text-center) {
+  overflow: clip;
+}
+::view-transition-old(*.text),
+::view-transition-new(*.text),
+::view-transition-old(*.text-center),
+::view-transition-new(*.text-center) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+}
+::view-transition-old(*.text),
+::view-transition-new(*.text) {
+  object-position: left top;
+  inset: 0 auto auto 0;
+}
+::view-transition-old(*.text-center),
+::view-transition-new(*.text-center) {
+  object-position: center top;
+  inset: 0 auto auto 50%;
+  translate: -50% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

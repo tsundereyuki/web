@@ -40,12 +40,18 @@ export default function Home({
     <main className="home-page" aria-label="Home">
       <section id="top" className={styles.hero}>
         <div className={styles.content}>
-          <header className={styles.identity}>
+          <header
+            className={`${styles.identity} vt-text`}
+            style={{ viewTransitionName: "home-title" }}
+          >
             <h1>{t("Hey, I'm Yuki.", "สวัสดี เรายูกิ")}</h1>
           </header>
           <div className={styles.overview}>
             <div className={styles.about}>
-              <article className={styles.bio}>
+              <article
+                className={`${styles.bio} vt-text`}
+                style={{ viewTransitionName: "home-bio" }}
+              >
                 <p>
                   {language === "th" ? (
                     <ThaiBio

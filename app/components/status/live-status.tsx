@@ -26,7 +26,10 @@ export default function LiveStatus({
       updatedAt: discordUpdatedAt,
     });
   return (
-    <div className={`${styles.status} ${className}`}>
+    <div
+      className={`${styles.status} ${className}`}
+      style={{ viewTransitionName: "home-status" }}
+    >
       <div
         className={styles.profile}
         role="group"

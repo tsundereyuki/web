@@ -17,6 +17,7 @@ import {
   type Language,
   type SiteSettings,
 } from "../../lib/site-settings";
+import { withViewTransition } from "../../lib/view-transition";
 
 const CHANGE_EVENT = "rynnie-settings-change";
 let snapshot: SiteSettings | undefined;
@@ -104,7 +105,9 @@ export default function SiteSettingsProvider({
     <SettingsContext.Provider
       value={{
         ...settings,
-        setLanguage: (language) => updateSettings({ language }),
+        // Every piece of text changes at once; animate it rather than jump.
+        setLanguage: (language) =>
+          withViewTransition(() => updateSettings({ language })),
         t: (english, thai) => (settings.language === "th" ? thai : english),
       }}
     >

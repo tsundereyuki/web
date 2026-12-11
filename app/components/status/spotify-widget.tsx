@@ -173,6 +173,8 @@ export default function SpotifyWidget({
       <div className={styles.track}>
         <div className={styles.copy}>
           <h2
+            // Re-mounted per song, so a new title fades in (see .copy h2).
+            key={spotify.isPlaying ? `${title}\u0000${artist}` : "idle"}
             id="spotify-widget-title"
             className={title.length > 45 ? styles.longTitle : undefined}
             title={spotify.isPlaying ? `${title} — ${artist}` : title}

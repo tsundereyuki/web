@@ -39,7 +39,13 @@ const nextConfig: NextConfig = {
   // Preserve navigation headers so Markdown negotiation can leave React requests alone.
   skipProxyUrlNormalize: true,
   env: { NEXT_PUBLIC_COMMIT_HASH: getCommitHash() },
-  allowedDevOrigins: ["192.168.1.39", "100.73.17.117", "100.119.174.10"],
+  // LAN and Tailscale addresses, plus Cloudflare quick tunnels for previews.
+  allowedDevOrigins: [
+    "192.168.1.39",
+    "100.73.17.117",
+    "100.119.174.10",
+    "*.trycloudflare.com",
+  ],
   async rewrites() {
     return [
       { source: "/_nf", destination: "/nf" },

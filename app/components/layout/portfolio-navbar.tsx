@@ -184,7 +184,8 @@ export default function PortfolioNavbar() {
         <div className={styles.navigationGroup} ref={group}>
           <nav
             ref={rail}
-            className={styles.rail}
+            className={`${styles.rail} vt-text-center`}
+            style={{ viewTransitionName: "site-nav" }}
             aria-label={t("Primary navigation", "เมนูหลัก")}
           >
             <motion.span

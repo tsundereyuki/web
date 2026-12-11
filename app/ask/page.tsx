@@ -20,7 +20,10 @@ export default function AskPage() {
         className="flex min-h-0 w-full flex-1 flex-col justify-center"
         contentClassName="flex w-full flex-col items-center"
       >
-        <header className="mb-8 w-full max-w-xl shrink-0 text-center">
+        <header
+          className="vt-text-center mb-8 w-full max-w-xl shrink-0 text-center"
+          style={{ viewTransitionName: "page-header" }}
+        >
           <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <IconMessageQuestion size={14} stroke={1.75} aria-hidden="true" />
             <LocalizedText en="Anonymous note" th="ข้อความไม่ระบุชื่อ" />

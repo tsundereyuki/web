@@ -64,7 +64,10 @@ export default function Developing() {
     >
       {/* The page doesn't scroll: everything shrinks to fit the viewport instead. */}
       <FitToHeight className="min-h-0 flex-1">
-        <header className="mb-6 max-w-xl">
+        <header
+          className="vt-text mb-6 max-w-xl"
+          style={{ viewTransitionName: "page-header" }}
+        >
           <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <IconCode size={14} stroke={1.75} aria-hidden="true" />
             {t("Code & craft", "โค้ดและงานสร้างสรรค์")}
