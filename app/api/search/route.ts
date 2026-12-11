@@ -1,4 +1,3 @@
-import { createFromSource } from "fumadocs-core/search/server";
-import { source } from "../../lib/docs-source";
+import { searchServer } from "../../lib/search-server";
 
-export const { GET } = createFromSource(source, { language: "english" });
+export const GET = searchServer.GET;

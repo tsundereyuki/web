@@ -10,10 +10,13 @@ import { Analytics } from "@vercel/analytics/next";
 import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
+import { agentMetaTags } from "./lib/agent-discovery";
 export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
   metadataBase: new URL(SITE_URL),
+  // Points agents at the site-wide search (see app/lib/agent-discovery.ts).
+  other: agentMetaTags,
   icons: {
     icon: [
       {

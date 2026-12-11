@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSitemap } from "../app/lib/sitemap-entries";
-import robots from "../app/robots";
+import { robotsTxt } from "../app/lib/agent-discovery";
 import { generatePageMetadata } from "../app/lib/og/metadata";
 
 const origin = "https://yuki.in.th";
@@ -19,7 +19,10 @@ test("sitemap, robots, and page canonicals use the serving production host", asy
       `${origin}/docs/customization`,
     ],
   );
-  assert.equal(robots().sitemap, `${origin}/sitemap.xml`);
+  assert.match(
+    robotsTxt(),
+    new RegExp(`^Sitemap: ${origin}/sitemap\\.xml$`, "m"),
+  );
   for (const { url } of entries.filter(({ url }) => !url.includes("/docs"))) {
     const metadata = await generatePageMetadata(new URL(url).pathname);
     assert.equal(metadata.alternates?.canonical, url);

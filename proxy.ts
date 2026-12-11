@@ -1,10 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { htmlToMarkdown, prefersMarkdown, readHtml } from "./app/lib/markdown";
+import {
+  AGENT_LINK_HEADER,
+  withAgentFrontMatter,
+} from "./app/lib/agent-discovery";
 
 export async function proxy(request: NextRequest) {
   const next = () => {
     const response = NextResponse.next();
     response.headers.set("Vary", "Accept");
+    // RFC 8288: point agents at the API catalog and its docs.
+    response.headers.set("Link", AGENT_LINK_HEADER);
     return response;
   };
 
@@ -35,7 +41,10 @@ export async function proxy(request: NextRequest) {
     }
     const publicUrl = request.nextUrl.clone();
     publicUrl.host = request.headers.get("host") ?? publicUrl.host;
-    const markdown = htmlToMarkdown(await readHtml(source), publicUrl.href);
+    // The same agent search advertisement as the HTML <meta> tags.
+    const markdown = withAgentFrontMatter(
+      htmlToMarkdown(await readHtml(source), publicUrl.href),
+    );
     const headers = new Headers({
       "Content-Type": "text/markdown; charset=utf-8",
       // Keep negotiated responses out of shared caches that may ignore custom Vary values.
@@ -50,6 +59,7 @@ export async function proxy(request: NextRequest) {
         ]),
       ].join(", "),
       "X-Content-Type-Options": "nosniff",
+      Link: AGENT_LINK_HEADER,
     });
     for (const name of [
       "content-language",

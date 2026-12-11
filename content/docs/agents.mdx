@@ -1,0 +1,36 @@
+---
+title: For agents
+description: How AI agents can search and read this site without crawling it.
+---
+
+## Search
+
+Search the whole site, docs included, with one request:
+
+```http
+GET https://yuki.in.th/.well-known/search?q={query}
+```
+
+Replace `{query}` with URL-encoded keywords or a question. The answer is Markdown (`text/markdown`), starting with `# Search results for: "<query>"` and followed by a numbered list of matching pages, each linking to its URL with a few matching passages.
+
+| Status | Meaning                                                    |
+| ------ | ---------------------------------------------------------- |
+| `200`  | Results, or "No results found."                            |
+| `400`  | The `q` parameter is missing or longer than 200 characters |
+| `503`  | Search is briefly unavailable; retry after `Retry-After`   |
+
+Every page advertises the endpoint in its `<head>` with `agent:endpoint`, `agent:method`, `agent:instructions` and `agent:documentation` meta tags.
+
+## Pages as Markdown
+
+The site's pages (`/`, `/developing`, `/birthday`, `/ask`) answer in Markdown when requested with `Accept: text/markdown`. The Markdown starts with a front-matter block carrying the same `agent:` entries as the meta tags.
+
+## Discovery
+
+- The homepage sends `Link: </.well-known/api-catalog>; rel="api-catalog", </docs/agents>; rel="service-doc"` (RFC 8288).
+- [`/.well-known/api-catalog`](https://yuki.in.th/.well-known/api-catalog) lists the search endpoint as an RFC 9727 linkset.
+- [`/robots.txt`](https://yuki.in.th/robots.txt) declares `Content-Signal: search=yes, ai-input=yes, ai-train=no`: search engines and AI answers may read and cite the site, but it may not be used to train models.
+
+## Source
+
+`app/lib/agent-discovery.ts`, `app/.well-known/` and `app/lib/site-search.ts`
