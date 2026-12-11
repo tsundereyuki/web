@@ -41,6 +41,8 @@ For a gradient, list two or more colors in `gradient` (named or CSS, each with a
 
 To mention a place, use `<Location province="Chiang Mai" country="Thailand" />`. It shows as "Chiang Mai, Thailand" and opens that area in Google Maps in a new tab; either part can be left out, and text inside the tag replaces the shown label (`<Location province="Bangkok">home</Location>`). It takes its color from around it, so wrap it in `<color>` to color it, gradients and presets included: <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>.
 
+To show the time, use `<Time />`: a live 24-hour clock in Yuki's time (Asia/Bangkok), or any zone with `<Time zone="Asia/Tokyo" />`. It shows HH:MM:ss, and clicking it folds the seconds away and back. Digits roll as they change, and it works inside `<color>` like `<Location>`: <color genderfluid><Time /></color>.
+
 ## Projects and live data
 
 Choose the featured repositories in `app/config/portfolio.ts`; they show in the order listed, and an empty list shows the four most recently updated. The routes in `app/api` fetch the Discord profile, GitHub repositories, and contribution data. The home page listens for live Spotify playback for the now-playing card, and the lyrics API tries Spicy Lyrics, lrc.red, then LRCLIB, skipping any source that isn't configured.

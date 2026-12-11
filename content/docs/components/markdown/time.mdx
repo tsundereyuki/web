@@ -1,0 +1,38 @@
+---
+title: Time
+description: A live clock, shown as HH:MM:ss, that can fold its seconds away.
+---
+
+## Usage
+
+```mdx
+<Time />
+<Time zone="Asia/Tokyo" />
+<color pink>
+  <Time />
+</color>
+<color nonbinary>
+  <Time />
+</color>
+```
+
+Renders as <Time />, <Time zone="Asia/Tokyo" />, <color pink><Time /></color> and <color nonbinary><Time /></color>.
+
+The clock ticks every second, and each digit rolls to its new value. Clicking it (or pressing Enter or Space on it) folds the seconds away to HH:MM, and clicking again slides them back.
+
+## Props
+
+| Prop          | Value                                                                                |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `noUnderline` | Leaves off the dotted underline that marks the time as clickable.                    |
+| `zone`        | An IANA time zone such as `Europe/London`. Defaults to `Asia/Bangkok` (Yuki's time). |
+
+The time is in 24-hour format. An unknown zone falls back to `Asia/Bangkok`.
+
+## With color
+
+`<Time>` takes its color from around it, so wrap it in [`<color>`](./color) to color it. Named colors, gradients and presets all work.
+
+## Source
+
+`components/mdx/time.tsx`

@@ -12,6 +12,7 @@ import DocsGithubInfo from "../../../components/docs/docs-github-info";
 import Color from "../../../components/mdx/color";
 import Flag from "../../../components/mdx/flag";
 import Location from "../../../components/mdx/location";
+import Time from "../../../components/mdx/time";
 import { source } from "../../lib/docs-source";
 
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -46,6 +47,7 @@ export default async function DocumentationPage({ params }: Props) {
             Color,
             Flag,
             Location,
+            Time,
           }}
         />
       </DocsBody>

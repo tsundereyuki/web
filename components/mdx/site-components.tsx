@@ -3,6 +3,7 @@ import IntentLink from "@/app/components/layout/intent-link";
 import Color from "./color";
 import Flag from "./flag";
 import Location from "./location";
+import Time from "./time";
 
 /** Components available to the site's own markdown (the home bio). */
 export const siteMdxComponents = {
@@ -12,6 +13,8 @@ export const siteMdxComponents = {
   Flag,
   // `<Location province="Chiang Mai" country="Thailand" />`: a Google Maps link.
   Location,
+  // `<Time />`, `<Time zone="Asia/Tokyo" />`: a live HH:MM:ss clock; click to hide the seconds.
+  Time,
   // Internal links keep client-side navigation and intent prefetching.
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (
