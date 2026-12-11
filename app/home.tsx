@@ -44,7 +44,11 @@ export default function Home({
             className={`${styles.identity} vt-text`}
             style={{ viewTransitionName: "home-title" }}
           >
-            <h1>{t("Hey, I'm Yuki.", "สวัสดี เรายูกิ")}</h1>
+            <h1>
+              {t("Hey, I'm ", "สวัสดี เรา")}
+              <span className="text-[#f27db3]">{t("Yuki", "ยูกิ")}</span>
+              {t(".", "")}
+            </h1>
           </header>
           <div className={styles.overview}>
             <div className={styles.about}>
