@@ -49,7 +49,11 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark theme only. Tokens apply at the root so the portfolio and docs stay dark. */
+/*
+ * Theme tokens. Dark is the default; [data-theme="light"] on <html> (set before
+ * the first paint by app/lib/theme.ts) swaps in the light set below. The docs
+ * use the same tokens through Fumadocs' shadcn preset.
+ */
 :root {
   color-scheme: dark;
   --font-site: var(--font-geist-sans), system-ui, "Segoe UI", sans-serif;
@@ -111,6 +115,60 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+ * Light theme. The new-tab and redirect pages are designed dark only, so they
+ * keep the dark tokens whatever the theme.
+ */
+:root[data-theme="light"]:not(:has([data-theme-lock="dark"])) {
+  color-scheme: light;
+  --surface-sunken: rgb(0 0 0 / 4%);
+  --surface-panel: rgb(0 0 0 / 3%);
+  --surface-raised: rgb(0 0 0 / 4.5%);
+  --surface-hover: rgb(0 0 0 / 6%);
+  --surface-selected: rgb(0 0 0 / 7%);
+  --site-accent: #1c1a19;
+  --accent: oklch(0.94 0.004 60);
+  --on-accent: #fafafa;
+  --accent-subtle: rgb(0 0 0 / 6%);
+  --text-secondary: #3d3936;
+  --text-faint: #8a847f;
+  --border: oklch(0 0 0 / 10%);
+  --shadow: rgb(60 40 20 / 12%);
+  --shadow-sm: 0 2px 8px rgb(60 40 20 / 8%);
+  --shadow-md: 0 12px 36px rgb(60 40 20 / 12%);
+  --glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%), 0 12px 36px rgb(60 40 20 / 8%);
+  --background: #faf8f5;
+  --foreground: oklch(0.2 0.006 50);
+  --card: oklch(0.985 0.002 70);
+  --card-foreground: oklch(0.2 0.006 50);
+  --popover: oklch(0.99 0.002 70);
+  --popover-foreground: oklch(0.2 0.006 50);
+  --primary: oklch(0.25 0.006 50);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.95 0.004 60);
+  --secondary-foreground: oklch(0.25 0.006 50);
+  --muted: oklch(0.95 0.004 60);
+  --muted-foreground: oklch(0.5 0.01 50);
+  --accent-foreground: oklch(0.25 0.006 50);
+  --destructive: oklch(0.577 0.245 27.325);
+  --input: oklch(0 0 0 / 14%);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.975 0.003 70);
+  --sidebar-foreground: oklch(0.2 0.006 50);
+  --sidebar-primary: oklch(0.25 0.006 50);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.95 0.004 60);
+  --sidebar-accent-foreground: oklch(0.25 0.006 50);
+  --sidebar-border: oklch(0 0 0 / 10%);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
 .font-app-ui {
   --font-site:
     var(--font-app-ui), var(--font-geist-sans), system-ui, "Segoe UI",
@@ -168,10 +226,10 @@
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
   }
-  /* Selected text: white highlight with black text so it stays readable. */
+  /* Selected text: the text colour inverted, so it stays readable in both themes. */
   ::selection {
-    background: #fff;
-    color: #000;
+    background: var(--foreground);
+    color: var(--background);
   }
 }
 
@@ -231,6 +289,16 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/*
+ * <color> text is picked for the dark page: bright pastels and white flag
+ * stripes. On the light theme, deepen it so it stays readable. Theme-token
+ * colours (accent, muted) already adapt.
+ */
+:root[data-theme="light"]
+  [data-color]:not([data-color="accent"], [data-color="muted"]) {
+  filter: brightness(0.62) saturate(1.5);
 }
 
 /* Animated <color gradient> text (components/mdx/color.tsx). */

@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import LanguageSwitcher from "../settings/language-switcher";
+import ThemeSwitcher, { useTheme } from "../settings/theme-switcher";
 import { rememberDocsReturn } from "../../lib/docs-return";
 import styles from "./portfolio-navbar.module.css";
 
@@ -260,6 +261,7 @@ export function NavigationItem({
  */
 export default function BottomNavigation() {
   const { t } = useSiteSettings();
+  const { theme } = useTheme();
   const reducedMotion = useReducedMotion() ?? false;
   const transition = reducedMotion ? INSTANT : SPRING;
   const rail = useRef<HTMLElement>(null);
@@ -480,6 +482,23 @@ export default function BottomNavigation() {
                     className={styles.tooltipContent}
                   >
                     {t("ภาษาไทย", "English")}
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <ThemeSwitcher
+                      className={`${styles.item} ${styles.navItem}`}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="top"
+                    sideOffset={9}
+                    collisionPadding={8}
+                    className={styles.tooltipContent}
+                  >
+                    {theme === "dark"
+                      ? t("Light theme", "ธีมสว่าง")
+                      : t("Dark theme", "ธีมมืด")}
                   </TooltipContent>
                 </Tooltip>
               </div>

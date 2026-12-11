@@ -122,3 +122,8 @@ export function useSiteSettings() {
     throw new Error("useSiteSettings requires SiteSettingsProvider");
   return settings;
 }
+
+/** The settings where a provider exists (the portfolio), or null (the docs). */
+export function useOptionalSiteSettings() {
+  return useContext(SettingsContext);
+}

@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 };
 export default function NewTabPage() {
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-theme="dark" data-theme-lock="dark">
       <NewTab />
     </main>
   );

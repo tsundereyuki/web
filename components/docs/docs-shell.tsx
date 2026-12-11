@@ -16,6 +16,7 @@ import {
   type SidebarProps,
 } from "fumadocs-ui/layouts/glass/slots/sidebar";
 import DocsBackButton from "./docs-back-button";
+import ThemeSwitcher from "@/app/components/settings/theme-switcher";
 import { resolveDocsReturn } from "@/app/lib/docs-return";
 import { docsHome } from "@/app/lib/i18n";
 import {
@@ -89,7 +90,6 @@ export default function DocsShell({
       <DocsLayout
         tree={tree}
         nav={{ title: "Rynnie / Docs", url: docsHome(lang) }}
-        themeSwitch={{ enabled: false }}
         links={[
           { text: "← Back", url: backHref, on: "nav" },
           { text: "Website", url: "/", on: "nav" },
@@ -100,7 +100,16 @@ export default function DocsShell({
             on: "nav",
           },
         ]}
-        slots={{ sidebar: sidebarSlots }}
+        slots={{
+          sidebar: sidebarSlots,
+          // The site's own switcher, so the docs and the portfolio share one theme.
+          themeSwitch: ({ className }: { className?: string }) => (
+            <ThemeSwitcher
+              language={lang}
+              className={`text-fd-muted-foreground hover:text-fd-accent-foreground ${className ?? ""}`}
+            />
+          ),
+        }}
       >
         {children}
       </DocsLayout>

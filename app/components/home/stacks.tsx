@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { cloneElement, memo, type ReactElement } from "react";
 import Image from "next/image";
 import { IconStack2 } from "@tabler/icons-react";
 import { NextjsLogo } from "@/components/logos/nextjs";
@@ -13,21 +13,22 @@ import { PythonLogo } from "@/components/logos/python";
 import { CloudflareLogo } from "@/components/logos/cloudflare";
 import { VercelLogo } from "@/components/logos/vercel";
 import { useSiteSettings } from "../settings/site-settings-provider";
-// The site is always dark, so logos with light and dark versions use
-// mode="dark" (one SVG) rather than "auto" (both, swapped by the dark: variant).
-// With "auto", the docs' stylesheet staying loaded after a visit to /docs let
-// its .hidden rule hide the dark version too, leaving a blank space.
+import { useTheme } from "../settings/theme-switcher";
+// Logos with light and dark versions get an explicit mode (one SVG), set to the
+// current theme when rendered, rather than "auto" (both, swapped by the dark:
+// variant). With "auto", the docs' stylesheet staying loaded after a visit to
+// /docs let its .hidden rule hide one version too, leaving a blank space.
 type Tool = {
   name: string;
   href: string;
   color: string;
-  logo: ReactNode;
+  logo: ReactElement<{ mode?: "light" | "dark" }>;
 };
 const tools: Tool[] = [
   {
     name: "Next.js",
     href: "https://nextjs.org",
-    color: "#ffffff",
+    color: "var(--foreground)",
     logo: (
       <NextjsLogo
         variant="color"
@@ -143,7 +144,7 @@ const tools: Tool[] = [
   {
     name: "Vercel",
     href: "https://vercel.com",
-    color: "#ffffff",
+    color: "var(--foreground)",
     logo: (
       <VercelLogo
         variant="color"
@@ -157,6 +158,7 @@ const tools: Tool[] = [
 ];
 function Stacks() {
   const { t } = useSiteSettings();
+  const { theme } = useTheme();
   return (
     <section id="developer" aria-labelledby="stacks-title">
       <h2
@@ -183,7 +185,9 @@ function Stacks() {
                 style={{ color: tool.color }}
                 aria-hidden="true"
               >
-                {tool.logo}
+                {tool.logo.props.mode
+                  ? cloneElement(tool.logo, { mode: theme })
+                  : tool.logo}
               </span>
               {tool.name}
             </a>

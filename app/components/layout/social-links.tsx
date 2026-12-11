@@ -39,7 +39,7 @@ const links = [
     name: "GitHub",
     href: "https://github.com/tsundereyuki",
     icon: GithubIcon,
-    color: "#f0f6fc",
+    color: "var(--foreground)",
   },
   {
     name: "Last.fm",
@@ -64,7 +64,7 @@ const links = [
     name: "inquiries[at]yuki[dot]in[dot]th",
     href: "mailto:inquiries@yuki.in.th",
     icon: IconMail,
-    color: "#ededed",
+    color: "var(--site-accent)",
   },
 ];
 

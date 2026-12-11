@@ -11,6 +11,7 @@ import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
 import { agentMetaTags } from "./lib/agent-discovery";
+import { THEME_COLORS, themeBootScript } from "./lib/theme";
 export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: THEME_COLORS.dark,
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -45,7 +46,12 @@ export default function RootLayout({
       data-theme="dark"
       data-scroll-behavior="smooth"
       className={`${GeistSans.variable} site-root dark font-sans`}
+      // The boot script below changes the theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body className="font-app-ui has-[[data-loading-overlay]]:overflow-hidden [margin:0] [overflow-x:hidden] [background:var(--page-background)] [color:var(--text)] [font-family:var(--font-site)] [min-height:100svh]">
         <AnimateUIProvider>
           <DeferredFonts />

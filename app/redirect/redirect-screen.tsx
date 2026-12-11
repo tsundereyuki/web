@@ -31,7 +31,7 @@ export default function RedirectScreen({
   const hostname = destination ? new URL(destination).hostname : null;
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-theme="dark" data-theme-lock="dark">
       <Card
         className="w-full max-w-md"
         role={destination ? "status" : undefined}
