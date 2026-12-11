@@ -131,6 +131,9 @@
   color: #fff;
   font-weight: 600;
 }
+:global(html[data-theme="light"]) .preview p[aria-current="true"] {
+  color: #000;
+}
 @keyframes lyric-enter {
   from {
     transform: translateY(22px);
