@@ -247,7 +247,7 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
               <span
                 // Centred on its number; on narrow phones a long label spills evenly
                 // into the colon columns either side instead of off to the right.
-                className="justify-self-center text-xs whitespace-nowrap text-muted-foreground"
+                className="justify-self-center text-2xs whitespace-nowrap sm:text-xs text-muted-foreground"
                 style={{ gridRow: 2, gridColumn: index * 2 + 1 }}
               >
                 {unitLabels[unit]}

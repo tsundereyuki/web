@@ -204,8 +204,9 @@
   .profile {
     position: fixed;
     z-index: 70;
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    left: max(12px, env(safe-area-inset-left, 0px));
+    /* Top left inside the frame, level with the social icons. */
+    top: calc(var(--frame-top) + 12px);
+    left: calc(var(--frame-left) + 16px);
     height: 32px;
     min-width: 0;
     max-width: calc(100vw - 240px);

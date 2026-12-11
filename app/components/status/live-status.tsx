@@ -32,6 +32,9 @@ export default function LiveStatus({
     >
       <div
         className={styles.profile}
+        // Its own layer in the language-switch transition, kept still: nothing
+        // in it is translated, so it shouldn't fade out and back in.
+        style={{ viewTransitionName: "discord-profile" }}
         role="group"
         aria-label={t("Discord profile", "โปรไฟล์ Discord")}
       >

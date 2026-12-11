@@ -1,0 +1,71 @@
+/*
+ * Frame geometry, shared with the navbar (portfolio-navbar.module.css) and the
+ * home profile (home.module.css). Scoped to pages that show the frame, so the
+ * docs and standalone pages keep their own background.
+ */
+:global(html:has([data-main-frame])) {
+  /* Outside the frame: a warm near-black, also the notch's fill. */
+  --page-background: #0d0b0a;
+  --frame-gap: 12px;
+  --frame-top: calc(var(--frame-gap) + env(safe-area-inset-top, 0px));
+  --frame-bottom: calc(var(--frame-gap) + env(safe-area-inset-bottom, 0px));
+  --frame-left: max(var(--frame-gap), env(safe-area-inset-left, 0px));
+  --frame-right: max(var(--frame-gap), env(safe-area-inset-right, 0px));
+  --frame-radius: 40px;
+  /*
+   * Solid, not translucent white: the outline crosses both the frame and the
+   * darker notch, and a translucent line would come out a different shade on
+   * each, showing a step where they meet.
+   */
+  --frame-border: #262321;
+  /* Rounding of the notch's top corners and of the frame where it meets it. */
+  --notch-radius: 20px;
+  /* The notch's height above the frame's bottom edge (navbar included). */
+  --notch-height: 46px;
+}
+@media (max-width: 767px) {
+  :global(html:has([data-main-frame])) {
+    --frame-gap: 8px;
+    --frame-radius: 32px;
+    --notch-radius: 16px;
+  }
+}
+/* Small phones: tighter corners leave the notch room for the opened menu. */
+@media (max-width: 380px) {
+  :global(html:has([data-main-frame])) {
+    --frame-radius: 26px;
+  }
+}
+@media (max-width: 340px) {
+  :global(html:has([data-main-frame])) {
+    --frame-radius: 24px;
+    --notch-radius: 14px;
+  }
+}
+
+.frame {
+  position: fixed;
+  z-index: 0;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+  border: 1px solid var(--frame-border);
+  border-radius: var(--frame-radius);
+  /* Restrained ambient light: a soft glow top left, a warmer one bottom right. */
+  background:
+    radial-gradient(
+      ellipse at 20% 0%,
+      rgb(255 255 255 / 4.5%),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 85% 100%,
+      rgb(255 232 214 / 2.5%),
+      transparent 60%
+    ),
+    linear-gradient(145deg, rgb(28 26 26 / 98%), rgb(12 12 12 / 98%));
+  /* A hairline of light along the top edge, for a faint glassy surface. */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+  pointer-events: none;
+}

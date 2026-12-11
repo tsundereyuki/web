@@ -299,6 +299,15 @@
   inset: 0 auto auto 50%;
   translate: -50% 0;
 }
+/* The Discord profile reads the same in every language: show it as it is
+   rather than crossfading two identical snapshots, which flickers. */
+::view-transition-group(discord-profile),
+::view-transition-new(discord-profile) {
+  animation: none;
+}
+::view-transition-old(discord-profile) {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -1,13 +1,12 @@
+/* The social icons, in the frame's top right corner. */
 .position {
   position: fixed;
   z-index: 60;
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  left: max(16px, env(safe-area-inset-left, 0px));
-  right: max(16px, env(safe-area-inset-right, 0px));
+  top: calc(var(--frame-top) + 12px);
+  right: calc(var(--frame-right) + 12px);
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  width: max-content;
 }
 .rail,
 .socials {
@@ -16,27 +15,19 @@
   gap: 2px;
   width: max-content;
   max-width: 100%;
-  padding: 4px;
-  border: 1px solid #ffffff1c;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--background) 58%, transparent);
-  box-shadow:
-    inset 0 1px 0 #ffffff0a,
-    0 8px 32px #00000030;
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  backdrop-filter: blur(24px) saturate(140%);
 }
+/* Icons only, muted; the current page is a bright pill with its name. */
 .item {
   position: relative;
   display: inline-flex;
-  flex: 0 0 32px;
+  flex: 0 0 36px;
   align-items: center;
   justify-content: center;
   gap: 0;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   color: var(--text-muted);
   text-decoration: none;
   isolation: isolate;
@@ -58,7 +49,7 @@
 }
 .item:focus-visible {
   outline: 2px solid var(--site-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .item:disabled {
   opacity: 0.35;
@@ -106,28 +97,47 @@
   flex: 0 0 auto;
   justify-content: flex-start;
   width: auto;
-  min-width: 32px;
+  min-width: var(--nav-item-size);
 }
-.rail .navItem .icon {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+.rail .navItem .icon,
+.rail [data-icon-box] {
+  flex: 0 0 var(--nav-item-size);
+  width: var(--nav-item-size);
+  height: var(--nav-item-size);
+}
+/* The bottom bar runs a size below the corner icons. */
+.rail .item {
+  flex-basis: var(--nav-item-size);
+  width: var(--nav-item-size);
+  height: var(--nav-item-size);
+}
+.rail .navItem {
+  flex-basis: auto;
+  width: auto;
+}
+.rail .item > svg,
+.rail .icon > svg {
+  width: 15px;
+  height: 15px;
+}
+.rail .labelText {
+  padding-right: 9px;
+  font-size: var(--text-xs);
 }
 .activeHighlight {
   position: absolute;
-  top: 4px;
+  top: 0;
   left: 0;
-  height: 32px;
-  border: 1px solid color-mix(in srgb, var(--site-accent) 32%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--site-accent) 15%, transparent);
+  height: var(--nav-item-size);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 9%);
   pointer-events: none;
 }
 /* Before the highlight is measured (first paint, no script), mark the page in place. */
 .rail:not([data-highlight-ready]) .item[aria-current="page"] {
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--site-accent) 32%, transparent);
-  background: color-mix(in srgb, var(--site-accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  background: rgb(255 255 255 / 9%);
 }
 .separator {
   width: 1px;
@@ -155,13 +165,74 @@
 .tooltipContent {
   z-index: 90;
 }
+/*
+ * The bottom navigation's notch. This box is filled with the page background
+ * and sits on the frame's bottom edge, so it reads as a bay cut into the frame:
+ * the frame's border runs up its sides and over its rounded top (this box's own
+ * border), while its bottom joins the space below the frame. Its width is the
+ * bar's, so it follows labels and the "more" items as they open.
+ *
+ * Centred with auto margins rather than a transform, which would blur it on
+ * half pixels.
+ */
 .navigationGroup {
-  position: relative;
+  --nav-item-size: 32px;
+  position: fixed;
+  z-index: 60;
+  right: 0;
+  bottom: var(--frame-bottom);
+  left: 0;
+  width: max-content;
   min-width: 0;
-  max-width: 100%;
+  max-width: calc(
+    100% - var(--frame-left) - var(--frame-right) - 2 * var(--frame-radius)
+  );
+  height: var(--notch-height);
+  margin-inline: auto;
+  padding: 6px 7px 0;
+  border: 1px solid var(--frame-border);
+  border-bottom: 0;
+  border-radius: var(--notch-radius) var(--notch-radius) 0 0;
+  background: var(--page-background);
+}
+/*
+ * Where the notch meets the frame's bottom edge, the frame curves down into it
+ * like an outer corner. Each of these squares sits just outside the notch's
+ * base: inside a quarter circle the frame shows through, a 1px ring continues
+ * the border, and outside it the page background fills in. They also cover
+ * the last stretch of the notch's side border and the frame's bottom border,
+ * so the outline runs as one line.
+ */
+.navigationGroup::before,
+.navigationGroup::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--notch-radius);
+  height: var(--notch-radius);
+  pointer-events: none;
+}
+.navigationGroup::before {
+  right: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--notch-radius) - 1.5px),
+    var(--frame-border) calc(var(--notch-radius) - 1px),
+    var(--frame-border) var(--notch-radius),
+    var(--page-background) calc(var(--notch-radius) + 0.5px)
+  );
+}
+.navigationGroup::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--notch-radius) - 1.5px),
+    var(--frame-border) calc(var(--notch-radius) - 1px),
+    var(--frame-border) var(--notch-radius),
+    var(--page-background) calc(var(--notch-radius) + 0.5px)
+  );
 }
 .utilities {
-  margin-left: auto;
   flex-shrink: 0;
   max-width: 100%;
 }
@@ -179,11 +250,13 @@
   gap: 2px;
   width: max-content;
 }
+/*
+ * Pages sit inside the frame: below the social icons and above the notch, with
+ * the frame's inset at the sides.
+ */
 .content {
-  --header-space: calc(80px + env(safe-area-inset-top, 0px));
-}
-.content:has(:global(.home-page)) {
-  --header-space: calc(72px + env(safe-area-inset-top, 0px));
+  --header-space: calc(var(--frame-top) + 56px);
+  --footer-space: calc(var(--frame-bottom) + var(--notch-height) + 12px);
 }
 /*
  * The header space is padding on the page wrapper (not on .content) so the
@@ -194,6 +267,9 @@
 .content :global(.page-transition-content) {
   min-height: 100svh;
   padding-top: var(--header-space);
+  padding-right: var(--frame-right);
+  padding-bottom: var(--footer-space);
+  padding-left: var(--frame-left);
 }
 .content :global(.page-transition-content) > main:not(:global(.home-page)) {
   padding-top: 32px;
@@ -230,61 +306,32 @@
   box-sizing: border-box;
 }
 @media (max-width: 767px) {
-  .position {
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    right: max(12px, env(safe-area-inset-right, 0px));
-    left: auto;
-    width: max-content;
-  }
   .navigationGroup {
-    position: fixed;
-    z-index: 60;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    width: max-content;
-    max-width: calc(100% - 16px);
-    transform: translateX(-50%);
+    padding-inline: 6px;
   }
-  .rail {
-    padding: 4px;
-  }
-  .rail .item {
-    height: 32px;
-  }
-  .socials {
-    padding: 0;
+  /* Phones open the menu beside the routes; pack the bar a little tighter so
+     the whole row fits inside the notch. */
+  .rail,
+  .more,
+  .moreItems {
     gap: 0;
-    border-radius: 0;
   }
-  .socialItem {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
-  }
-  .socialItem > svg {
-    width: 16px;
-    height: 16px;
-  }
-  .utilities {
-    margin-left: 0;
-  }
-  .content {
-    --header-space: calc(64px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
-  /* Room for the bottom navbar, so the page centres above it. */
-  .content:has(:global(main[data-no-scroll])) {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  .separator {
+    margin-inline: 2px;
   }
 }
-@media (min-width: 768px) {
-  .position {
-    justify-content: center;
+@media (max-width: 380px) {
+  .navigationGroup {
+    --nav-item-size: 30px;
   }
-  .utilities {
-    position: absolute;
-    top: 0;
-    right: 0;
+}
+@media (max-width: 340px) {
+  .navigationGroup {
+    --nav-item-size: 28px;
+    padding-inline: 4px;
+  }
+  .separator {
+    display: none;
   }
 }
 
@@ -303,11 +350,5 @@
 }
 
 .socials {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  gap: 0;
 }
