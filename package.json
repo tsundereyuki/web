@@ -20,6 +20,7 @@
     "@tabler/icons-react": "^3.57.0",
     "@types/mdx": "^2.0.14",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "fumadocs-core": "^16.20.4",

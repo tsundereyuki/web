@@ -7,6 +7,7 @@ import favicon from "./icon.png";
 import DeferredFonts from "./components/layout/deferred-fonts";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
@@ -61,6 +62,7 @@ export default function RootLayout({
           </TooltipProvider>
         </AnimateUIProvider>
         <Analytics />
+        <SpeedInsights />
         <Script
           defer
           src="https://yuki.in.th/hub/p.js"
