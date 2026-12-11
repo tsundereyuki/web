@@ -55,6 +55,9 @@ function useRailHighlight(
   rail: React.RefObject<HTMLElement | null>,
   activeHref: string,
   reducedMotion: boolean,
+  // Whether the current page's name is shown; on phones it folds away while
+  // the menu is open, and the highlight shrinks to the icon with it.
+  showLabel: boolean,
 ) {
   const x = useMotionValue(0);
   const width = useMotionValue(0);
@@ -62,6 +65,8 @@ function useRailHighlight(
   // The href the highlight last settled on. It springs only when this changes;
   // re-measurements (intro reveal, fonts, language) move it instantly.
   const placedHref = useRef<string | null>(null);
+  const placedLabel = useRef(showLabel);
+  const placedTarget = useRef({ x: 0, width: 0 });
 
   useEffect(() => {
     const nav = rail.current;
@@ -89,7 +94,7 @@ function useRailHighlight(
       const settled = (el: HTMLElement) =>
         el.offsetWidth -
         (el.querySelector<HTMLElement>("[data-nav-label]")?.offsetWidth ?? 0) +
-        (el === item ? (text?.offsetWidth ?? 0) : 0);
+        (el === item && showLabel ? (text?.offsetWidth ?? 0) : 0);
       const first = items[0];
       const gap = items[1]
         ? items[1].offsetLeft - first.offsetLeft - first.offsetWidth
@@ -105,8 +110,21 @@ function useRailHighlight(
         !targetWidth
       )
         return;
+      // Resizes while the pill animates land on the same target: leave the
+      // running spring alone rather than jump it to the end.
+      if (
+        placedHref.current === activeHref &&
+        placedLabel.current === showLabel &&
+        Math.abs(placedTarget.current.x - targetX) < 0.5 &&
+        Math.abs(placedTarget.current.width - targetWidth) < 0.5
+      ) {
+        setReady(true);
+        return;
+      }
       const moving =
-        placedHref.current !== null && placedHref.current !== activeHref;
+        placedHref.current !== null &&
+        (placedHref.current !== activeHref ||
+          placedLabel.current !== showLabel);
       const transition = moving && !reducedMotion ? SPRING : INSTANT;
       if (transition === INSTANT) {
         x.jump(targetX);
@@ -116,6 +134,8 @@ function useRailHighlight(
         animate(width, targetWidth, transition);
       }
       placedHref.current = activeHref;
+      placedLabel.current = showLabel;
+      placedTarget.current = { x: targetX, width: targetWidth };
       setReady(true);
     };
     place();
@@ -126,12 +146,18 @@ function useRailHighlight(
     // its target while the pill grows.
     const observer = new ResizeObserver(() => {
       const label = item.querySelector<HTMLElement>("[data-nav-label]");
-      if (!label || !text || label.offsetWidth >= text.offsetWidth) place();
+      if (
+        !showLabel ||
+        !label ||
+        !text ||
+        label.offsetWidth >= text.offsetWidth
+      )
+        place();
     });
     observer.observe(nav);
     if (text) observer.observe(text);
     return () => observer.disconnect();
-  }, [rail, activeHref, reducedMotion, x, width, opacity]);
+  }, [rail, activeHref, reducedMotion, showLabel, x, width, opacity]);
 
   return { x, width, opacity };
 }
@@ -252,7 +278,12 @@ export default function BottomNavigation() {
   );
   const activeHref =
     pending && pending.from === pathname ? pending.href : pathname;
-  const highlight = useRailHighlight(rail, activeHref, reducedMotion);
+  const highlight = useRailHighlight(
+    rail,
+    activeHref,
+    reducedMotion,
+    !(menuOpen && narrow),
+  );
   useEffect(() => {
     if (!menuOpen) return;
     const dismiss = (event: PointerEvent) => {
