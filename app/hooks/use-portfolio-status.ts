@@ -1,12 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   getDiscordProfileSnapshot,
   rememberDiscordProfile,
   subscribeDiscordProfile,
 } from "@/app/lib/discord-profile-cache";
-import { spotifyStream } from "@/app/lib/status-stream";
+import { discordStream, spotifyStream } from "@/app/lib/status-stream";
+import { normalizeDiscord } from "@/app/lib/discord-profile";
 import { normalizeSpotify } from "@/app/lib/spotify";
 import type { DiscordProfile } from "@/app/lib/status-types";
 
@@ -22,6 +23,18 @@ export default function usePortfolioStatus(initial?: {
     getDiscordProfileSnapshot,
     () => initial?.profile ?? null,
   );
+  // The live socket keeps the online status current; the cached profile
+  // covers the first paint and any time the socket is down.
+  const live = useSyncExternalStore(
+    discordStream.subscribe,
+    discordStream.getSnapshot,
+    discordStream.getServerSnapshot,
+  );
+  const liveDiscord = useMemo(() => normalizeDiscord(live.data), [live.data]);
+  useEffect(() => {
+    // Save it so the next visit opens on the latest profile.
+    if (liveDiscord) rememberDiscordProfile(liveDiscord, live.updatedAt);
+  }, [liveDiscord, live.updatedAt]);
   const spotify = useSyncExternalStore(
     spotifyStream.subscribe,
     spotifyStream.getSnapshot,
@@ -32,7 +45,7 @@ export default function usePortfolioStatus(initial?: {
     payload: {
       errors: { spotify: spotify.error },
     },
-    discord: discord ?? initial?.profile ?? null,
+    discord: liveDiscord ?? discord ?? initial?.profile ?? null,
     spotify: normalizeSpotify(spotify.data),
     spotifyLoading: !spotify.updatedAt && !spotify.error,
     spotifySyncedAt: spotify.updatedAt,
