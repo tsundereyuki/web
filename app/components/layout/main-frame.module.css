@@ -6,12 +6,17 @@
 :global(html:has([data-main-frame])) {
   /* Outside the frame: a warm near-black, also the notch's fill. */
   --page-background: #0d0b0a;
-  --frame-gap: 12px;
+  /*
+   * The gap, corners and notch rounding scale with the screen: tight on
+   * phones (leaving the notch room for the opened menu), roomier on large
+   * monitors. 320px → 1440px → 2560px: gap 6 → 13 → 18, corners 23 → 41 → 52.
+   */
+  --frame-gap: clamp(6px, 0.7vw + 3px, 18px);
   --frame-top: calc(var(--frame-gap) + env(safe-area-inset-top, 0px));
   --frame-bottom: calc(var(--frame-gap) + env(safe-area-inset-bottom, 0px));
   --frame-left: max(var(--frame-gap), env(safe-area-inset-left, 0px));
   --frame-right: max(var(--frame-gap), env(safe-area-inset-right, 0px));
-  --frame-radius: 40px;
+  --frame-radius: clamp(22px, 1.6vw + 18px, 52px);
   /*
    * Solid, not translucent white: the outline crosses both the frame and the
    * darker notch, and a translucent line would come out a different shade on
@@ -19,30 +24,10 @@
    */
   --frame-border: #262321;
   /* Rounding of the notch's top corners and of the frame where it meets it. */
-  --notch-radius: 20px;
+  --notch-radius: clamp(13px, 0.5vw + 12px, 22px);
   /* The notch's height above the frame's bottom edge (navbar included). */
   --notch-height: 46px;
 }
-@media (max-width: 767px) {
-  :global(html:has([data-main-frame])) {
-    --frame-gap: 8px;
-    --frame-radius: 32px;
-    --notch-radius: 16px;
-  }
-}
-/* Small phones: tighter corners leave the notch room for the opened menu. */
-@media (max-width: 380px) {
-  :global(html:has([data-main-frame])) {
-    --frame-radius: 26px;
-  }
-}
-@media (max-width: 340px) {
-  :global(html:has([data-main-frame])) {
-    --frame-radius: 24px;
-    --notch-radius: 14px;
-  }
-}
-
 .frame {
   position: fixed;
   z-index: 0;
