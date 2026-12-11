@@ -56,10 +56,7 @@ export function ContributionGraph({
           {loading
             ? t("Loading…", "กำลังโหลด…")
             : unavailable
-              ? t(
-                  "Contribution data unavailable",
-                  "ไม่สามารถโหลดข้อมูลการมีส่วนร่วม",
-                )
+              ? t("Contribution data unavailable", "ไม่สามารถโหลดข้อมูลการมีส่วนร่วม")
               : t(
                   `${total.toLocaleString()} contributions in ${year}`,
                   `มีส่วนร่วม ${total.toLocaleString()} ครั้งในปี ${year}`,

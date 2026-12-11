@@ -93,14 +93,8 @@ export default function AskForm({
         )
     : status === "error"
       ? birthday
-        ? t(
-            "The wish did not send. Try again.",
-            "ส่งคำอวยพรไม่สำเร็จ ลองอีกครั้ง",
-          )
-        : t(
-            "The question did not send. Try again.",
-            "ส่งคำถามไม่สำเร็จ ลองอีกครั้ง",
-          )
+        ? t("The wish did not send. Try again.", "ส่งคำอวยพรไม่สำเร็จ ลองอีกครั้ง")
+        : t("The question did not send. Try again.", "ส่งคำถามไม่สำเร็จ ลองอีกครั้ง")
       : "";
 
   const fields = (

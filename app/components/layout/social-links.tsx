@@ -71,10 +71,7 @@ const links = [
 export default function SocialLinks() {
   const { t } = useSiteSettings();
   return (
-    <nav
-      className={styles.socials}
-      aria-label={t("Social links", "ลิงก์โซเชียล")}
-    >
+    <nav className={styles.socials} aria-label={t("Social links", "ลิงก์โซเชียล")}>
       {links.map(({ name, href, icon: Icon, color }) =>
         href ? (
           <Tooltip key={name}>

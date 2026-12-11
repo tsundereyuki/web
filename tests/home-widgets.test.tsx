@@ -133,7 +133,7 @@ test("home removes duplicate social actions and shows Discord display name above
   );
   assert.equal(
     navigation.querySelector('[aria-label="Live Spotify status"]'),
-    undefined,
+    null,
   );
   assert.equal(
     navigation.querySelector('[aria-label="Social links"]')?.parentElement

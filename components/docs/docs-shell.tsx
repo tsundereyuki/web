@@ -17,6 +17,7 @@ import {
 } from "fumadocs-ui/layouts/glass/slots/sidebar";
 import DocsBackButton from "./docs-back-button";
 import { resolveDocsReturn } from "@/app/lib/docs-return";
+import { docsHome } from "@/app/lib/i18n";
 import {
   markSection,
   sectionEntryDirection,
@@ -45,9 +46,12 @@ const sidebarSlots = {
 
 export default function DocsShell({
   tree,
+  lang,
   children,
 }: {
   tree: PageTree.Root;
+  /** The docs language, from the /th/docs-style URL. */
+  lang: string;
   children: ReactNode;
 }) {
   // The referrer never changes during a visit, so there is nothing to subscribe to.
@@ -81,10 +85,10 @@ export default function DocsShell({
   }, [direction]);
 
   return (
-    <div className="docs-root">
+    <div className="docs-root" lang={lang}>
       <DocsLayout
         tree={tree}
-        nav={{ title: "Rynnie / Docs", url: "/docs" }}
+        nav={{ title: "Rynnie / Docs", url: docsHome(lang) }}
         themeSwitch={{ enabled: false }}
         links={[
           { text: "← Back", url: backHref, on: "nav" },

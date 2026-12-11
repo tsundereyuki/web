@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { isDocsPath } from "../../lib/i18n";
 
 // Standalone routes never import the portfolio's animations or widgets.
 const PortfolioShell = dynamic(() => import("./portfolio-shell"));
@@ -10,8 +11,7 @@ const PortfolioShell = dynamic(() => import("./portfolio-shell"));
 export default function RouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const standalone =
-    pathname === "/docs" ||
-    pathname.startsWith("/docs/") ||
+    isDocsPath(pathname) ||
     pathname === "/_nf" ||
     pathname === "/nf" ||
     pathname === "/newtab" ||

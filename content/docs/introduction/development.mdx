@@ -42,6 +42,15 @@ Docs pages are MDX files in `content/docs`, and search is served from `/api/sear
 
 The API References section is not written by hand: it is generated from the API's OpenAPI spec at [api.yuki.in.th/openapi.json](https://api.yuki.in.th/openapi.json) when the site builds.
 
+## Translating a page into Thai
+
+The docs come in English at `/docs` and Thai at `/th/docs`; the language switcher next to search moves between them. Until a page has a Thai version, `/th/docs` shows the English one.
+
+1. Next to the English file, add the Thai one with `.th` before the extension: `customization.mdx` → `customization.th.mdx`, with its own `title` and `description`.
+2. To translate a folder's sidebar titles, add a `meta.th.json` beside its `meta.json`, listing the same pages.
+
+The languages are set in `app/lib/i18n.ts`, and the docs interface's Thai text comes from `@fumadocs/language` (`app/lib/docs-translations.ts`). A page's Thai URL joins the sitemap once its `.th.mdx` file exists.
+
 ## GitHub token
 
 GitHub limits requests made without a token. Set `GITHUB_TOKEN` in `.env.local` to raise that limit for the status widgets, the contribution calendar, and the repository card above. A read-only token is enough. Restart the server after changing it.

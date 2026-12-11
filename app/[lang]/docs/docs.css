@@ -4,7 +4,7 @@
 /* preset.css leaves out the Glass layout's generated classes. */
 @import "fumadocs-ui/css/generated/glass.css";
 @import "fumadocs-openapi/css/preset.css";
-@import "../type-scale.css";
+@import "../../type-scale.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

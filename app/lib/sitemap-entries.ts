@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { isDocsPath } from "./i18n";
 import { normalizePagePath, PUBLIC_PAGES, SITE_URL } from "./og/resolver";
 
 /** Keep sitemap entries on the canonical host and omit aliases and utility routes. */
@@ -15,7 +16,7 @@ export function buildSitemap(
 
   for (const pathname of [...documentationPaths].sort()) {
     const path = normalizePagePath(pathname);
-    if (!path || (path !== "/docs" && !path.startsWith("/docs/"))) continue;
+    if (!path || !isDocsPath(path)) continue;
     const url = new URL(path, SITE_URL).href;
     entries.set(url, { url, changeFrequency: "monthly", priority: 0.4 });
   }

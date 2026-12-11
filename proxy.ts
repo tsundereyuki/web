@@ -1,11 +1,30 @@
-import { NextResponse, type NextRequest } from "next/server";
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server";
+import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
+import { i18n } from "./app/lib/i18n";
 import { htmlToMarkdown, prefersMarkdown, readHtml } from "./app/lib/markdown";
 import {
   AGENT_LINK_HEADER,
   withAgentFrontMatter,
 } from "./app/lib/agent-discovery";
 
-export async function proxy(request: NextRequest) {
+// Fumadocs i18n: serves /docs as English and /th/docs as Thai, and sends
+// /en/docs back to /docs.
+const docsI18n = createI18nMiddleware(i18n);
+const DOCS_PATH = new RegExp(
+  `^/(?:(?:${i18n.languages.join("|")})/)?docs(?:/|$)`,
+);
+
+export async function proxy(request: NextRequest, event?: NextFetchEvent) {
+  if (DOCS_PATH.test(request.nextUrl.pathname))
+    return (
+      ((await docsI18n(request, event ?? ({} as NextFetchEvent))) as
+        Response | null | undefined) ?? NextResponse.next()
+    );
+
   const next = () => {
     const response = NextResponse.next();
     response.headers.set("Vary", "Accept");
@@ -82,5 +101,15 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/developing", "/birthday", "/ask", "/newtab"],
+  matcher: [
+    "/",
+    "/developing",
+    "/birthday",
+    "/ask",
+    "/newtab",
+    "/docs",
+    "/docs/:path*",
+    "/:lang(en|th)/docs",
+    "/:lang(en|th)/docs/:path*",
+  ],
 };

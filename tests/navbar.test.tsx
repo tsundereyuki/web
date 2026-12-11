@@ -27,7 +27,7 @@ test("header preserves portfolio routes without language hashes and the active p
   assert.match(html, /aria-label="Primary navigation"/);
   assert.match(html, /aria-label="Developing"/);
   const active = createDocument(html).querySelector('a[aria-current="page"]');
-  assert.equal(active?.querySelector("[data-current-page]"), undefined);
+  assert.equal(active?.querySelector("[data-current-page]"), null);
   assert.equal(
     active?.querySelector("svg")?.getAttribute("aria-hidden"),
     "true",
@@ -89,11 +89,11 @@ test("only the current page shows its label beside the icon", () => {
 test("shared buttons continue to support links", () => {
   const link = renderToStaticMarkup(
     <Button asChild>
-      <a href="/ask">Ask</a>
+      <a href="https://example.com/ask">Ask</a>
     </Button>,
   );
   assert.match(link, /^<a /);
-  assert.match(link, /href="\/ask"/);
+  assert.match(link, /href="https:\/\/example\.com\/ask"/);
   assert.doesNotMatch(link, /<button/);
 });
 
@@ -108,7 +108,7 @@ test("the top navigation marks home without a visible label", () => {
   const active = createDocument(html).querySelector('a[aria-current="page"]');
   assert.equal(active?.getAttribute("href"), "/");
   assert.equal(active?.getAttribute("aria-label"), "Home");
-  assert.equal(active?.querySelector("[data-current-page]"), undefined);
+  assert.equal(active?.querySelector("[data-current-page]"), null);
   assert.equal(
     active?.querySelector("svg")?.getAttribute("aria-hidden"),
     "true",

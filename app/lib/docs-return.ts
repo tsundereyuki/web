@@ -1,12 +1,9 @@
+import { isDocsPath } from "./i18n";
+
 const KEY = "ryn:docs-return";
 
 function isSafeReturnPath(path: string): boolean {
-  return (
-    path.startsWith("/") &&
-    !path.startsWith("//") &&
-    path !== "/docs" &&
-    !path.startsWith("/docs/")
-  );
+  return path.startsWith("/") && !path.startsWith("//") && !isDocsPath(path);
 }
 
 /** Remember where the visitor was before opening docs. */
