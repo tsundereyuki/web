@@ -23,6 +23,7 @@
    * each, showing a step where they meet.
    */
   --frame-border: #262321;
+  --frame-border-width: 1px;
   /* The frame's surface: faint glows over a near-black gradient. */
   --frame-glow-top: rgb(255 255 255 / 4.5%);
   --frame-glow-bottom: rgb(255 232 214 / 2.5%);
@@ -44,6 +45,19 @@
   --frame-fill-to: rgb(246 243 239);
   --frame-edge-light: rgb(255 255 255 / 80%);
 }
+/*
+ * Instagram's in-app browser (marked by the boot script in app/lib/theme.ts)
+ * shows the page small, under its own toolbars, where a hairline outline is
+ * hard to see: draw it thicker there.
+ */
+:global(html[data-in-app="instagram"]:has([data-main-frame])) {
+  --frame-border-width: 2px;
+}
+:global(
+  html[data-in-app="instagram"][data-theme="dark"]:has([data-main-frame])
+) {
+  --frame-border: #34302d;
+}
 .frame {
   position: fixed;
   z-index: 0;
@@ -51,7 +65,7 @@
   right: var(--frame-right);
   bottom: var(--frame-bottom);
   left: var(--frame-left);
-  border: 1px solid var(--frame-border);
+  border: var(--frame-border-width) solid var(--frame-border);
   border-radius: var(--frame-radius);
   /* Restrained ambient light: a soft glow top left, a warmer one bottom right. */
   background:

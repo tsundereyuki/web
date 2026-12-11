@@ -14,10 +14,11 @@ export function parseTheme(value: string | null | undefined): Theme {
 
 /**
  * Runs in <head> before the first paint: applies the saved theme so a light
- * visitor never sees a dark flash. Kept dependency-free and stringified into
- * an inline script; it must stay in step with applyTheme below.
+ * visitor never sees a dark flash, and marks Instagram's in-app browser so the
+ * frame can draw a thicker outline there. Kept dependency-free and stringified
+ * into an inline script; it must stay in step with applyTheme below.
  */
-export const themeBootScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem(${JSON.stringify(
+export const themeBootScript = `(function(){var d=document.documentElement;if(/\\bInstagram\\b/i.test(navigator.userAgent))d.dataset.inApp="instagram";try{var t=localStorage.getItem(${JSON.stringify(
   THEME_KEY,
 )});t=t==="light"?"light":"dark";d.dataset.theme=t;d.classList.toggle("dark",t==="dark");d.classList.toggle("light",t==="light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?${JSON.stringify(
   THEME_COLORS.light,

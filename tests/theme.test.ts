@@ -5,9 +5,11 @@ import { THEME_COLORS, parseTheme, themeBootScript } from "../app/lib/theme";
 function runBootScript({
   saved,
   userAgent,
+  storageThrows = false,
 }: {
   saved: string | null;
   userAgent: string;
+  storageThrows?: boolean;
 }) {
   const classes = new Set<string>();
   const root = {
@@ -27,6 +29,7 @@ function runBootScript({
   };
   const localStorage = {
     getItem: () => {
+      if (storageThrows) throw new Error("blocked");
       return saved;
     },
   };
@@ -40,6 +43,8 @@ function runBootScript({
 
 const SAFARI =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const INSTAGRAM =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0 (iPhone15,2; iOS 18_0; en_US)";
 
 test("the boot script applies the saved theme before paint, dark by default", () => {
   const light = runBootScript({ saved: "light", userAgent: SAFARI });
@@ -53,4 +58,12 @@ test("the boot script applies the saved theme before paint, dark by default", ()
     assert.deepEqual([...result.classes], ["dark"]);
   }
   assert.equal(parseTheme("sepia"), "dark");
+});
+
+test("the boot script marks Instagram's in-app browser, even without storage", () => {
+  const inApp = (userAgent: string, storageThrows = false) =>
+    runBootScript({ saved: null, userAgent, storageThrows }).dataset.inApp;
+  assert.equal(inApp(SAFARI), undefined);
+  assert.equal(inApp(INSTAGRAM), "instagram");
+  assert.equal(inApp(INSTAGRAM, true), "instagram");
 });

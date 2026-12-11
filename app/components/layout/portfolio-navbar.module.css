@@ -193,7 +193,7 @@
   height: var(--notch-height);
   margin-inline: auto;
   padding: 6px 7px 0;
-  border: 1px solid var(--frame-border);
+  border: var(--frame-border-width, 1px) solid var(--frame-border);
   border-bottom: 0;
   border-radius: var(--notch-radius) var(--notch-radius) 0 0;
   background: var(--page-background);
@@ -218,14 +218,15 @@
   bottom: 0;
   width: var(--notch-radius);
   height: var(--notch-radius);
+  --ear-border: var(--frame-border-width, 1px);
   pointer-events: none;
 }
 .navigationGroup::before {
   right: 100%;
   background: radial-gradient(
     circle at 0 0,
-    transparent calc(var(--notch-radius) - 1.5px),
-    var(--frame-border) calc(var(--notch-radius) - 1px),
+    transparent calc(var(--notch-radius) - var(--ear-border) - 0.5px),
+    var(--frame-border) calc(var(--notch-radius) - var(--ear-border)),
     var(--frame-border) var(--notch-radius),
     var(--page-background) calc(var(--notch-radius) + 0.5px)
   );
@@ -234,8 +235,8 @@
   left: 100%;
   background: radial-gradient(
     circle at 100% 0,
-    transparent calc(var(--notch-radius) - 1.5px),
-    var(--frame-border) calc(var(--notch-radius) - 1px),
+    transparent calc(var(--notch-radius) - var(--ear-border) - 0.5px),
+    var(--frame-border) calc(var(--notch-radius) - var(--ear-border)),
     var(--frame-border) var(--notch-radius),
     var(--page-background) calc(var(--notch-radius) + 0.5px)
   );

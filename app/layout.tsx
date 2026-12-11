@@ -46,7 +46,8 @@ export default function RootLayout({
       data-theme="dark"
       data-scroll-behavior="smooth"
       className={`${GeistSans.variable} site-root dark font-sans`}
-      // The boot script below changes the theme before React hydrates.
+      // The boot script below changes the theme (and marks Instagram's in-app
+      // browser) before React hydrates.
       suppressHydrationWarning
     >
       <head>
