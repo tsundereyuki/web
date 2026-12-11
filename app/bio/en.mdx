@@ -1,9 +1,9 @@
 import AgeCalculator from "../components/home/age-calculator";
 import { BIRTH_DATE } from "../lib/birthday";
 
-{/* Markdown bio. Supports <color>text</color>, <color pink>text</color>, <color value="#ff8800">text</color>, <color gradient="pink, blue" direction="right">text</color>, and presets <color nonbinary>text</color>, <color genderfluid>text</color>; flags: <Flag nonbinary />, <Flag genderfluid />; places: <Location province="Chiang Mai" country="Thailand" />, which works inside <color>. */}
+{/* Markdown bio. Supports <color>text</color>, <color pink>text</color>, <color value="#ff8800">text</color>, <color gradient="pink, blue" direction="right">text</color>, and presets <color nonbinary>text</color>, <color genderfluid>text</color>; flags: <Flag nonbinary />, <Flag genderfluid />; places: <Location province="Chiang Mai" country="Thailand" />; a live clock: <Time /> or <Time zone="Asia/Tokyo" />. Both work inside <color>. */}
 
-I'm a **<AgeCalculator birthDate={BIRTH_DATE} initialNow={props.initialNow} /> years old**, <color nonbinary>Non-Binary</color> and <color genderfluid>Genderfluid</color> (also with some <color gradient="#d52d00, #ff9a56, #ffffff, #d362a4, #a30262">Yuri obsessions</color> :3) who lives in <color gradient="aqua, white"><Location province="Chumphon" country="Thailand" /></color>.
+I'm a **<AgeCalculator birthDate={BIRTH_DATE} initialNow={props.initialNow} /> years old**, <color nonbinary>Non-Binary</color> and <color genderfluid>Genderfluid</color> (also with some <color gradient="#d52d00, #ff9a56, #ffffff, #d362a4, #a30262">Yuri obsessions</color> :3) who lives in <color gradient="aqua, white"><Location province="Chumphon" country="Thailand" /></color>, and it's **<Time noUnderline />** here.
 
 I mainly like to build **Web, Discord bots and useless thing**. You can find most of my project in [Developing Page](/developing).
 
