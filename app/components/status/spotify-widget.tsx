@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import { StatusIcon } from "./status-icon";
 import type { SpotifyView } from "@/app/lib/status-types";
@@ -19,21 +19,10 @@ import {
 import useTrackLyrics from "@/app/hooks/use-track-lyrics";
 import styles from "./spotify-widget.module.css";
 
-const largestLyricSize = 14;
-const smallestLyricSize = 8;
-
-export function fittedLyricSize(
-  textWidth: number,
-  maxWidth: number,
-  maxSize = largestLyricSize,
-) {
-  if (textWidth <= maxWidth || textWidth <= 0 || maxWidth <= 0) return maxSize;
-  return Math.max(
-    smallestLyricSize,
-    Math.floor((maxSize * maxWidth) / textWidth),
-  );
-}
-
+/**
+ * One line of the lyrics preview. Every line uses the same size; one too long
+ * for the widget ends in an ellipsis, with the full line in its tooltip.
+ */
 function LyricLine({
   text,
   current = false,
@@ -45,33 +34,8 @@ function LyricLine({
   center?: boolean;
   gridRow: number;
 }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const fit = () => {
-      const maxWidth = element.clientWidth;
-      if (maxWidth <= 0) return;
-      element.style.fontSize = "";
-      const maxSize =
-        Number.parseFloat(getComputedStyle(element).fontSize) ||
-        largestLyricSize;
-      let size = fittedLyricSize(element.scrollWidth, maxWidth, maxSize);
-      element.style.fontSize = `${size}px`;
-      while (element.scrollWidth > maxWidth && size > smallestLyricSize) {
-        size -= 1;
-        element.style.fontSize = `${size}px`;
-      }
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    const parent = element.parentElement;
-    if (parent) observer.observe(parent);
-    return () => observer.disconnect();
-  }, [text]);
   return (
     <p
-      ref={ref}
       aria-current={current || undefined}
       data-center={center || undefined}
       style={{ gridRow }}

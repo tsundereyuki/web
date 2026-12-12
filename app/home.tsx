@@ -37,7 +37,7 @@ export default function Home({
 }) {
   const { language, t } = useSiteSettings();
   return (
-    <main className="home-page" aria-label="Home">
+    <main className={`home-page ${styles.page}`} aria-label="Home">
       <section id="top" className={styles.hero}>
         <div className={styles.content}>
           <header

@@ -1,4 +1,4 @@
-/* The social icons, in the frame's top right corner. */
+/* The header holds only the notched navigation, which places itself. */
 .position {
   position: fixed;
   z-index: 60;
@@ -8,8 +8,7 @@
   align-items: flex-start;
   width: max-content;
 }
-.rail,
-.socials {
+.rail {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -85,6 +84,27 @@
   white-space: nowrap;
 }
 
+/* The breadcrumb after a section's name, e.g. "Profile › Birthday". */
+.labelText {
+  display: flex;
+  align-items: center;
+}
+.crumb {
+  display: block;
+  overflow: hidden;
+}
+.crumbText {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+}
+.crumbSeparator {
+  flex: none;
+  margin: 0 3px;
+  opacity: 0.55;
+}
+
 .navItem {
   display: inline-flex;
   align-items: center;
@@ -145,22 +165,6 @@
   flex-shrink: 0;
   margin-inline: 3px;
   background: var(--nav-separator);
-}
-.socialItem {
-  flex-basis: 32px;
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.socialItem:hover,
-.socialItem:focus-visible {
-  color: var(--site-active-accent, var(--social-brand-color));
-  background: transparent;
-}
-.socialItem > svg {
-  width: 16px;
-  height: 16px;
 }
 .tooltipContent {
   z-index: 90;
@@ -241,10 +245,6 @@
     var(--page-background) calc(var(--notch-radius) + 0.5px)
   );
 }
-.utilities {
-  flex-shrink: 0;
-  max-width: 100%;
-}
 .more {
   display: block;
   flex: 0 0 auto;
@@ -260,11 +260,11 @@
   width: max-content;
 }
 /*
- * Pages sit inside the frame: below the social icons and above the notch, with
- * the frame's inset at the sides.
+ * Pages sit inside the frame: a little below its top edge and above the notch,
+ * with the frame's inset at the sides.
  */
 .content {
-  --header-space: calc(var(--frame-top) + 56px);
+  --header-space: calc(var(--frame-top) + 24px);
   --footer-space: calc(var(--frame-bottom) + var(--notch-height) + 12px);
 }
 /*
@@ -359,6 +359,4 @@
   }
 }
 
-.socials {
-  gap: 0;
-}
+

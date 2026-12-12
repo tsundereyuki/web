@@ -9,9 +9,7 @@ import Home from "../app/home";
 import { BIRTH_DATE } from "../app/lib/birthday";
 import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import SpotifyWidget, {
-  fittedLyricSize,
-} from "../app/components/status/spotify-widget";
+import SpotifyWidget from "../app/components/status/spotify-widget";
 import usePortfolioStatus from "../app/hooks/use-portfolio-status";
 import useTrackLyrics from "../app/hooks/use-track-lyrics";
 import { normalizeSpotify } from "../app/lib/spotify";
@@ -135,11 +133,8 @@ test("home removes duplicate social actions and shows Discord display name above
     navigation.querySelector('[aria-label="Live Spotify status"]'),
     null,
   );
-  assert.equal(
-    navigation.querySelector('[aria-label="Social links"]')?.parentElement
-      ?.parentElement?.tagName,
-    "HEADER",
-  );
+  // Social links moved from the header to /more?page=socials.
+  assert.equal(navigation.querySelector('[aria-label="Social links"]'), null);
   discord = { username: "handle", globalName: "Global Name" };
   assert.equal(
     page().querySelector('[aria-label="Discord profile"] strong')?.textContent,
@@ -158,13 +153,6 @@ test("home removes duplicate social actions and shows Discord display name above
   assert.ok(!page().querySelector('[aria-label="Live Spotify status"]'));
   spotifyLoading = false;
   assert.ok(page().querySelector('[aria-label="Live Spotify status"]'));
-});
-
-test("long lyrics shrink to stay on one line", () => {
-  assert.equal(fittedLyricSize(120, 240, 14), 14);
-  assert.equal(fittedLyricSize(280, 200, 14), 10);
-  assert.equal(fittedLyricSize(900, 80, 14), 8);
-  assert.equal(fittedLyricSize(40, 0, 14), 14);
 });
 
 test("lyrics preload and keep highlights for two seconds before clearing long gaps", (context) => {

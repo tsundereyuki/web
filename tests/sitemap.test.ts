@@ -13,8 +13,7 @@ test("sitemap, robots, and page canonicals use the serving production host", asy
     [
       `${origin}/`,
       `${origin}/developing`,
-      `${origin}/birthday`,
-      `${origin}/ask`,
+      `${origin}/more`,
       `${origin}/docs`,
       `${origin}/docs/customization`,
     ],

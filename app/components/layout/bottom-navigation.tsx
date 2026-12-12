@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -18,15 +19,12 @@ import {
 } from "motion/react";
 import {
   IconHomeFilled,
-  IconCake,
-  IconMailFilled,
-  IconLink,
+  IconCategoryFilled,
   IconCode,
-  IconBook,
   IconChevronRight,
 } from "@tabler/icons-react";
 import Link from "./intent-link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -36,7 +34,7 @@ import {
 import { useSiteSettings } from "../settings/site-settings-provider";
 import LanguageSwitcher from "../settings/language-switcher";
 import ThemeSwitcher, { useTheme } from "../settings/theme-switcher";
-import { rememberDocsReturn } from "../../lib/docs-return";
+import { findMorePage, MORE_PATH } from "../../lib/more-pages";
 import styles from "./portfolio-navbar.module.css";
 
 // The label, the pills it widens, and the highlight all share this spring.
@@ -59,6 +57,9 @@ function useRailHighlight(
   // Whether the current page's name is shown; on phones it folds away while
   // the menu is open, and the highlight shrinks to the icon with it.
   showLabel: boolean,
+  // The page whose name is open because the pointer is over it. Its pill
+  // widens too, so the highlight moves along with the pills beside it.
+  hoveredHref: string | null,
 ) {
   const x = useMotionValue(0);
   const width = useMotionValue(0);
@@ -67,6 +68,7 @@ function useRailHighlight(
   // re-measurements (intro reveal, fonts, language) move it instantly.
   const placedHref = useRef<string | null>(null);
   const placedLabel = useRef(showLabel);
+  const placedHover = useRef(hoveredHref);
   const placedTarget = useRef({ x: 0, width: 0 });
 
   useEffect(() => {
@@ -89,13 +91,20 @@ function useRailHighlight(
       return;
     }
     const text = item.querySelector<HTMLElement>("[data-label-text]");
+    const hovered =
+      showLabel && hoveredHref !== activeHref
+        ? items.find((el) => el.getAttribute("data-nav-href") === hoveredHref)
+        : undefined;
+    const hoveredText =
+      hovered?.querySelector<HTMLElement>("[data-label-text]");
     const place = () => {
       // Target the settled layout: other pills closed to their icon and this
       // pill fully open. Reading live sizes mid-animation would lag behind.
       const settled = (el: HTMLElement) =>
         el.offsetWidth -
         (el.querySelector<HTMLElement>("[data-nav-label]")?.offsetWidth ?? 0) +
-        (el === item && showLabel ? (text?.offsetWidth ?? 0) : 0);
+        (el === item && showLabel ? (text?.offsetWidth ?? 0) : 0) +
+        (el === hovered ? (hoveredText?.offsetWidth ?? 0) : 0);
       const first = items[0];
       const gap = items[1]
         ? items[1].offsetLeft - first.offsetLeft - first.offsetWidth
@@ -116,6 +125,7 @@ function useRailHighlight(
       if (
         placedHref.current === activeHref &&
         placedLabel.current === showLabel &&
+        placedHover.current === hoveredHref &&
         Math.abs(placedTarget.current.x - targetX) < 0.5 &&
         Math.abs(placedTarget.current.width - targetWidth) < 0.5
       ) {
@@ -125,7 +135,8 @@ function useRailHighlight(
       const moving =
         placedHref.current !== null &&
         (placedHref.current !== activeHref ||
-          placedLabel.current !== showLabel);
+          placedLabel.current !== showLabel ||
+          placedHover.current !== hoveredHref);
       const transition = moving && !reducedMotion ? SPRING : INSTANT;
       if (transition === INSTANT) {
         x.jump(targetX);
@@ -136,6 +147,7 @@ function useRailHighlight(
       }
       placedHref.current = activeHref;
       placedLabel.current = showLabel;
+      placedHover.current = hoveredHref;
       placedTarget.current = { x: targetX, width: targetWidth };
       setReady(true);
     };
@@ -158,7 +170,16 @@ function useRailHighlight(
     observer.observe(nav);
     if (text) observer.observe(text);
     return () => observer.disconnect();
-  }, [rail, activeHref, reducedMotion, showLabel, x, width, opacity]);
+  }, [
+    rail,
+    activeHref,
+    reducedMotion,
+    showLabel,
+    hoveredHref,
+    x,
+    width,
+    opacity,
+  ]);
 
   return { x, width, opacity };
 }
@@ -179,19 +200,25 @@ function useNarrowScreen() {
 
 /**
  * One route in the bottom bar: an icon, plus the page's name while it's the
- * current page. The name opens its real width, so the pill (and the notch
- * around the bar) resize through normal layout.
+ * current page or the pointer (or keyboard focus) is on it. The name opens its real width, so the pill (and the notch
+ * around the bar) resize through normal layout. On a page inside this section
+ * the name grows a breadcrumb, like "More › Birthday".
  */
 export function NavigationItem({
   name,
   href,
   icon: Icon,
   active,
+  hovered = false,
+  crumb,
   showLabel = true,
   transition,
   onNavigate,
+  onHoverChange,
 }: {
   name: string;
+  /** The subpage of this section being viewed, shown after the name. */
+  crumb?: string;
   href: string;
   icon: ComponentType<{
     size?: number;
@@ -199,58 +226,98 @@ export function NavigationItem({
     "aria-hidden"?: boolean | "true";
   }>;
   active: boolean;
+  /** Whether the pointer or keyboard focus is on this item. */
+  hovered?: boolean;
   /** Whether the active item spells out its name; off when space is short. */
   showLabel?: boolean;
   transition: Transition;
   onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onHoverChange?: (hovered: boolean) => void;
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" asChild>
-          <Link
-            href={href}
-            prefetch
-            data-nav-href={href}
-            className={`${styles.item} ${styles.navItem}`}
-            aria-label={name}
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <span className={styles.icon}>
-              <Icon size={16} stroke={1.8} aria-hidden="true" />
-            </span>
-            <AnimatePresence initial={false}>
-              {active && showLabel && (
-                <motion.span
-                  key="label"
-                  className={styles.label}
-                  data-nav-label
-                  initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: "auto", opacity: 1 }}
-                  exit={{ width: 0, opacity: 0 }}
-                  transition={transition}
-                  onUpdate={keepOnFrameLoop}
-                >
-                  <span className={styles.labelText} data-label-text>
-                    {name}
-                  </span>
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </Link>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent
-        side="top"
-        sideOffset={9}
-        collisionPadding={8}
-        className={styles.tooltipContent}
+    <Button variant="ghost" size="icon" asChild>
+      <Link
+        href={href}
+        prefetch
+        data-nav-href={href}
+        className={`${styles.item} ${styles.navItem}`}
+        aria-label={active && crumb ? `${name} › ${crumb}` : name}
+        aria-current={active ? "page" : undefined}
+        onClick={onNavigate}
+        // Touch taps navigate straight away, so only a mouse opens the name.
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") onHoverChange?.(true);
+        }}
+        onPointerLeave={() => onHoverChange?.(false)}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible"))
+            onHoverChange?.(true);
+        }}
+        onBlur={() => onHoverChange?.(false)}
       >
-        {name}
-      </TooltipContent>
-    </Tooltip>
+        <span className={styles.icon}>
+          <Icon size={16} stroke={1.8} aria-hidden="true" />
+        </span>
+        <AnimatePresence initial={false}>
+          {(active || hovered) && showLabel && (
+            <motion.span
+              key="label"
+              className={styles.label}
+              data-nav-label
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: "auto", opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={transition}
+              onUpdate={keepOnFrameLoop}
+            >
+              <span className={styles.labelText} data-label-text>
+                {name}
+                <AnimatePresence initial={false}>
+                  {active && crumb && (
+                    <motion.span
+                      key={crumb}
+                      className={styles.crumb}
+                      data-nav-crumb
+                      initial={{ width: 0, opacity: 0 }}
+                      animate={{ width: "auto", opacity: 1 }}
+                      exit={{ width: 0, opacity: 0 }}
+                      transition={transition}
+                      onUpdate={keepOnFrameLoop}
+                    >
+                      <span className={styles.crumbText}>
+                        <IconChevronRight
+                          size={12}
+                          stroke={2}
+                          aria-hidden="true"
+                          className={styles.crumbSeparator}
+                        />
+                        {crumb}
+                      </span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </span>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </Link>
+    </Button>
   );
+}
+
+/**
+ * Reports the More view open in ?page (e.g. /more?page=ask). It reads search
+ * params, so it sits in its own Suspense boundary: statically rendered pages
+ * keep the rest of the bar in their HTML.
+ */
+function MorePageReader({
+  onChange,
+}: {
+  onChange: (page: string | null) => void;
+}) {
+  const page = useSearchParams()?.get("page") ?? null;
+  useEffect(() => onChange(page), [page, onChange]);
+  return null;
 }
 
 /**
@@ -266,6 +333,7 @@ export default function BottomNavigation() {
   const transition = reducedMotion ? INSTANT : SPRING;
   const rail = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   // On phones the menu opens beside the routes, so the current page's name
   // folds away to make room for it.
   const narrow = useNarrowScreen();
@@ -280,11 +348,19 @@ export default function BottomNavigation() {
   );
   const activeHref =
     pending && pending.from === pathname ? pending.href : pathname;
+  // Views inside /more (?page=…) name themselves after the More item.
+  const [morePageId, setMorePageId] = useState<string | null>(null);
+  const morePage =
+    pathname === MORE_PATH && activeHref === MORE_PATH
+      ? findMorePage(morePageId)
+      : undefined;
+  const crumb = morePage && t(morePage.name.en, morePage.name.th);
   const highlight = useRailHighlight(
     rail,
     activeHref,
     reducedMotion,
     !(menuOpen && narrow),
+    hoveredHref,
   );
   useEffect(() => {
     if (!menuOpen) return;
@@ -307,11 +383,13 @@ export default function BottomNavigation() {
   const navItems = [
     { name: t("Home", "หน้าแรก"), href: "/", icon: IconHomeFilled },
     { name: t("Developing", "งานพัฒนา"), href: "/developing", icon: IconCode },
-    { name: t("Birthday", "วันเกิด"), href: "/birthday", icon: IconCake },
-    { name: t("Ask", "ถามเรา"), href: "/ask", icon: IconMailFilled },
+    { name: t("More", "เพิ่มเติม"), href: MORE_PATH, icon: IconCategoryFilled },
   ];
   return (
     <div className={styles.navigationGroup} ref={group}>
+      <Suspense fallback={null}>
+        <MorePageReader onChange={setMorePageId} />
+      </Suspense>
       <nav
         ref={rail}
         className={`${styles.rail} vt-text-center`}
@@ -335,6 +413,13 @@ export default function BottomNavigation() {
             href={href}
             icon={icon}
             active={activeHref === href}
+            hovered={hoveredHref === href}
+            onHoverChange={(hovered) =>
+              setHoveredHref((current) =>
+                hovered ? href : current === href ? null : current,
+              )
+            }
+            crumb={href === MORE_PATH ? crumb || undefined : undefined}
             showLabel={!(menuOpen && narrow)}
             transition={transition}
             onNavigate={(event) => {
@@ -391,7 +476,7 @@ export default function BottomNavigation() {
               : t("Show more", "แสดงเพิ่มเติม")}
           </TooltipContent>
         </Tooltip>
-        {/* Socials, docs, and language slide out of the rail's right side, opening their real width like the page labels. */}
+        {/* Language and theme slide out of the rail's right side, opening their real width like the page labels. */}
         <AnimatePresence initial={false}>
           {menuOpen && (
             <motion.div
@@ -407,68 +492,6 @@ export default function BottomNavigation() {
               onUpdate={keepOnFrameLoop}
             >
               <div className={styles.moreItems}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`${styles.item} ${styles.navItem}`}
-                      asChild
-                    >
-                      <a
-                        href="https://haunt.gg/rnn"
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={t(
-                          "Socials (opens in a new tab)",
-                          "โซเชียล (เปิดในแท็บใหม่)",
-                        )}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        <span className={styles.icon}>
-                          <IconLink size={16} stroke={1.8} aria-hidden="true" />
-                        </span>
-                      </a>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="top"
-                    sideOffset={9}
-                    collisionPadding={8}
-                    className={styles.tooltipContent}
-                  >
-                    {t("Socials", "โซเชียล")}
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link
-                        href="/docs"
-                        className={`${styles.item} ${styles.navItem}`}
-                        aria-label={t("Docs", "เอกสาร")}
-                        onClick={() => {
-                          rememberDocsReturn(
-                            `${pathname}${window.location.search}`,
-                          );
-                          setMenuOpen(false);
-                        }}
-                      >
-                        <span className={styles.icon}>
-                          <IconBook size={16} stroke={1.8} aria-hidden="true" />
-                        </span>
-                      </Link>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="top"
-                    sideOffset={9}
-                    collisionPadding={8}
-                    className={styles.tooltipContent}
-                  >
-                    {t("Docs", "เอกสาร")}
-                  </TooltipContent>
-                </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <LanguageSwitcher

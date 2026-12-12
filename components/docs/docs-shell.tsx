@@ -7,14 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import type * as PageTree from "fumadocs-core/page-tree";
-import { DocsLayout } from "fumadocs-ui/layouts/glass";
-import {
-  Sidebar,
-  SidebarDrawer,
-  SidebarProvider,
-  useSidebar,
-  type SidebarProps,
-} from "fumadocs-ui/layouts/glass/slots/sidebar";
+import { IconBrandGithub } from "@tabler/icons-react";
+import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import DocsBackButton from "./docs-back-button";
 import ThemeSwitcher from "@/app/components/settings/theme-switcher";
 import { resolveDocsReturn } from "@/app/lib/docs-return";
@@ -25,25 +19,6 @@ import {
 } from "@/app/lib/section-transition";
 
 const noopSubscribe = () => () => {};
-
-// Glass renders a sidebar's children below the page tree, so "Back to site"
-// sits at the bottom of the floating sidebar.
-function SidebarWithBack({ children, ...props }: SidebarProps) {
-  return (
-    <Sidebar {...props}>
-      {children}
-      <div className="docs-sidebar-footer">
-        <DocsBackButton />
-      </div>
-    </Sidebar>
-  );
-}
-const sidebarSlots = {
-  main: SidebarWithBack,
-  drawer: SidebarDrawer,
-  provider: SidebarProvider,
-  use: useSidebar,
-};
 
 export default function DocsShell({
   tree,
@@ -93,15 +68,21 @@ export default function DocsShell({
         links={[
           { text: "← Back", url: backHref, on: "nav" },
           { text: "Website", url: "/", on: "nav" },
+          // An icon link: the Docs layout puts these beside the theme toggle
+          // at the bottom of the sidebar.
           {
+            type: "icon",
+            icon: <IconBrandGithub />,
             text: "GitHub",
+            label: "GitHub repository",
             url: "https://github.com/tsundereyuki/web",
             external: true,
-            on: "nav",
           },
         ]}
+        // "Back to site" heads the sidebar, above the page tree; the mobile
+        // menu drawer shows the same banner.
+        sidebar={{ banner: <DocsBackButton /> }}
         slots={{
-          sidebar: sidebarSlots,
           // The site's own switcher, so the docs and the portfolio share one theme.
           themeSwitch: ({ className }: { className?: string }) => (
             <ThemeSwitcher
@@ -113,7 +94,6 @@ export default function DocsShell({
       >
         {children}
       </DocsLayout>
-      <DocsBackButton floating />
     </div>
   );
 }

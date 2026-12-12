@@ -2,7 +2,7 @@
  * Site-wide type scale, shared by globals.css and docs/docs.css. Every font
  * size on the site comes from here, through Tailwind's text-* utilities or var(--text-*) in CSS modules. `static` emits
  * the variables even when no utility uses them, so CSS modules can rely on them.
- * Body copy is 14px on a 22px line.
+ * Body copy is 14.5px on a 23px line.
  *
  * The docs build their own Tailwind, which would otherwise emit its default
  * --text-* values. Its stylesheet stays loaded after leaving the docs, so those
@@ -10,24 +10,24 @@
  * Importing this file in both keeps the values identical.
  */
 @theme static {
-  --text-2xs: 11px;
-  --text-2xs--line-height: 16px;
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-sm: 13px;
-  --text-sm--line-height: 20px;
-  --text-base: 14px;
-  --text-base--line-height: 22px;
-  --text-lg: 16px;
-  --text-lg--line-height: 24px;
-  --text-xl: 18px;
-  --text-xl--line-height: 26px;
-  --text-2xl: 22px;
-  --text-2xl--line-height: 28px;
-  --text-3xl: 26px;
-  --text-3xl--line-height: 32px;
-  --text-4xl: 32px;
-  --text-4xl--line-height: 38px;
-  --text-5xl: 40px;
-  --text-5xl--line-height: 44px;
+  --text-2xs: 11.5px;
+  --text-2xs--line-height: 17px;
+  --text-xs: 12.5px;
+  --text-xs--line-height: 17px;
+  --text-sm: 13.5px;
+  --text-sm--line-height: 21px;
+  --text-base: 14.5px;
+  --text-base--line-height: 23px;
+  --text-lg: 16.5px;
+  --text-lg--line-height: 25px;
+  --text-xl: 18.5px;
+  --text-xl--line-height: 27px;
+  --text-2xl: 22.5px;
+  --text-2xl--line-height: 29px;
+  --text-3xl: 26.5px;
+  --text-3xl--line-height: 33px;
+  --text-4xl: 32.5px;
+  --text-4xl--line-height: 39px;
+  --text-5xl: 40.5px;
+  --text-5xl--line-height: 45px;
 }

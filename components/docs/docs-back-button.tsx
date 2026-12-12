@@ -7,15 +7,10 @@ import { readDocsReturn } from "@/app/lib/docs-return";
 const subscribe = () => () => {};
 
 /**
- * "Back to site". In the desktop sidebar it looks like a sidebar link;
- * `floating` is the mobile version, a pill beside Glass's floating search and
- * menu buttons (the mobile menu has no room for extra content).
+ * "Back to site", at the top of the docs sidebar (and of the mobile menu
+ * drawer). It reads like the sidebar's own links.
  */
-export default function DocsBackButton({
-  floating = false,
-}: {
-  floating?: boolean;
-}) {
+export default function DocsBackButton() {
   const href = useSyncExternalStore(
     subscribe,
     () => readDocsReturn("/"),
@@ -23,11 +18,7 @@ export default function DocsBackButton({
   );
 
   return (
-    <Link
-      href={href}
-      className="docs-back-button"
-      data-floating={floating || undefined}
-    >
+    <Link href={href} className="docs-back-button">
       <span aria-hidden="true">←</span>
       Back to site
     </Link>

@@ -1,8 +1,19 @@
+/*
+ * Fills the space between the frame's top and the navbar (the page wrapper
+ * pads by --header-space and --footer-space), and centres the hero in it.
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-space) - var(--footer-space));
+}
+
 .hero {
   position: relative;
   width: min(600px, 100%);
   margin-inline: 0;
-  padding: 8px 24px 88px;
+  padding: 8px 24px;
 }
 
 .content {
@@ -199,17 +210,38 @@
 @media (max-width: 767px) {
   .hero {
     padding-inline: 16px;
-    padding-bottom: 96px;
+  }
+  /* Phones: the home text runs 2px under the site's scale, so it isn't cramped. */
+  .identity h1 {
+    font-size: calc(var(--text-2xl) - 2px);
+    line-height: calc(var(--text-2xl--line-height) - 2px);
+  }
+  .bio p {
+    font-size: calc(var(--text-base) - 2px);
+    line-height: calc(var(--text-base--line-height) - 2px);
+  }
+  .profile {
+    font-size: calc(var(--text-xs) - 2px);
+  }
+  .profileText strong {
+    font-size: calc(var(--text-base) - 2px);
   }
   .profile {
     position: fixed;
     z-index: 70;
-    /* Top left inside the frame, level with the social icons. */
+    /* Top right inside the frame, level with Spotify on the left. The avatar
+       sits on the outer edge, with the name right-aligned beside it. */
     top: calc(var(--frame-top) + 12px);
-    left: calc(var(--frame-left) + 16px);
+    right: calc(var(--frame-right) + 16px);
+    flex-direction: row-reverse;
     height: 32px;
     min-width: 0;
-    max-width: calc(100vw - 240px);
+    text-align: right;
+    /* The right half; Spotify takes the left. */
+    max-width: calc(50vw - var(--frame-right) - 24px);
+  }
+  .nameRow {
+    justify-content: flex-end;
   }
   .profileText {
     min-width: 0;
@@ -227,12 +259,18 @@
   .status {
     justify-content: flex-start;
   }
+  /* Phones: what's playing pins to the frame's top left corner. */
   .nowPlaying {
+    position: fixed;
+    z-index: 70;
+    top: calc(var(--frame-top) + 12px);
+    left: calc(var(--frame-left) + 16px);
     justify-content: flex-start;
-    flex-basis: auto;
+    width: calc(50vw - var(--frame-left) - 24px);
   }
   .nowPlaying > section {
-    width: min(100%, 360px);
+    width: 100%;
+    height: auto;
   }
 }
 

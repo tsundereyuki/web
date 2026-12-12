@@ -63,6 +63,12 @@ const nextConfig: NextConfig = {
       })),
       { source: "/dev", destination: "/developing", permanent: true },
       { source: "/nt", destination: "/newtab", permanent: true },
+      // Birthday and Ask are views of More now: /more?page=….
+      ...["birthday", "ask"].map((page) => ({
+        source: `/${page}`,
+        destination: `/more?page=${page}`,
+        permanent: true,
+      })),
     ];
   },
   experimental: {

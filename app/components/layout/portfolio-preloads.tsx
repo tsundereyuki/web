@@ -8,8 +8,7 @@ import { requestWidget } from "../../lib/widget-request";
 const PORTFOLIO_ROUTES = [
   "/",
   "/developing",
-  "/birthday",
-  "/ask",
+  "/more",
   "/docs",
 ] as const;
 

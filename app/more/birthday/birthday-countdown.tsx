@@ -8,10 +8,9 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { IconCake } from "@tabler/icons-react";
-import Counter from "../components/ui/counter";
-import { getBirthdayCountdown } from "../lib/birthday";
-import { useSiteSettings } from "../components/settings/site-settings-provider";
+import Counter from "../../components/ui/counter";
+import { getBirthdayCountdown } from "../../lib/birthday";
+import { useSiteSettings } from "../../components/settings/site-settings-provider";
 
 type Countdown = ReturnType<typeof getBirthdayCountdown>;
 
@@ -85,7 +84,7 @@ function ConfettiBurst() {
 }
 
 export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
-  const { language, t } = useSiteSettings();
+  const { t } = useSiteSettings();
   const unitLabels = {
     years: t("Years", "ปี"),
     months: t("Months", "เดือน"),
@@ -131,37 +130,14 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
     };
   }, []);
 
-  const dateLabel = countdown
-    ? new Intl.DateTimeFormat(
-        language === "th" ? "th-TH-u-ca-gregory" : "en-US",
-        {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-          timeZone: "Asia/Bangkok",
-        },
-      ).format(new Date(countdown.target))
-    : t("December 31", "31 ธันวาคม");
-
   return (
     <div className="flex w-full flex-col items-center gap-6">
       {celebrating ? <ConfettiBurst /> : null}
       <header
-        className="vt-text-center max-w-xl shrink-0 text-center"
+        // Same width as the wish box, so the heading lines up with its left edge.
+        className="vt-text w-full max-w-xl shrink-0 text-left"
         style={{ viewTransitionName: "page-header" }}
       >
-        <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          <IconCake size={14} stroke={1.75} aria-hidden="true" />
-          {countdown ? (
-            <time dateTime={new Date(countdown.target).toISOString()}>
-              {dateLabel}
-            </time>
-          ) : (
-            dateLabel
-          )}
-          <span aria-hidden="true">·</span>
-          {t("midnight, Bangkok time", "เที่ยงคืน เวลากรุงเทพฯ")}
-        </p>
         <h1
           id="birthday-title"
           className="text-3xl font-medium tracking-tight text-balance"
@@ -172,7 +148,7 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
             : t("Until the next birthday", "นับถอยหลังถึงวันเกิด")}
         </h1>
         <p
-          className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground"
+          className="mt-2 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground"
           aria-live="polite"
         >
           {countdown

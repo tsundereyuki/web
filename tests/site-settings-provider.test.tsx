@@ -126,8 +126,9 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
   assert.equal(menu(), null);
   await act(async () => toggle.click());
   assert.equal(toggle.getAttribute("aria-expanded"), "true");
-  assert.ok(menu()?.querySelector('a[href="https://haunt.gg/rnn"]'));
-  assert.ok(menu()?.querySelector('a[href="/docs"]'));
+  // Socials and docs live on /more now; the menu keeps language and theme.
+  assert.equal(menu()?.querySelector('a[href="https://haunt.gg/rnn"]'), null);
+  assert.equal(menu()?.querySelector('a[href="/docs"]'), null);
   assert.ok(menu()?.querySelector("button[data-language-toggle]"));
   await act(async () => toggle.click());
   assert.equal(toggle.getAttribute("aria-expanded"), "false");

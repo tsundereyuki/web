@@ -9,21 +9,21 @@
   /*
    * The gap, corners and notch rounding scale with the screen: tight on
    * phones (leaving the notch room for the opened menu), roomier on large
-   * monitors. 320px → 1440px → 2560px: gap 6 → 13 → 18, corners 23 → 41 → 52.
+   * monitors. 320px → 1440px → 2560px: gap 4 → 9 → 16, corners 14 → 21 → 26.
    */
-  --frame-gap: clamp(6px, 0.7vw + 3px, 18px);
+  --frame-gap: clamp(4px, 0.7vw - 1px, 16px);
   --frame-top: calc(var(--frame-gap) + env(safe-area-inset-top, 0px));
   --frame-bottom: calc(var(--frame-gap) + env(safe-area-inset-bottom, 0px));
   --frame-left: max(var(--frame-gap), env(safe-area-inset-left, 0px));
   --frame-right: max(var(--frame-gap), env(safe-area-inset-right, 0px));
-  --frame-radius: clamp(22px, 1.6vw + 18px, 52px);
+  --frame-radius: clamp(14px, 0.6vw + 12px, 26px);
   /*
    * Solid, not translucent white: the outline crosses both the frame and the
    * darker notch, and a translucent line would come out a different shade on
    * each, showing a step where they meet.
    */
   --frame-border: #262321;
-  --frame-border-width: 1px;
+  --frame-border-width: 2px;
   /* The frame's surface: faint glows over a near-black gradient. */
   --frame-glow-top: rgb(255 255 255 / 4.5%);
   --frame-glow-bottom: rgb(255 232 214 / 2.5%);

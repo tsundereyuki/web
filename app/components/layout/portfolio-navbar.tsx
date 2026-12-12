@@ -3,12 +3,11 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { usePageReady } from "../../page-transition";
 import BottomNavigation from "./bottom-navigation";
-import SocialLinks from "./social-links";
 import styles from "./portfolio-navbar.module.css";
 
 /**
- * The site's chrome inside the main frame: social icons in its top right
- * corner, and the navigation in the notch at the bottom.
+ * The site's chrome inside the main frame: the navigation in the notch at
+ * its bottom. (The social links live on /more?page=socials.)
  */
 export default function PortfolioNavbar() {
   const pageReady = usePageReady();
@@ -20,9 +19,6 @@ export default function PortfolioNavbar() {
         aria-hidden={!pageReady || undefined}
       >
         <BottomNavigation />
-        <div className={styles.utilities}>
-          <SocialLinks />
-        </div>
       </header>
     </TooltipProvider>
   );

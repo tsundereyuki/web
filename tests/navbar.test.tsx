@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
 import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
+import { NavigationItem } from "../app/components/layout/bottom-navigation";
+import SocialsView from "../app/more/socials-page";
 import { Button } from "../components/ui/button";
 
 test("header preserves portfolio routes without language hashes and the active page", () => {
@@ -15,7 +17,7 @@ test("header preserves portfolio routes without language hashes and the active p
       </SiteSettingsProvider>
     </PathnameContext.Provider>,
   );
-  for (const path of ["/", "/developing", "/birthday", "/ask"]) {
+  for (const path of ["/", "/developing", "/more"]) {
     assert.ok(html.includes(`href="${path}"`));
   }
   assert.match(html, /aria-label="Show more"/);
@@ -34,37 +36,23 @@ test("header preserves portfolio routes without language hashes and the active p
   );
   const document = createDocument(html);
   assert.equal(document.querySelectorAll("[data-active-highlight]").length, 1);
-  // The popout menu (socials, docs, language) only mounts once opened.
+  // The popout menu (language and theme) only mounts once opened.
   assert.equal(document.getElementById("site-menu"), null);
-  const socials = document.querySelector('[aria-label="Social links"]')!;
-  assert.equal(socials.children.length, 6);
-  assert.equal(socials.parentElement?.parentElement?.tagName, "HEADER");
-  assert.ok(
-    socials.querySelector('a[href="https://www.last.fm/user/iqrfumi"]'),
-  );
-  for (const name of [
-    "Discord",
-    "GitHub",
-    "Last.fm",
-    "Instagram",
-    "NameMC",
-    "inquiries[at]yuki[dot]in[dot]th",
-  ]) {
-    assert.ok(socials.querySelector(`[aria-label^="${name} "]`));
-  }
+  // Socials and docs moved to /more; the header holds only the navigation.
+  assert.equal(document.querySelector('[aria-label="Social links"]'), null);
+  assert.equal(document.querySelector('a[href="/docs"]'), null);
   assert.ok(
     document.querySelector(
       'button[aria-controls="site-menu"][aria-expanded="false"]',
     ),
   );
-  assert.ok(html.includes('href="https://github.com/tsundereyuki"'));
 });
 
 test("only the current page shows its label beside the icon", () => {
   for (const [path, label] of [
     ["/", "Home"],
     ["/developing", "Developing"],
-    ["/ask", "Ask"],
+    ["/more", "More"],
   ]) {
     const document = createDocument(
       renderToStaticMarkup(
@@ -84,6 +72,54 @@ test("only the current page shows its label beside the icon", () => {
       else assert.equal(text, "", `${item.getAttribute("aria-label")}`);
     }
   }
+});
+
+test("views inside More show a breadcrumb on the More item", () => {
+  const document = createDocument(
+    renderToStaticMarkup(
+      <NavigationItem
+        name="More"
+        href="/more"
+        icon={() => <svg aria-hidden="true" />}
+        active
+        crumb="Birthday"
+        transition={{ duration: 0 }}
+        onNavigate={() => {}}
+      />,
+    ),
+  );
+  const link = document.querySelector("a")!;
+  assert.equal(link.getAttribute("href"), "/more");
+  assert.equal(link.getAttribute("aria-label"), "More › Birthday");
+  assert.equal(link.querySelector("[data-nav-crumb]")?.textContent, "Birthday");
+});
+
+test("the Socials view lists every social link and the links page", () => {
+  const document = createDocument(
+    renderToStaticMarkup(
+      <SiteSettingsProvider>
+        <SocialsView />
+      </SiteSettingsProvider>,
+    ),
+  );
+  const nav = document.querySelector('[aria-labelledby="socials-title"]')!;
+  for (const href of [
+    "https://discord.com/users/969088519161139270",
+    "https://github.com/tsundereyuki",
+    "https://www.last.fm/user/iqrfumi",
+    "https://instagram.com/hanasaniscute",
+    "https://namemc.com/profile/Assendancy",
+    "mailto:inquiries@yuki.in.th",
+    "https://haunt.gg/rnn",
+  ])
+    assert.ok(nav.querySelector(`a[href="${href}"]`), href);
+  assert.equal(
+    nav
+      .querySelector('a[href="mailto:inquiries@yuki.in.th"]')
+      ?.getAttribute("target"),
+    null,
+  );
+  assert.equal(document.querySelector('a[href="/more"]')?.textContent, "More");
 });
 
 test("shared buttons continue to support links", () => {

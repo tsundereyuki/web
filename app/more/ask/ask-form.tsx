@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useSiteSettings } from "../components/settings/site-settings-provider";
+import { useSiteSettings } from "../../components/settings/site-settings-provider";
 
 const MAX_LENGTH = 1000;
 const subscribe = () => () => {};

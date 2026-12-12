@@ -44,19 +44,12 @@ export const PUBLIC_PAGES: readonly PublicPageRoute[] = [
     }),
   },
   {
-    pattern: "/birthday",
-    sitemap: { changeFrequency: "yearly", priority: 0.5 },
-    load: () => ({
-      title: "/yuki/birthday",
-      description: "Counting down to Yuki’s next birthday on December 31.",
-    }),
-  },
-  {
-    pattern: "/ask",
+    pattern: "/more",
     sitemap: { changeFrequency: "monthly", priority: 0.5 },
     load: () => ({
-      title: "/yuki/ask",
-      description: "Send me an anonymous question.",
+      title: "/yuki/more",
+      description:
+        "Yuki’s birthday countdown, anonymous questions, socials, and docs.",
     }),
   },
   {

@@ -5,7 +5,7 @@ import {
   DocsDescription,
   DocsPage,
   DocsTitle,
-} from "fumadocs-ui/layouts/glass/page";
+} from "fumadocs-ui/layouts/docs/page";
 import defaultMdxComponents, { createRelativeLink } from "fumadocs-ui/mdx";
 import { APIPage } from "../../../../components/docs/api-page";
 import DocsGithubInfo from "../../../../components/docs/docs-github-info";

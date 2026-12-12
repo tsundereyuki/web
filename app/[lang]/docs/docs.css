@@ -1,8 +1,6 @@
 @import "tailwindcss" source(none);
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
-/* preset.css leaves out the Glass layout's generated classes. */
-@import "fumadocs-ui/css/generated/glass.css";
 @import "fumadocs-openapi/css/preset.css";
 @import "../../type-scale.css";
 
@@ -36,43 +34,6 @@
 .docs-back-button:hover {
   background: var(--color-fd-accent);
   color: var(--color-fd-accent-foreground);
-}
-
-/*
- * Mobile: a pill bottom-left, level with Glass's floating search and menu
- * buttons (bottom 1rem, 3rem tall) and in their glass style, minus the border.
- */
-.docs-back-button[data-floating] {
-  position: fixed;
-  z-index: 30;
-  bottom: 1rem;
-  left: 1rem;
-  width: auto;
-  height: 3rem;
-  padding: 0 1.125rem;
-  border-radius: 9999px;
-  background: color-mix(in oklab, var(--color-fd-popover) 80%, transparent);
-  color: var(--color-fd-popover-foreground);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-@media (min-width: 768px) {
-  .docs-back-button[data-floating] {
-    display: none;
-  }
-}
-
-.docs-sidebar-footer {
-  padding: 0.5rem 0.75rem 0.75rem;
-  border-top: 1px solid var(--color-fd-border);
-}
-
-/* Glass renders top-level pages as inline links straight inside the scroll
-   area, so pages under a separator ("Pages") ran together on one line. */
-#nd-sidebar [data-radix-scroll-area-viewport] > div > a {
-  display: flex;
 }
 
 /* Code blocks: the shared 12px size, instead of 13px scaled down to ~11px. */

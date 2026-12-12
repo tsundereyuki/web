@@ -12,14 +12,17 @@ export function usePageReady() {
 }
 
 /** Navbar order, left to right: moving right slides the new page in from the right. */
-const PAGE_ORDER = ["/", "/developing", "/birthday", "/ask"];
+const PAGE_ORDER = ["/", "/developing", "/more"];
 const SLIDE_DISTANCE = 40;
 
 const pageIndex = (path: string) => {
-  const index = PAGE_ORDER.findIndex(
-    (page) => path === page || (page !== "/" && path.startsWith(`${page}/`)),
-  );
-  return index === -1 ? PAGE_ORDER.length : index;
+  // The deepest matching page wins.
+  for (let index = PAGE_ORDER.length - 1; index >= 0; index--) {
+    const page = PAGE_ORDER[index];
+    if (path === page || (page !== "/" && path.startsWith(`${page}/`)))
+      return index;
+  }
+  return PAGE_ORDER.length;
 };
 
 export default function PageTransition({

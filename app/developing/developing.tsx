@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { IconCode } from "@tabler/icons-react";
 import Stacks from "../components/home/stacks";
 import {
   ContributionGraph,
@@ -62,16 +61,18 @@ export default function Developing() {
       aria-label={t("Developing", "งานพัฒนา")}
       data-no-scroll
     >
-      {/* The page doesn't scroll: everything shrinks to fit the viewport instead. */}
-      <FitToHeight className="min-h-0 flex-1">
+      {/*
+        The page doesn't scroll: everything shrinks to fit the viewport instead,
+        centred in the frame like the other pages.
+      */}
+      <FitToHeight
+        className="flex min-h-0 w-full flex-1 flex-col justify-center"
+        contentClassName="w-full"
+      >
         <header
           className="vt-text mb-6 max-w-xl"
           style={{ viewTransitionName: "page-header" }}
         >
-          <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <IconCode size={14} stroke={1.75} aria-hidden="true" />
-            {t("Code & craft", "โค้ดและงานสร้างสรรค์")}
-          </p>
           <h1 className="text-3xl font-medium tracking-tight">
             {t("Developing", "งานพัฒนา")}
           </h1>

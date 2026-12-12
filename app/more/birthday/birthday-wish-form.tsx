@@ -10,8 +10,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import AskForm from "../ask/ask-form";
-import { useSiteSettings } from "../components/settings/site-settings-provider";
-import { getBirthdayWishWindow } from "../lib/birthday";
+import { useSiteSettings } from "../../components/settings/site-settings-provider";
+import { getBirthdayWishWindow } from "../../lib/birthday";
 
 export default function BirthdayWishForm() {
   const { language, t } = useSiteSettings();

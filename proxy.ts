@@ -104,8 +104,7 @@ export const config = {
   matcher: [
     "/",
     "/developing",
-    "/birthday",
-    "/ask",
+    "/more",
     "/newtab",
     "/docs",
     "/docs/:path*",
