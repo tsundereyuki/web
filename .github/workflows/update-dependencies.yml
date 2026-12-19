@@ -1,0 +1,52 @@
+# Weekly dependency updates: updates packages within their version ranges in
+# package.json, checks the result type-checks and lints, and opens (or
+# refreshes) one pull request with the changes. Exactly pinned versions,
+# such as the Next.js canary and React, stay as they are.
+name: Update dependencies
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # Mondays 02:00 UTC (09:00 in Thailand)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Update packages
+        run: bun update
+
+      - name: Type-check
+        run: |
+          node scripts/generate-pfp-manifest.mjs
+          bunx tsc --noEmit
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: deps/update
+          delete-branch: true
+          commit-message: Update dependencies
+          title: Update dependencies
+          body: |
+            Weekly update of packages within their version ranges in
+            `package.json` (`bun update`). It type-checks and lints; check
+            the Vercel preview before merging.
+          labels: dependencies
