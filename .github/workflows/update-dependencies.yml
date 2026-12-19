@@ -37,6 +37,8 @@ jobs:
       - name: Type-check
         run: |
           node scripts/generate-pfp-manifest.mjs
+          # next-env.d.ts (image imports, route types) is generated, not committed.
+          bunx next typegen
           bunx tsc --noEmit
 
       - name: Lint
