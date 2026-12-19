@@ -238,6 +238,19 @@ export default function SpotifyWidget({
       ? 0
       : Math.min(Math.max(0, previewIndex - 1), lines.length - 3);
   const visibleLines = lines.slice(windowStart, windowStart + 3);
+  // Lines that come quickly move quickly; slow lines glide in slowly.
+  const currentLine = lines[previewIndex];
+  const lineSpeed = Math.round(
+    Math.min(
+      650,
+      Math.max(
+        140,
+        ((lines[previewIndex + 1]?.time ?? Infinity) -
+          (currentLine?.time ?? 0)) *
+          0.15,
+      ),
+    ),
+  );
   // A long instrumental stretch (intro, or a break between lines) gets the
   // "• • •" in the middle, between the line before and the line after.
   const nextIndex = lines.findIndex((line) => line.time > progress);
@@ -343,7 +356,11 @@ export default function SpotifyWidget({
         </div>
       )}
       {showLyrics && !gap && (
-        <div className={styles.preview} key={windowStart}>
+        <div
+          className={styles.preview}
+          key={windowStart}
+          style={{ "--lyric-speed": `${lineSpeed}ms` } as React.CSSProperties}
+        >
           {visibleLines.map((line, slot) => (
             <LyricLine
               key={`${windowStart}-${line.time}-${slot}`}

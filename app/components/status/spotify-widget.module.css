@@ -126,9 +126,9 @@
   white-space: normal;
   overflow-wrap: anywhere;
   transition:
-    color 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 300ms ease;
-  animation: lyric-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    color var(--lyric-speed, 300ms) cubic-bezier(0.22, 1, 0.36, 1),
+    filter var(--lyric-speed, 300ms) ease;
+  animation: lyric-enter var(--lyric-speed, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .preview p[aria-current="true"] {
   color: #fff;
@@ -161,7 +161,7 @@
   background-clip: text;
   white-space: pre-wrap;
   transform: translateY(calc(var(--fill, 0) * -2px));
-  transition: filter 400ms ease;
+  transition: filter var(--word-speed, 400ms) ease;
   will-change: transform, background;
 }
 .preview p[data-words] [data-word][data-active] {
