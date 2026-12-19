@@ -180,10 +180,6 @@
   opacity: calc(1 - var(--out, 0));
   transform-origin: right center;
 }
-.compact .preview .gap {
-  justify-content: flex-start;
-  transform-origin: left center;
-}
 .preview .gap span {
   width: 7px;
   height: 7px;
@@ -282,6 +278,10 @@
   }
   .compact .preview p {
     font-size: var(--text-xs);
+  }
+  .compact .preview p.gap {
+    justify-content: flex-start;
+    transform-origin: left center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
