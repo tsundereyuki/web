@@ -176,8 +176,8 @@
   height: 1.4em;
   align-items: center;
   filter: none;
-  transform: scale(calc(1 - var(--out, 0)));
-  opacity: calc(1 - var(--out, 0));
+  transform: scale(var(--scale, 1));
+  opacity: var(--alpha, 1);
   transform-origin: right center;
 }
 .preview .gap span {

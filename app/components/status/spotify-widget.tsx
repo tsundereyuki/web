@@ -116,16 +116,35 @@ function LyricGap({
       const now = progress + Math.max(0, Date.now() - measuredAt);
       const el = ref.current;
       if (el) {
-        const t = Math.min(1, Math.max(0, (now - start) / (end - start)));
-        // Leave the last moment for the dots to shrink away before the line.
-        const lit = Math.min(1, t / 0.9);
+        // The last stretch is the exit: the dots swell up, then bounce
+        // down to nothing just as the next line starts (like Apple Music).
+        const exit = Math.min(900, (end - start) * 0.2);
+        const outStart = end - exit;
+        const lit = Math.min(
+          1,
+          Math.max(0, (now - start) / (outStart - start)),
+        );
         Array.from(el.children).forEach((dot, i) =>
           (dot as HTMLElement).style.setProperty(
             "--lit",
             Math.min(1, Math.max(0, lit * 3 - i)).toFixed(3),
           ),
         );
-        el.style.setProperty("--out", Math.max(0, (t - 0.9) / 0.1).toFixed(3));
+        const p = Math.min(1, Math.max(0, (now - outStart) / exit));
+        let scale = 1;
+        let alpha = 1;
+        if (p > 0 && p < 0.45) {
+          const k = p / 0.45;
+          scale = 1 + 0.22 * (1 - (1 - k) ** 3);
+        } else if (p >= 0.45) {
+          const k = (p - 0.45) / 0.55;
+          // Ease-in-back: a tiny lift before it drops away.
+          const c = 1.7;
+          scale = 1.22 * (1 - ((c + 1) * k ** 3 - c * k ** 2));
+          alpha = 1 - k ** 2;
+        }
+        el.style.setProperty("--scale", Math.max(0, scale).toFixed(3));
+        el.style.setProperty("--alpha", alpha.toFixed(3));
       }
       frame = requestAnimationFrame(paint);
     };
