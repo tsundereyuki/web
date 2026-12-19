@@ -5,10 +5,15 @@ description: Custom tags for the home bio and docs pages.
 
 ## Markdown
 
-These tags work in the home bio (`app/bio/en.mdx`, `app/bio/th.mdx`) and in docs pages under `content/docs`. They can be nested, so a `<Location>` or `<Flag>` can sit inside `<color>`.
+These tags work in the home bio (`app/bio/en.mdx`, `app/bio/th.mdx`) and in docs pages under `content/docs`. They can be nested, so a `<Location>`, `<Time>` or `<Flag>` can sit inside `<color>`.
+
+To try them, open [`/mdeditor`](/mdeditor): a plain markdown editor with a live preview that renders every tag. Your text stays in your browser.
 
 | Tag                        | What it does                                              |
 | -------------------------- | --------------------------------------------------------- |
 | [`<color>`](./color)       | Colors text: named colors, CSS colors, gradients, presets |
 | [`<Location>`](./location) | Shows "Province, Country" and links to Google Maps        |
+| [`<Time>`](./time)         | A live HH:MM:ss clock that can hide its seconds           |
 | [`<Flag>`](./flag)         | A small inline pride flag linking to pronouns.page        |
+| [`<lgbtq>`](./lgbtq)       | Any identity's flag and name, in its colors               |
+| [`<Game>`](./game)         | A game's icon and name, with its info in a dialog         |

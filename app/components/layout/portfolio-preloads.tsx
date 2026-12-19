@@ -7,9 +7,9 @@ import { requestWidget } from "../../lib/widget-request";
 
 const PORTFOLIO_ROUTES = [
   "/",
-  "/developing",
-  "/birthday",
-  "/ask",
+  "/?tab=profile",
+  "/?tab=dev",
+  "/?tab=more",
   "/docs",
 ] as const;
 
@@ -27,6 +27,7 @@ export default function PortfolioPreloads() {
 
       preload(GITHUB_STATUS, { as: "fetch", crossOrigin: "anonymous" });
 
+      void import("../../profile/profile");
       void import("../../developing/developing");
 
       void requestWidget(GITHUB_STATUS).catch(() => {

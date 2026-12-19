@@ -40,7 +40,18 @@ Docs pages are MDX files in `content/docs`, and search is served from `/api/sear
 2. Add the file name to the `meta.json` in the same folder; that list sets the sidebar order.
 3. Link to the new page from related pages.
 
-The API References section is not written by hand: it is generated from the API's OpenAPI spec at [api.yuki.in.th/openapi.json](https://api.yuki.in.th/openapi.json) when the site builds.
+The API References section is not written by hand: it is generated from the API's OpenAPI spec at [api.yktn.moe/openapi.json](https://api.yktn.moe/openapi.json) when the site builds.
+
+## Translating a page into Thai
+
+The docs come in English at `/docs` and Thai at `/th/docs`; the language switcher next to search moves between them. Until a page has a Thai version, `/th/docs` shows the English one.
+
+1. Next to the English file, add the Thai one with `.th` before the extension: `customization.mdx` → `customization.th.mdx`, with its own `title` and `description`.
+2. To translate a folder's sidebar titles, add a `meta.th.json` beside its `meta.json`, listing the same pages.
+
+The languages are set in `app/lib/i18n.ts`, and the docs interface's Thai text comes from `@fumadocs/language` (`app/lib/docs-translations.ts`). A page's Thai URL joins the sitemap once its `.th.mdx` file exists.
+
+Opening the docs in a language switches the site to it too, and the site's links to the docs open them in the site's language.
 
 ## GitHub token
 

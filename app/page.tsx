@@ -1,13 +1,43 @@
+import Developing from "./developing/developing";
 import Home from "./home";
+import Profile from "./profile/profile";
+import MoreView, { generateMoreMetadata } from "./more/more-view";
 import { loadDiscordProfile } from "./lib/discord-profile";
 import { generatePageMetadata } from "./lib/og/metadata";
+import { findTab } from "./lib/tabs";
 
-export function generateMetadata() {
-  return generatePageMetadata("/");
+type Props = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+export async function generateMetadata({ searchParams }: Props) {
+  const params = await searchParams;
+  switch (findTab(params.tab)) {
+    case "profile":
+      return generatePageMetadata("/profile");
+    case "dev":
+      return generatePageMetadata("/developing");
+    case "more":
+      return generateMoreMetadata(params.page);
+    default:
+      return generatePageMetadata("/");
+  }
 }
 
-export default function HomePage() {
-  // eslint-disable-next-line react-hooks/purity -- Serialize one server clock snapshot for deterministic client hydration.
-  const initialNow = Date.now();
-  return <Home initialNow={initialNow} profile={loadDiscordProfile()} />;
+/** Every top-level page: Home, /?tab=profile, /?tab=dev and /?tab=more(&page=…). */
+export default async function RootPage({ searchParams }: Props) {
+  const params = await searchParams;
+  switch (findTab(params.tab)) {
+    case "profile":
+      return <Profile />;
+    case "dev":
+      return <Developing />;
+    case "more":
+      return <MoreView page={params.page} />;
+    default: {
+      // eslint-disable-next-line react-hooks/purity -- Serialize one server clock snapshot for deterministic client hydration.
+      const initialNow = Date.now();
+      return <Home initialNow={initialNow} profile={loadDiscordProfile()} />;
+    }
+  }
 }

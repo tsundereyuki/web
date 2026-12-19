@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { IconArrowUpRight } from "@tabler/icons-react";
+import { ArrowUpRightIcon } from "@curet/icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -38,9 +38,9 @@ export default function RedirectScreen({
       >
         <CardHeader>
           <span className="mb-2 grid size-9 place-items-center rounded-lg border bg-muted text-muted-foreground">
-            <IconArrowUpRight size={16} aria-hidden="true" />
+            <ArrowUpRightIcon size={16} aria-hidden="true" />
           </span>
-          <p className="text-2xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
+          <p className="text-2xs font-medium tracking-[0.16em] text-muted-foreground lowercase">
             Rynnie / Link
           </p>
           <CardTitle className="text-2xl tracking-tight">
@@ -62,7 +62,7 @@ export default function RedirectScreen({
             <Button asChild>
               <a href={destination}>
                 {t("Continue now", "ไปต่อเลย")}
-                <IconArrowUpRight size={16} aria-hidden="true" />
+                <ArrowUpRightIcon size={16} aria-hidden="true" />
               </a>
             </Button>
           ) : (

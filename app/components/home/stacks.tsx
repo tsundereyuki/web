@@ -1,8 +1,8 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { cloneElement, memo, type ReactElement } from "react";
 import Image from "next/image";
-import { IconStack2 } from "@tabler/icons-react";
+import { LayersIcon } from "@curet/icons";
 import { NextjsLogo } from "@/components/logos/nextjs";
 import { AstroLogo } from "@/components/logos/astro";
 import { ReactLogo } from "@/components/logos/react";
@@ -13,21 +13,21 @@ import { PythonLogo } from "@/components/logos/python";
 import { CloudflareLogo } from "@/components/logos/cloudflare";
 import { VercelLogo } from "@/components/logos/vercel";
 import { useSiteSettings } from "../settings/site-settings-provider";
-// The site is always dark, so logos with light and dark versions use
-// mode="dark" (one SVG) rather than "auto" (both, swapped by the dark: variant).
-// With "auto", the docs' stylesheet staying loaded after a visit to /docs let
-// its .hidden rule hide the dark version too, leaving a blank space.
+// Logos with light and dark versions get an explicit dark mode (one SVG) rather
+// than "auto" (both, swapped by the dark: variant). With "auto", the docs'
+// stylesheet staying loaded after a visit to /docs let its .hidden rule hide
+// one version too, leaving a blank space.
 type Tool = {
   name: string;
   href: string;
   color: string;
-  logo: ReactNode;
+  logo: ReactElement<{ mode?: "light" | "dark" }>;
 };
 const tools: Tool[] = [
   {
     name: "Next.js",
     href: "https://nextjs.org",
-    color: "#ffffff",
+    color: "var(--foreground)",
     logo: (
       <NextjsLogo
         variant="color"
@@ -143,7 +143,7 @@ const tools: Tool[] = [
   {
     name: "Vercel",
     href: "https://vercel.com",
-    color: "#ffffff",
+    color: "var(--foreground)",
     logo: (
       <VercelLogo
         variant="color"
@@ -163,7 +163,7 @@ function Stacks() {
         id="stacks-title"
         className="mb-3 flex items-center gap-1.5 text-sm font-medium"
       >
-        <IconStack2 size={14} stroke={1.75} aria-hidden="true" />
+        <LayersIcon size={14} strokeWidth={1.75} aria-hidden="true" />
         {t("Most used stack", "สแต็กที่ใช้บ่อย")}
       </h2>
       <ul
@@ -183,7 +183,9 @@ function Stacks() {
                 style={{ color: tool.color }}
                 aria-hidden="true"
               >
-                {tool.logo}
+                {tool.logo.props.mode
+                  ? cloneElement(tool.logo, { mode: "dark" })
+                  : tool.logo}
               </span>
               {tool.name}
             </a>

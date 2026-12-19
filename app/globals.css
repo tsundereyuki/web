@@ -49,9 +49,30 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark theme only. Tokens apply at the root so the portfolio and docs stay dark. */
+/*
+ * Theme tokens. The site is dark only. The docs use the same tokens through
+ * Fumadocs' shadcn preset.
+ */
+/*
+ * Colours picked from the playing song's cover (components/layout/song-accent.tsx).
+ * Registered so they fade between songs and back to these defaults.
+ */
+@property --song-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ededed;
+}
+@property --song-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000000;
+}
+
 :root {
   color-scheme: dark;
+  transition:
+    --song-accent 0.8s ease,
+    --song-background 0.8s ease;
   --font-site: var(--font-geist-sans), system-ui, "Segoe UI", sans-serif;
   --page-background: var(--background);
   --surface-sunken: rgb(0 0 0 / 18%);
@@ -165,13 +186,15 @@
   }
   html {
     @apply font-sans;
+    /* All site text is shown in lowercase. */
+    text-transform: lowercase;
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
   }
-  /* Selected text: white highlight with black text so it stays readable. */
+  /* Selected text: the text colour inverted, so it stays readable in both themes. */
   ::selection {
-    background: #fff;
-    color: #000;
+    background: var(--foreground);
+    color: var(--background);
   }
 }
 
@@ -192,8 +215,18 @@
   .site-root *::after {
     box-sizing: border-box;
   }
+  /*
+   * No browser scrollbars anywhere: the page and the credits modal draw their
+   * own (app/components/layout/scrollbar.tsx), and other scrolling areas still
+   * scroll by wheel, touch and keyboard.
+   */
+  .site-root *,
+  .site-root *::before,
+  .site-root *::after {
+    scrollbar-width: none;
+  }
   .site-root::-webkit-scrollbar,
-  .site-root body::-webkit-scrollbar {
+  .site-root *::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;
@@ -230,6 +263,21 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* The new tab's clock colon blinks once a second (app/newtab/new-tab.tsx). */
+.nt-colon {
+  animation: nt-colon-blink 1s steps(1, end) infinite;
+}
+@keyframes nt-colon-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-colon {
+    animation: none;
   }
 }
 
@@ -299,10 +347,87 @@
   inset: 0 auto auto 50%;
   translate: -50% 0;
 }
+/* The Discord profile reads the same in every language: show it as it is
+   rather than crossfading two identical snapshots, which flickers. */
+::view-transition-group(discord-profile),
+::view-transition-new(discord-profile) {
+  animation: none;
+}
+::view-transition-old(discord-profile) {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
   }
+}
+
+/*
+ * Custom cursors (public/cursors, PNG first, the original
+ * Windows .cur as a fallback;
+ * each falls back to the standard cursor): Normal everywhere, Link on
+ * anything clickable, Help on things that only explain themselves on hover.
+ * Text fields keep the text cursor. CSS that sets a cursor itself uses these
+ * variables (var(--cursor-pointer) instead of pointer).
+ */
+:root {
+  --cursor-default:
+    url("/cursors/Normal.png") 0 0, url("/cursors/Normal.cur"), default;
+  --cursor-pointer:
+    url("/cursors/Link.png") 4 0, url("/cursors/Link.cur") 4 0, pointer;
+  --cursor-help: url("/cursors/Help.png") 0 0, url("/cursors/Help.cur"), help;
+}
+html {
+  cursor: var(--cursor-default);
+}
+:where(
+  a[href],
+  button:not(:disabled),
+  select,
+  summary,
+  label[for],
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"],
+  [role="switch"],
+  [role="checkbox"]
+) {
+  cursor: var(--cursor-pointer);
+}
+:where(
+  abbr[title],
+  [title]:not(a, button, input, textarea, select, [role="button"])
+) {
+  cursor: var(--cursor-help);
+}
+:where(
+  input:not(
+    [type="button"],
+    [type="submit"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"]
+  ),
+  textarea,
+  [contenteditable="true"]
+) {
+  cursor: text;
+}
+
+/* Tailwind's cursor utilities use the custom cursors too. */
+@utility cursor-pointer {
+  cursor: var(--cursor-pointer);
+}
+@utility cursor-help {
+  cursor: var(--cursor-help);
+}
+@utility cursor-default {
+  cursor: var(--cursor-default);
 }

@@ -1,42 +1,13 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import {
   activeLyricIndex,
   lyricsQuery,
-  parseSyncedLyrics,
+  normalizeLyrics,
   preparePreviewLyrics,
 } from "../app/lib/lyrics";
 import { normalizeSpotify } from "../app/lib/spotify";
 import { GET } from "../app/api/lyrics/route";
-
-function isolateLrclib(context: TestContext) {
-  const saved = process.env.LRC_RED_CONTACT_EMAIL;
-  delete process.env.LRC_RED_CONTACT_EMAIL;
-  context.after(() => {
-    if (saved === undefined) delete process.env.LRC_RED_CONTACT_EMAIL;
-    else process.env.LRC_RED_CONTACT_EMAIL = saved;
-  });
-}
-
-test("LRC supports fractions, repeated timestamps, offsets, and silent intervals", () => {
-  const lines = parseSyncedLyrics(
-    "[ar:Artist]\n[offset:100]\n[00:03.123]Last\n[00:01.2][00:02.34]Repeated\n[00:02.50]\n[00:99.00]Invalid",
-  );
-  assert.deepEqual(lines, [
-    { time: 1100, text: "Repeated" },
-    { time: 2240, text: "Repeated" },
-    { time: 2400, text: "" },
-    { time: 3023, text: "Last" },
-  ]);
-  assert.equal(activeLyricIndex(lines, 1099), -1);
-  assert.equal(activeLyricIndex(lines, 1100), 0);
-  assert.equal(activeLyricIndex(lines, 2500), 2);
-  assert.equal(activeLyricIndex(lines, 3100), 3);
-  // Seeking backward selects the earlier line again.
-  assert.equal(activeLyricIndex(lines, 1500), 0);
-  assert.deepEqual(parseSyncedLyrics("Plain lyrics\n[ti:Title]"), []);
-  assert.equal(activeLyricIndex([], 0), -1);
-});
 
 test("the preview preserves vocal end times and clears highlights in silent gaps", () => {
   const lines = preparePreviewLyrics([
@@ -73,24 +44,63 @@ test("the widget and full viewer use the same track signature without playback p
   const query = lyricsQuery(track);
   assert.equal(lyricsQuery({ ...track, progress: 10_000 }), query);
   assert.equal(
-    new URLSearchParams(query).get("spotify_id"),
+    new URLSearchParams(query).get("spotifyId"),
     "1QV6tiMFM6fSOKOGLMHYYg",
   );
   assert.equal(new URLSearchParams(query).get("duration"), "180");
   assert.equal(lyricsQuery({ ...track, isPlaying: false }), "");
 });
 
-test("Lyrics endpoint validates input before contacting LRCLIB", async (context) => {
-  isolateLrclib(context);
+const v3 = {
+  success: true,
+  data: {
+    provider: "lrclib",
+    attribution: { provider: "LRCLIB", url: "https://lrclib.net" },
+    type: "syllable",
+    synced: true,
+    instrumental: false,
+    lines: [
+      { startTime: 2000, endTime: 3000, text: "Second", syllables: [] },
+      { startTime: 1000, endTime: 2000, text: "First", syllables: [] },
+      { startTime: "bad", text: "Dropped" },
+    ],
+    lrc: "[00:01.00] First\n[00:02.00] Second",
+    plain: "First\nSecond",
+  },
+};
+
+test("v3 lyrics responses become sorted timed lines", () => {
+  assert.deepEqual(normalizeLyrics(v3), {
+    provider: "lrclib",
+    type: "syllable",
+    synced: true,
+    instrumental: false,
+    lines: [
+      { time: 1000, endTime: 2000, text: "First" },
+      { time: 2000, endTime: 3000, text: "Second" },
+    ],
+    plain: "First\nSecond",
+    attribution: { provider: "LRCLIB", url: "https://lrclib.net" },
+  });
+  assert.deepEqual(
+    normalizeLyrics({ ...v3, data: { ...v3.data, synced: false } })?.lines,
+    [],
+  );
+  assert.equal(normalizeLyrics({ success: false, error: "No lyrics" }), null);
+  assert.equal(normalizeLyrics(null), null);
+});
+
+test("Lyrics endpoint validates input before contacting the API", async (context) => {
   const mock = context.mock.method(globalThis, "fetch", async () =>
-    Response.json({}),
+    Response.json(v3),
   );
   for (const query of [
     "",
-    "track_name=Song",
-    "track_name=Song&artist_name=Artist&duration=NaN",
-    "track_name=Song&artist_name=Artist&duration=0",
-    "track_name=Song&artist_name=Artist&duration=3601",
+    "songName=Song",
+    "songName=Song&artist=Artist&duration=NaN",
+    "songName=Song&artist=Artist&duration=0",
+    "songName=Song&artist=Artist&duration=3601",
+    "songName=Song&artist=Artist&spotifyId=invalid",
   ]) {
     const result = await GET(
       new Request(`https://example.com/api/lyrics?${query}`),
@@ -100,71 +110,55 @@ test("Lyrics endpoint validates input before contacting LRCLIB", async (context)
   assert.equal(mock.mock.calls.length, 0);
 });
 
-test("Lyrics endpoint sends the track signature and identifies the client", async (context) => {
-  isolateLrclib(context);
-  const mock = context.mock.method(globalThis, "fetch", async () =>
-    Response.json({
-      id: 1,
-      instrumental: false,
-      plainLyrics: "Words",
-      syncedLyrics: "[00:01.00]Words",
-      lyricsfile: "unused",
-    }),
-  );
-  const result = await GET(
-    new Request(
-      "https://example.com/api/lyrics?track_name=Song&artist_name=Artist&album_name=Album&duration=180",
-    ),
-  );
-  assert.equal(result.status, 200);
-  assert.deepEqual(await result.json(), {
-    lyrics: {
-      id: 1,
-      source: "lrclib",
-      instrumental: false,
-      plainLyrics: "Words",
-      syncedLyrics: "[00:01.00]Words",
-    },
+const card =
+  "https://example.com/api/lyrics?songName=Song&artist=Artist&album=Album&duration=180&spotifyId=1QV6tiMFM6fSOKOGLMHYYg";
+const playing = (spotifyId: string, extra: object = v3) =>
+  Response.json({
+    ...extra,
+    query: { songName: "Song", artist: "Artist", spotifyId },
   });
-  const call = mock.mock.calls[0].arguments as unknown as [
-    string,
-    RequestInit & { next: { revalidate: number } },
-  ];
-  const url = new URL(call[0]);
-  assert.equal(url.origin, "https://lrclib.net");
-  assert.equal(url.searchParams.get("duration"), "180");
-  assert.equal(url.searchParams.get("album_name"), "Album");
-  assert.match(
-    new Headers(call[1].headers).get("User-Agent") ?? "",
-    /RynLyrics/,
+
+test("Lyrics endpoint lets /v3/lyrics autoget the Spotify track", async (context) => {
+  const mock = context.mock.method(globalThis, "fetch", async () =>
+    playing("1QV6tiMFM6fSOKOGLMHYYg"),
   );
-  assert.equal(call[1].next.revalidate, 86400);
+  const result = await GET(new Request(card));
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).lyrics.lines.length, 2);
+  assert.equal(mock.mock.calls.length, 1);
+  const call = mock.mock.calls[0].arguments as unknown as [string, RequestInit];
+  assert.equal(call[0], "https://api.yktn.moe/v3/lyrics");
+  assert.equal(call[1].cache, "no-store");
 });
 
-test("Lyrics endpoint handles missing, instrumental, throttled, and malformed records", async (context) => {
-  isolateLrclib(context);
-  const mock = context.mock.method(
-    globalThis,
-    "fetch",
-    async () => new Response(null, { status: 404 }),
+test("Lyrics endpoint never passes on lyrics for a different song", async (context) => {
+  const ids = ["4uLU6hMCjMI75M1A2tKUQC", "1QV6tiMFM6fSOKOGLMHYYg"];
+  const mock = context.mock.method(globalThis, "fetch", async () =>
+    playing(ids.shift() ?? "4uLU6hMCjMI75M1A2tKUQC"),
+  );
+  const caughtUp = await GET(new Request(card));
+  assert.equal(caughtUp.status, 200);
+  assert.equal(mock.mock.calls.length, 2);
+  const movedOn = await GET(new Request(card));
+  assert.equal(movedOn.status, 503);
+  assert.equal(movedOn.headers.get("Retry-After"), "3");
+  assert.equal(mock.mock.calls.length, 5);
+});
+
+test("Lyrics endpoint handles missing, throttled, and malformed responses", async (context) => {
+  const mock = context.mock.method(globalThis, "fetch", async () =>
+    Response.json(
+      {
+        success: false,
+        error: "No lyrics found for this song",
+        query: { songName: "song", artist: "ARTIST" },
+      },
+      { status: 404 },
+    ),
   );
   const request = () =>
-    new Request(
-      "https://example.com/api/lyrics?track_name=Song&artist_name=Artist",
-    );
+    new Request("https://example.com/api/lyrics?songName=Song&artist=Artist");
   assert.deepEqual(await (await GET(request())).json(), { lyrics: null });
-  mock.mock.mockImplementation(async () =>
-    Response.json({ id: 2, instrumental: true }),
-  );
-  assert.deepEqual(await (await GET(request())).json(), {
-    lyrics: {
-      id: 2,
-      source: "lrclib",
-      instrumental: true,
-      plainLyrics: null,
-      syncedLyrics: null,
-    },
-  });
   for (const status of [429, 503]) {
     mock.mock.mockImplementation(
       async () =>
@@ -175,7 +169,9 @@ test("Lyrics endpoint handles missing, instrumental, throttled, and malformed re
     assert.equal(response.headers.get("Retry-After"), "120");
     assert.equal(response.headers.get("Cache-Control"), "no-store");
   }
-  mock.mock.mockImplementation(async () => Response.json({ unexpected: true }));
+  mock.mock.mockImplementation(async () =>
+    Response.json({ query: { songName: "Song", artist: "Artist" } }),
+  );
   assert.equal((await GET(request())).status, 502);
   mock.mock.mockImplementation(async () => {
     throw new Error("offline");
@@ -183,10 +179,12 @@ test("Lyrics endpoint handles missing, instrumental, throttled, and malformed re
   assert.equal((await GET(request())).status, 502);
 });
 
-test("blank LRC markers end the preceding preview line without highlighting the silence", () => {
-  const lines = preparePreviewLyrics(
-    parseSyncedLyrics("[00:01.00]First\n[00:02.00]♫\n[00:04.00]Second"),
-  );
+test("blank lines end the preceding preview line without highlighting the silence", () => {
+  const lines = preparePreviewLyrics([
+    { time: 1000, text: "First" },
+    { time: 2000, text: "♫" },
+    { time: 4000, text: "Second" },
+  ]);
   assert.equal(lines[0].endTime, 2000);
   assert.equal(activeLyricIndex(lines, 1999), 0);
   assert.equal(activeLyricIndex(lines, 2000), -1);

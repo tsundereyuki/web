@@ -1,0 +1,18 @@
+{
+  "title": "คอมโพเนนต์",
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "ui",
+    "layout",
+    "status",
+    "effects",
+    "home",
+    "settings",
+    "feedback",
+    "open-graph",
+    "docs",
+    "brand",
+    "markdown"
+  ]
+}

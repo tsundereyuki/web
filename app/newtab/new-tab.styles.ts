@@ -15,6 +15,7 @@ const styles = {
     "nt-headerLabel [color:var(--nt-muted)] [font-size:9px] [letter-spacing:2px] max-[601px]:hidden",
   greeting:
     "nt-greeting [margin:0_0_10px] [font-size:16px] [color:#bbb7c8] [font-weight:400] [letter-spacing:0.1px] [&_>_span]:[color:var(--nt-accent)] max-[601px]:[font-size:14px] [@media(max-height:_700px)]:[margin-bottom:4px] [@media(max-height:_700px)]:[font-size:12px]",
+  colon: "nt-colon",
   time: "nt-time [margin:0] [color:var(--nt-accent)] [font-size:clamp(90px,_12vw,_164px)] [font-weight:250] [line-height:1.1] [letter-spacing:-8px] [font-variant-numeric:tabular-nums] max-[601px]:[font-size:clamp(88px,_24vw,_128px)] max-[601px]:[letter-spacing:-5px] [@media(max-height:_650px)_and_(min-width:_601px)]:[font-size:100px] [@media(max-height:_700px)]:[font-size:clamp(44px,_10dvh,_72px)] [@media(max-height:_700px)]:[letter-spacing:-3px]",
   date: "nt-date [min-height:24px] [margin:14px_0_0] [color:#aaa6b7] [font-size:14px] [letter-spacing:0.5px] max-[601px]:[font-size:12px] [@media(max-height:_700px)]:[min-height:18px] [@media(max-height:_700px)]:[margin-top:4px] [@media(max-height:_700px)]:[font-size:11px]",
   launcher:

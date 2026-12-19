@@ -1,6 +1,6 @@
 {
   "title": "Components",
-  "defaultOpen": true,
+  "defaultOpen": false,
   "pages": [
     "index",
     "ui",

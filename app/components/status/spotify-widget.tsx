@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import { StatusIcon } from "./status-icon";
 import type { SpotifyView } from "@/app/lib/status-types";
 import { spotifyPageUrl } from "@/app/lib/spotify";
+import { stripFeat } from "@/app/lib/background-video";
 import {
   activeLyricIndex,
   lyricsQuery,
-  parseSyncedLyrics,
   preparePreviewLyrics,
 } from "@/app/lib/lyrics";
 import {
@@ -19,21 +19,10 @@ import {
 import useTrackLyrics from "@/app/hooks/use-track-lyrics";
 import styles from "./spotify-widget.module.css";
 
-const largestLyricSize = 14;
-const smallestLyricSize = 8;
-
-export function fittedLyricSize(
-  textWidth: number,
-  maxWidth: number,
-  maxSize = largestLyricSize,
-) {
-  if (textWidth <= maxWidth || textWidth <= 0 || maxWidth <= 0) return maxSize;
-  return Math.max(
-    smallestLyricSize,
-    Math.floor((maxSize * maxWidth) / textWidth),
-  );
-}
-
+/**
+ * One line of the lyrics preview. Every line uses the same size; one too long
+ * for the widget ends in an ellipsis, with the full line in its tooltip.
+ */
 function LyricLine({
   text,
   current = false,
@@ -45,33 +34,8 @@ function LyricLine({
   center?: boolean;
   gridRow: number;
 }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const fit = () => {
-      const maxWidth = element.clientWidth;
-      if (maxWidth <= 0) return;
-      element.style.fontSize = "";
-      const maxSize =
-        Number.parseFloat(getComputedStyle(element).fontSize) ||
-        largestLyricSize;
-      let size = fittedLyricSize(element.scrollWidth, maxWidth, maxSize);
-      element.style.fontSize = `${size}px`;
-      while (element.scrollWidth > maxWidth && size > smallestLyricSize) {
-        size -= 1;
-        element.style.fontSize = `${size}px`;
-      }
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    const parent = element.parentElement;
-    if (parent) observer.observe(parent);
-    return () => observer.disconnect();
-  }, [text]);
   return (
     <p
-      ref={ref}
       aria-current={current || undefined}
       data-center={center || undefined}
       style={{ gridRow }}
@@ -139,11 +103,10 @@ export default function SpotifyWidget({
     loading,
     error: lyricsError,
   } = useTrackLyrics(lyricsQuery(spotify));
-  const lines = useMemo(() => {
-    const timedLines =
-      lyrics?.lines ?? parseSyncedLyrics(lyrics?.syncedLyrics ?? "");
-    return preparePreviewLyrics(timedLines);
-  }, [lyrics]);
+  const lines = useMemo(
+    () => preparePreviewLyrics(lyrics?.lines ?? []),
+    [lyrics],
+  );
   const index = activeLyricIndex(lines, progress, 2_000);
   const previewIndex = Math.max(
     0,
@@ -155,8 +118,10 @@ export default function SpotifyWidget({
       : Math.min(Math.max(0, previewIndex - 1), lines.length - 3);
   const visibleLines = lines.slice(windowStart, windowStart + 3);
   const artist = spotify.primaryArtist || spotify.artist.split(/,\s+/)[0];
+  // Feature credits ("(feat. …)") only crowd the card; the artist line
+  // already names who made it.
   const title = spotify.isPlaying
-    ? spotify.title
+    ? stripFeat(spotify.title)
     : t("Nothing is playing", "ยังไม่มีเพลงที่กำลังเล่น");
   const showLyrics =
     spotify.isPlaying &&
@@ -167,7 +132,7 @@ export default function SpotifyWidget({
 
   return (
     <section
-      className={`${styles.card} ${compact ? styles.compact : ""}`}
+      className={`${styles.card} ${compact ? styles.compact : ""} normal-case`}
       aria-labelledby="spotify-widget-title"
     >
       <div className={styles.track}>

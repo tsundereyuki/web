@@ -79,6 +79,15 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
         disconnected = true;
       }
     },
+    // Radix positions the settings popover with these.
+    ResizeObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+    requestAnimationFrame: (callback: () => void) => setTimeout(callback, 0),
+    cancelAnimationFrame: (id: ReturnType<typeof setTimeout>) =>
+      clearTimeout(id),
     IS_REACT_ACT_ENVIRONMENT: true,
   };
   const previous = new Map(
@@ -118,20 +127,12 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
     false,
     "automatic selection must not become an explicit preference",
   );
-  const toggle = browser.document.querySelector<HTMLButtonElement>(
-    'button[aria-controls="site-menu"]',
+  // Language lives in the settings popover behind the navbar's avatar.
+  const settings = browser.document.querySelector<HTMLButtonElement>(
+    'button[aria-label="การตั้งค่า"]',
   )!;
-  const menu = () => browser.document.getElementById("site-menu");
-  assert.equal(toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(menu(), null);
-  await act(async () => toggle.click());
-  assert.equal(toggle.getAttribute("aria-expanded"), "true");
-  assert.ok(menu()?.querySelector('a[href="https://haunt.gg/rnn"]'));
-  assert.ok(menu()?.querySelector('a[href="/docs"]'));
-  assert.ok(menu()?.querySelector("button[data-language-toggle]"));
-  await act(async () => toggle.click());
-  assert.equal(toggle.getAttribute("aria-expanded"), "false");
-  await act(async () => toggle.click());
+  assert.ok(settings);
+  await act(async () => settings.click());
   const toggleLanguage = () =>
     browser.document.querySelector<HTMLButtonElement>(
       "button[data-language-toggle]",

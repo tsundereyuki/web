@@ -2,7 +2,10 @@ import type { ComponentProps, ReactNode } from "react";
 import IntentLink from "@/app/components/layout/intent-link";
 import Color from "./color";
 import Flag from "./flag";
+import Game from "./game";
+import Lgbtq from "./lgbtq";
 import Location from "./location";
+import Time from "./time";
 
 /** Components available to the site's own markdown (the home bio). */
 export const siteMdxComponents = {
@@ -10,8 +13,16 @@ export const siteMdxComponents = {
   Color,
   // `<Flag nonbinary />`, `<Flag genderfluid />`: small inline pride flags.
   Flag,
+  // `<lgbtq />`, `<lgbtq nonbinary />`, `<lgbtq gender="genderfluid" />`: a
+  // flag and its identity's name in its colors (renamed like `<color>`).
+  Lgbtq,
+  // `<Game name="Celeste" />`, `<Game steam="504230" />`: a game's icon and
+  // name, opening its info from IGDB, RAWG and Steam.
+  Game,
   // `<Location province="Chiang Mai" country="Thailand" />`: a Google Maps link.
   Location,
+  // `<Time />`, `<Time zone="Asia/Tokyo" />`: a live HH:MM:ss clock; click to hide the seconds.
+  Time,
   // Internal links keep client-side navigation and intent prefetching.
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (

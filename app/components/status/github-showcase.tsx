@@ -2,11 +2,11 @@
 
 import { memo, useMemo } from "react";
 import {
-  IconActivity,
-  IconArrowUpRight,
-  IconFolder,
-  IconStar,
-} from "@tabler/icons-react";
+  PulseIcon,
+  ArrowUpRightIcon,
+  FolderIcon,
+  StarIcon,
+} from "@curet/icons";
 import { GithubLogo } from "@/components/logos/github";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,17 +49,14 @@ export function ContributionGraph({
           id="github-showcase-title"
           className="flex items-center gap-1.5 text-sm"
         >
-          <IconActivity size={14} stroke={1.75} aria-hidden="true" />
+          <PulseIcon size={14} strokeWidth={1.75} aria-hidden="true" />
           {t("Contributions", "การมีส่วนร่วม")}
         </CardTitle>
         <CardDescription>
           {loading
             ? t("Loading…", "กำลังโหลด…")
             : unavailable
-              ? t(
-                  "Contribution data unavailable",
-                  "ไม่สามารถโหลดข้อมูลการมีส่วนร่วม",
-                )
+              ? t("Contribution data unavailable", "ไม่สามารถโหลดข้อมูลการมีส่วนร่วม")
               : t(
                   `${total.toLocaleString()} contributions in ${year}`,
                   `มีส่วนร่วม ${total.toLocaleString()} ครั้งในปี ${year}`,
@@ -135,11 +132,11 @@ export function SelectedProjects({
         id="selected-projects-title"
         className="mb-3 flex items-center gap-1.5 text-sm font-medium"
       >
-        <IconFolder size={14} stroke={1.75} aria-hidden="true" />
+        <FolderIcon size={14} strokeWidth={1.75} aria-hidden="true" />
         {t("Selected projects", "โปรเจกต์ที่เลือก")}
       </h2>
       <div
-        className="overflow-hidden rounded-xl ring-1 ring-foreground/10"
+        className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
         aria-busy={loading}
       >
         {loading ? (
@@ -185,12 +182,12 @@ export function SelectedProjects({
                 </Badge>
               ) : null}
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                <IconStar size={13} stroke={1.75} aria-hidden="true" />
+                <StarIcon size={13} strokeWidth={1.75} aria-hidden="true" />
                 {repo.stars}
               </span>
-              <IconArrowUpRight
+              <ArrowUpRightIcon
                 size={14}
-                stroke={1.75}
+                strokeWidth={1.75}
                 className="shrink-0 text-muted-foreground"
                 aria-hidden="true"
               />
@@ -203,7 +200,7 @@ export function SelectedProjects({
             target="_blank"
             rel="noreferrer"
           >
-            <IconFolder size={14} stroke={1.75} aria-hidden="true" />
+            <FolderIcon size={14} strokeWidth={1.75} aria-hidden="true" />
             {t("Explore my projects on GitHub", "สำรวจโปรเจกต์ของเราบน GitHub")}
           </a>
         )}

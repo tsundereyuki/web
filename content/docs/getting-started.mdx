@@ -6,7 +6,7 @@ description: Clone the repository and run the site locally with Bun.
 ## Requirements
 
 - Bun `1.4.4`, the version the repository pins.
-- Node.js 24 or another version Next.js 16 supports.
+- Node.js 24, or 22.15 and newer (the docs need it).
 
 ## Install and run
 
@@ -23,13 +23,13 @@ Open `http://localhost:3000`. These docs are at `/docs`.
 
 The site runs without any settings. Put any of these in `.env.local` to turn features on:
 
-| Variable                       | What it does                                             |
-| ------------------------------ | -------------------------------------------------------- |
-| `GITHUB_TOKEN`                 | Raises GitHub's rate limit. A read-only token is enough. |
-| `SPICYLYRICS_API_KEY`          | Turns on Spicy Lyrics as a lyrics source.                |
-| `LRC_RED_CONTACT_EMAIL`        | Identifies the site in requests to lrc.red.              |
-| `ASK_DISCORD_WEBHOOK_URL`      | Where anonymous questions are sent.                      |
-| `BIRTHDAY_DISCORD_WEBHOOK_URL` | Where birthday wishes are sent.                          |
+| Variable                               | What it does                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `GITHUB_TOKEN`                         | Raises GitHub's rate limit. A read-only token is enough.                                 |
+| `ASK_DISCORD_WEBHOOK_URL`              | Where anonymous questions are sent.                                                      |
+| `BIRTHDAY_DISCORD_WEBHOOK_URL`         | Where birthday wishes are sent.                                                          |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | Adds IGDB to [`<Game>`](./components/markdown/game), from a Twitch app at dev.twitch.tv. |
+| `RAWG_API_KEY`                         | Adds RAWG to [`<Game>`](./components/markdown/game), from rawg.io/apidocs.               |
 
 Restart the server after changing them. Never put these values in client code or commit them. If you deploy your own copy, use your own webhooks.
 

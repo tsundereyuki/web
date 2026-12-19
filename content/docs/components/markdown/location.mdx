@@ -28,9 +28,19 @@ Clicking one opens a Google Maps search for the place in a new tab, which shows 
 
 Either `province` or `country` can be left out. With neither, the tag shows only its children.
 
+A known country gets its flag in front of the text: Thailand for now. Add more in `COUNTRY_FLAGS` in `components/mdx/flag.tsx`.
+
 ## With color
 
 `<Location>` takes its color from around it instead of the usual link color, so wrap it in [`<color>`](./color) to color it. Named colors, gradients and presets all work. It has no underline.
+
+Where links get a background, as in the home bio, put `<color>` inside instead, so the background sits behind the colored text and the flag stays its own colors:
+
+```mdx
+<Location province="Chumphon" country="Thailand">
+  <color gradient="aqua, white">Chumphon, Thailand</color>
+</Location>
+```
 
 ## Source
 

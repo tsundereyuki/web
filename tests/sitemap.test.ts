@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSitemap } from "../app/lib/sitemap-entries";
-import robots from "../app/robots";
+import { robotsTxt } from "../app/lib/agent-discovery";
 import { generatePageMetadata } from "../app/lib/og/metadata";
 
 const origin = "https://yuki.in.th";
@@ -12,16 +12,26 @@ test("sitemap, robots, and page canonicals use the serving production host", asy
     entries.map(({ url }) => url),
     [
       `${origin}/`,
-      `${origin}/developing`,
-      `${origin}/birthday`,
-      `${origin}/ask`,
+      `${origin}/?tab=profile`,
+      `${origin}/?tab=dev`,
+      `${origin}/?tab=more`,
       `${origin}/docs`,
       `${origin}/docs/customization`,
     ],
   );
-  assert.equal(robots().sitemap, `${origin}/sitemap.xml`);
+  assert.match(
+    robotsTxt(),
+    new RegExp(`^Sitemap: ${origin}/sitemap\\.xml$`, "m"),
+  );
+  // Tabs of / resolve their metadata from the page key they render.
+  const keys: Record<string, string> = {
+    [`${origin}/`]: "/",
+    [`${origin}/?tab=profile`]: "/profile",
+    [`${origin}/?tab=dev`]: "/developing",
+    [`${origin}/?tab=more`]: "/more",
+  };
   for (const { url } of entries.filter(({ url }) => !url.includes("/docs"))) {
-    const metadata = await generatePageMetadata(new URL(url).pathname);
+    const metadata = await generatePageMetadata(keys[url]);
     assert.equal(metadata.alternates?.canonical, url);
     assert.equal(metadata.openGraph?.url, url);
   }
@@ -47,5 +57,10 @@ test("sitemap deduplicates documentation and rejects noncanonical locations", ()
     [`${origin}/docs`, `${origin}/docs/customization`],
   );
   assert(entries.every(({ url }) => new URL(url).origin === origin));
-  assert(!urls.some((url) => /\?|#|\/api\/|\/newtab/.test(url)));
+  // Only the ?tab addresses of / carry a query.
+  assert(
+    !urls.some(
+      (url) => /#|\/api\/|\/newtab/.test(url) || /\?(?!tab=)/.test(url),
+    ),
+  );
 });

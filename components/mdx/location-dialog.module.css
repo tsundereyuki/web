@@ -1,0 +1,24 @@
+/* The location dialog (location-dialog.tsx), on top of the flag dialog's look. */
+.content {
+  width: min(440px, calc(100% - 32px));
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--popover-foreground);
+  color: var(--popover);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+}
+
+.open:hover {
+  opacity: 0.85;
+}

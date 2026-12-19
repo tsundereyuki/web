@@ -1,0 +1,42 @@
+---
+title: Game
+description: A game's icon and name, opening its info from IGDB, RAWG and Steam.
+---
+
+## Usage
+
+```mdx
+<Game name="Celeste" />
+<Game steam="367520" />
+<Game name="Cyberpunk 2077">my comfort game</Game>
+```
+
+Renders as <Game name="Celeste" />, <Game steam="367520" /> and <Game name="Cyberpunk 2077">my comfort game</Game>.
+
+The tag shows the game's icon with its name beside it, and clicking it opens a dialog with the game's art, a short description, its release date, developer, publisher, genres, platforms and rating, and links to its page on each database it was found in. The labels follow the site's language; the game's own info is in English. `<game>` works too.
+
+## Props
+
+| Prop     | Description                                                                    |
+| -------- | ------------------------------------------------------------------------------ |
+| `name`   | The game's name, searched in every database. The closest exact name wins.      |
+| `steam`  | The game's Steam app id (the number in its store address), for an exact match. |
+| `igdb`   | The game's IGDB slug or id (`celeste`), for an exact match.                    |
+| `rawg`   | The game's RAWG slug or id (`celeste`), for an exact match.                    |
+| children | Text to show instead of the game's name.                                       |
+
+Give at least one. With an id but no `name`, the name that database gives is used to search the others. If no database knows the game, the tag keeps its name and the dialog says so.
+
+## Databases
+
+| Database                                | Key                                                                           | Gives                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [IGDB](https://www.igdb.com)            | `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET`, from a Twitch app at dev.twitch.tv | The square icon, description, every platform, ratings  |
+| [RAWG](https://rawg.io)                 | `RAWG_API_KEY`, from rawg.io/apidocs                                          | Description, platforms, Metacritic score, website      |
+| [Steam](https://store.steampowered.com) | None                                                                          | Store art, description, Metacritic score, PC platforms |
+
+Steam works with no setup, so PC games show from the start. Mobile and console-only games need IGDB or RAWG: put their keys in `.env.local` (or on the host) and restart. Each field comes from the first database that has it, in the order IGDB, RAWG, Steam. Answers are cached for a day.
+
+## Source
+
+`components/mdx/game.tsx` for the tag and its dialog, `app/lib/games.ts` for the lookups, and `app/api/game/route.ts` for `GET /api/game?name=…` (or `steam=`, `igdb=`, `rawg=`).

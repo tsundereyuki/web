@@ -7,27 +7,34 @@ export function getOGImageUrl(path: string): string {
   return url.href;
 }
 
+/** Static share image used for Open Graph, Twitter and Discord embeds. */
+export const OG_IMAGE = {
+  path: "/og.png",
+  width: 1920,
+  height: 1030,
+} as const;
+
 export async function generatePageMetadata(
   pathname: string,
 ): Promise<Metadata> {
-  const { path, content } = await resolvePageContent(pathname);
+  const { href, content } = await resolvePageContent(pathname);
   const image = {
-    url: getOGImageUrl(path),
-    width: 1200,
-    height: 630,
+    url: new URL(OG_IMAGE.path, SITE_URL).href,
+    width: OG_IMAGE.width,
+    height: OG_IMAGE.height,
     type: "image/png",
     alt: `${content.title} — ${content.description}`,
   };
   return {
     title: content.title,
     description: content.description,
-    alternates: { canonical: new URL(path, SITE_URL).href },
+    alternates: { canonical: new URL(href, SITE_URL).href },
     openGraph: {
       title: content.title,
       description: content.description,
       type: content.type ?? "website",
       siteName: SITE_NAME,
-      url: new URL(path, SITE_URL).href,
+      url: new URL(href, SITE_URL).href,
       images: [image],
     },
     twitter: {

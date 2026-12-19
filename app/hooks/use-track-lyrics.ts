@@ -53,7 +53,10 @@ export default function useTrackLyrics(query: string) {
     const timer = window.setInterval(() => {
       const time = Date.now();
       setNow(time);
-      if (time >= result.retryAt) window.clearInterval(timer);
+      if (time < result.retryAt) return;
+      window.clearInterval(timer);
+      // Try again by itself once the server's Retry-After has passed.
+      setAttempt((value) => value + 1);
     }, 500);
     return () => window.clearInterval(timer);
   }, [result.error, result.retryAt]);

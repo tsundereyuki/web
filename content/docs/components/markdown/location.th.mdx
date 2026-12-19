@@ -1,0 +1,47 @@
+---
+title: Location
+description: แสดงสถานที่เป็น "จังหวัด, ประเทศ" และเปิดใน Google Maps
+---
+
+## วิธีใช้
+
+```mdx
+<Location province="Chiang Mai" country="Thailand" />
+<Location country="Japan" />
+<Location province="Bangkok">home</Location>
+<color nonbinary>
+  <Location province="Chiang Mai" country="Thailand" />
+</color>
+```
+
+จะแสดงเป็น <Location province="Chiang Mai" country="Thailand" />, <Location country="Japan" />, <Location province="Bangkok">บ้าน</Location> และ <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>
+
+คลิกแล้วจะค้นหาสถานที่นั้นใน Google Maps ในแท็บใหม่ ซึ่งจะแสดงพื้นที่นั้น
+
+## Props
+
+| Prop       | ค่า                                   |
+| ---------- | ------------------------------------ |
+| `province` | จังหวัด รัฐ หรือเมือง                     |
+| `country`  | ประเทศ                               |
+| _children_ | ใช้แทนข้อความที่แสดง แต่ลิงก์ยังชี้ไปที่สถานที่เดิม |
+
+จะละ `province` หรือ `country` ก็ได้ ถ้าไม่มีทั้งคู่ แท็กจะแสดงแค่ children
+
+ประเทศที่รู้จักจะมีธงชาติอยู่หน้าข้อความ ตอนนี้มีประเทศไทย เพิ่มได้ใน `COUNTRY_FLAGS` ใน `components/mdx/flag.tsx`
+
+## ใส่สี
+
+`<Location>` ใช้สีตามข้อความรอบ ๆ แทนสีลิงก์ปกติ ห่อด้วย [`<color>`](./color) เพื่อใส่สี ใช้ได้ทั้งสีที่มีชื่อ ไล่สี และ preset และไม่มีขีดเส้นใต้
+
+ในที่ที่ลิงก์มีพื้นหลัง อย่างประวัติในหน้าแรก ให้วาง `<color>` ไว้ข้างในแทน พื้นหลังจะได้อยู่หลังข้อความที่มีสี และธงยังคงสีของตัวเอง:
+
+```mdx
+<Location province="Chumphon" country="Thailand">
+  <color gradient="aqua, white">Chumphon, Thailand</color>
+</Location>
+```
+
+## ซอร์สโค้ด
+
+`components/mdx/location.tsx`

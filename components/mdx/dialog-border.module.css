@@ -1,0 +1,40 @@
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/*
+ * A ring around a dialog that turns through --border-colors (set by
+ * borderStyle in dialog-border.ts), drawn in the dialog's own edge.
+ */
+.animatedBorder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--border-angle),
+    var(--border-colors, currentColor)
+  );
+  /* Only the padding ring shows. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: border-turn 4s linear infinite;
+}
+
+@keyframes border-turn {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animatedBorder::after {
+    animation: none;
+  }
+}

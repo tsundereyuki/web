@@ -1,44 +1,47 @@
-# Rynnie
+# yuki.in.th
 
-Personal site: portfolio, live Discord status, now-playing track with synced lyrics, docs, and a browser start page. Built with Next.js 16, React 19, TypeScript, and Tailwind CSS 4.
+Yuki's personal site: a short bio, a live Discord profile with what Yuki is doing right now, the Spotify track playing with synced lyrics, GitHub projects, docs, and a browser start page. Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4.
 
-[Website](https://yuki.in.th) · [New Tab](https://yuki.in.th/newtab) · [Previous versions](https://git.yuki.in.th/rinne/site-archived)
+[Website](https://yuki.in.th) · [Docs](https://yuki.in.th/docs) · [New tab](https://yuki.in.th/newtab) · [Credits](https://yuki.in.th/docs/credits) · [API](https://github.com/tsundereyuki/api)
 
 ## Pages
 
-| Route       | What it does                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| `/`         | Intro, live Discord status and now-playing track, GitHub contributions, repos, and stack. |
-| `/birthday` | Bangkok-time countdown and anonymous wishes during the birthday window.                   |
-| `/ask`      | Anonymous questions sent to Discord.                                                      |
-| `/docs`     | Fumadocs guides with search and MDX.                                                      |
-| `/newtab`   | Clock, search, shortcuts, and an interactive ShapeGrid background.                        |
-| `/redirect` | Named destinations, or any HTTP(S) URL via `?url=`.                                       |
+| Route                      | What it shows                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/`                        | The bio, the live Discord profile and activities, and the Spotify track playing, with synced lyrics. |
+| `/?tab=dev`                | Selected repositories, this year's GitHub contribution calendar, and the tools Yuki works with.      |
+| `/?tab=more`               | Links to the pages below and the docs. Each opens with `&page=`.                                     |
+| `/?tab=more&page=ask`      | Anonymous questions, sent to Discord.                                                                |
+| `/?tab=more&page=birthday` | A Bangkok-time countdown, and anonymous birthday wishes during the birthday window.                  |
+| `/?tab=more&page=socials`  | Where to find Yuki online.                                                                           |
+| `/docs`                    | These docs (Fumadocs), with search and the API reference.                                            |
+| `/newtab`                  | A browser start page: clock, search, shortcuts and an interactive grid background.                   |
+| `/redirect`                | Named destinations, or any HTTP(S) URL with `?url=`. `/r/…` is a short form.                         |
 
-`/dev` redirects to `/developing` and `/nt` redirects to `/newtab`. `/r/:path*` rewrites to `/redirect/:path*`. `/sitemap` and `/sm.xml` redirect to `/sitemap.xml`.
+Old paths still work: `/dev` and `/developing` go to the Developing tab; `/more`, `/ask`, `/birthday` and `/socials` go to More; `/nt` goes to `/newtab`; `/sitemap` and `/sm.xml` go to `/sitemap.xml`.
 
-English is the default. Add `#th` or `#en` (`#lang=th` and `#lang=en` also work) to pick a language. Navbar links keep that choice. There is no language button.
+English is the default. Pick Thai with the language button in the navbar, or add `#th` (or `#lang=th`) to a link.
 
-The site uses a pure black background with a default white accent. The homepage shows the currently playing Spotify track when one is active. Navigation is an icon rail on the left on desktop and a bottom dock on mobile.
+When a Project SEKAI song plays on Spotify, its music video plays behind the page, served by the API.
 
 ## Development
 
-Use Bun 1.4.4, as specified in [package.json](package.json).
+Use Bun 1.4.4, as pinned in [package.json](package.json).
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). To use another port or reach the site from another device:
+Open [localhost:3000](http://localhost:3000). To reach it from another device:
 
 ```bash
 bun run dev --hostname 0.0.0.0 --port 3001
 ```
 
-Add that hostname or IP to `allowedDevOrigins` in [next.config.ts](next.config.ts) when needed. Dev and production builds regenerate the profile image manifest from `public/pfp/`.
+Add that address to `allowedDevOrigins` in [next.config.ts](next.config.ts). `dev` and `build` regenerate the profile picture list from `public/pfp/` first.
 
-Read [AGENTS.md](AGENTS.md) before changing code. Next.js guides are in `node_modules/next/dist/docs/`.
+Read [AGENTS.md](AGENTS.md) before changing code: this Next.js version differs from older ones, and its guides are in `node_modules/next/dist/docs/`.
 
 ```bash
 bun run lint
@@ -52,36 +55,50 @@ bun run build
 
 ## Environment
 
-Set these optional variables in `.env.local` or on the host. Restart after changes. Keep secrets out of client code and Git.
+All variables are optional. Set them in `.env.local` or on the host, and restart after a change. Keep secrets out of client code and Git.
 
-| Variable                       | Purpose                                        |
-| ------------------------------ | ---------------------------------------------- |
-| `GITHUB_TOKEN`                 | Read-only token for higher GitHub API limits.  |
-| `SPICYLYRICS_API_KEY`          | Spicy Lyrics key, used only by the lyrics API. |
-| `LRC_RED_CONTACT_EMAIL`        | Contact email required by lrc.red.             |
-| `ASK_DISCORD_WEBHOOK_URL`      | Webhook for anonymous questions.               |
-| `BIRTHDAY_DISCORD_WEBHOOK_URL` | Webhook for birthday wishes.                   |
+| Variable                               | Purpose                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_ORIGIN`               | Where the API lives (default `https://api.yktn.moe`). Read at build time. |
+| `GITHUB_TOKEN`                         | A read-only token, for higher GitHub API limits.                          |
+| `ASK_DISCORD_WEBHOOK_URL`              | The webhook anonymous questions are sent to.                              |
+| `BIRTHDAY_DISCORD_WEBHOOK_URL`         | The webhook birthday wishes are sent to.                                  |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | A Twitch app (dev.twitch.tv), adding IGDB to the `<Game>` tag.            |
+| `RAWG_API_KEY`                         | A RAWG key (rawg.io/apidocs), adding RAWG to the `<Game>` tag.            |
 
-Set your own webhooks when deploying a copy. Built-in webhook defaults are Base64-encoded, not encrypted.
+Set your own webhooks when deploying a copy: the built-in defaults are only Base64-encoded, not encrypted.
 
-The Discord profile is fetched server-side from `api.yuki.in.th` and revalidated daily in `app/lib/discord-profile.ts`. The browser subscribes to `wss://api.yuki.in.th/ws/spotify` from `app/lib/status-stream.ts` for the now-playing card. GitHub data uses the handler in `app/api/status/github/`.
+## Where the live data comes from
 
-Lyrics are looked up in this order: [Spicy Lyrics](https://developers.spicylyrics.org/docs) when a key and Spotify track ID exist, then [lrc.red](https://lrc.red/api) when the contact email is set, then [LRCLIB](https://lrclib.net/docs.txt). Unconfigured providers are skipped. Credentials stay on the server.
+- **Discord profile and activities:** the [API](https://github.com/tsundereyuki/api). The profile is fetched on the server and kept for a day (`app/lib/discord-profile.ts`); the browser then follows `wss://api.yktn.moe/ws/discord` for status and activity changes (`app/lib/status-stream.ts`).
+- **Spotify:** `wss://api.yktn.moe/ws/spotify`.
+- **Lyrics:** `GET /v3/lyrics` on the API, proxied by `app/api/lyrics/route.ts` (the API sends no CORS headers). Lyrics are shown only when they're for the song on the card.
+- **Background videos:** `GET /v3/background` on the API.
+- **GitHub:** repositories from the GitHub API, and the contribution calendar from [github-contributions-api](https://github.com/grubersjoe/github-contributions-api), in `app/api/status/github/`. Only public contributions count, plus private ones when "Include private contributions on my profile" is on in GitHub.
 
-## New tab
+## Docs
 
-Set [rynni.cc/newtab](https://rynni.cc/newtab) or [rynni.cc/nt](https://rynni.cc/nt) as the browser new-tab URL. Some browsers need an extension for that. The page has a clock, a greeting, search, and up to eight shortcuts saved in local storage. It uses its own layout, without portfolio navigation or status polling.
+Docs pages are MDX files in `content/docs`; each folder's `meta.json` sets the sidebar order. The site's canonical origin is `https://yuki.in.th` (`SITE_URL` in `app/lib/og/resolver.ts`).
 
-## Docs and deploy
+## Deploy
 
-Add MDX pages in `content/docs` and list them in `content/docs/meta.json`. The canonical origin is `https://rynni.cc` (`SITE_URL` in `app/lib/og/resolver.ts`).
-
-The site needs a Next.js server. API routes and server rendering do not work as a static export.
+The site needs a Next.js server: API routes and server rendering don't work as a static export.
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run build
 bun run start
 ```
 
-Brand logos come from the `@logoforge` registry in `components.json` and live in `components/logos/`.
+## Credits
+
+The site stands on a lot of other people's work. The full list, with licenses, is in the credits button under the frame and on the [Credits page](https://yuki.in.th/docs/credits) ([source](content/docs/credits.mdx)). In short:
+
+- **Framework:** [Next.js](https://nextjs.org), [React](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Tailwind CSS](https://tailwindcss.com), [Bun](https://bun.sh).
+- **Interface:** [shadcn/ui](https://ui.shadcn.com), [Radix UI](https://www.radix-ui.com), [Animate UI](https://animate-ui.com), [Motion](https://motion.dev), [React Bits](https://reactbits.dev) (ShapeGrid, and the Nib, Notch, Swish, Keycap, Enter and Erase sounds from Sound Lab), [Curet Icons](https://ui.cur.et), and brand logos from [LogoForge](https://logoforge.terravidhal.me).
+- **Docs:** [Fumadocs](https://fumadocs.dev), with Turndown and domino for the Markdown versions of pages.
+- **Fonts:** Geist, Poppins, Chakra Petch, M PLUS Rounded 1c, LINE Seed Sans KR, and Noto Sans JP, SC, TC and KR, all under the SIL Open Font License.
+- **Data:** Discord, Spotify, GitHub, github-contributions-api, the lyrics providers the API uses (LRCLIB, lrc.red, Spicy Lyrics, Musixmatch), and pronouns.page for the flag explanations.
+- **Music videos and character art:** Project SEKAI COLORFUL STAGE! feat. Hatsune Miku (© SEGA / © Colorful Palette Inc. / © Crypton Future Media, INC. www.piapro.net All rights reserved.), and Algorhythm Project, Lumina Project and FromILLUSION for their music videos. They belong to their owners and are shown here as a fan.
+
+Brand names and logos belong to their owners.

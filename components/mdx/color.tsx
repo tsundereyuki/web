@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { gradientFor, IDENTITIES, type Identity } from "./identities";
 
 /** Named colors for `<color name>`; anything else in `value` is used as a CSS color. */
 export const NAMED_COLORS = {
@@ -19,14 +20,16 @@ export const NAMED_COLORS = {
 type ColorName = keyof typeof NAMED_COLORS;
 
 /**
- * Gradient presets for `<color nonbinary>` or `<color preset="nonbinary">`.
- * Pride flag colors, minus their black stripes, which would vanish against
+ * Gradient presets for `<color nonbinary>` or `<color preset="nonbinary">`,
+ * one for each identity in IDENTITIES: its pride flag colors, minus their black stripes, which would vanish against
  * the dark page.
  */
-export const COLOR_PRESETS = {
-  nonbinary: "#fcf434, #ffffff, #9c59d1",
-  genderfluid: "#ff76a4, #ffffff, #c011d7, #2f3cbe",
-} as const;
+export const COLOR_PRESETS = Object.fromEntries(
+  Object.entries(IDENTITIES).map(([name, { stripes }]) => [
+    name,
+    gradientFor(stripes),
+  ]),
+) as Record<Identity, string>;
 
 type PresetName = keyof typeof COLOR_PRESETS;
 

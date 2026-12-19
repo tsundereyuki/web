@@ -1,41 +1,66 @@
-export type LyricsRecord = {
-  id: number | string;
-  instrumental: boolean;
-  plainLyrics: string | null;
-  syncedLyrics: string | null;
-  lines?: LyricLine[];
-  source?:
-    | "lrclib"
-    | "lrc.red"
-    | "spicy_lyrics"
-    | "apple_music"
-    | "spotify"
-    | "unknown";
-  contributors?: { role: "uploader" | "maker"; name: string; url?: string }[];
-};
+import { isRecord } from "./json";
+import type { SpotifyView } from "./status-types";
 
+/** One timed line, in milliseconds from the start of the track. */
 export type LyricLine = { time: number; text: string; endTime?: number };
 
-// LRC can repeat timestamps on a line and declare a global offset in ms.
-export function parseSyncedLyrics(source: string): LyricLine[] {
-  const offset = Number(source.match(/^\[offset:([+-]?\d+)\]/im)?.[1] ?? 0);
+/** Lyrics as returned by `GET /v3/lyrics` on the site's own API. */
+export type LyricsRecord = {
+  provider: string;
+  type: string;
+  synced: boolean;
+  instrumental: boolean;
+  lines: LyricLine[];
+  plain: string | null;
+  attribution: { provider: string; url?: string } | null;
+};
+
+function finite(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value
+    : undefined;
+}
+
+/** Reads the `data` object of a successful `/v3/lyrics` response. */
+export function normalizeLyrics(value: unknown): LyricsRecord | null {
+  if (!isRecord(value) || value.success !== true || !isRecord(value.data))
+    return null;
+  const data = value.data;
+  const synced = data.synced === true;
   const lines: LyricLine[] = [];
-  for (const line of source.split(/\r?\n/)) {
-    const timestamps = [
-      ...line.matchAll(/\[(\d+):(\d{2})(?:[.:](\d{1,3}))?\]/g),
-    ];
-    const text = line.replace(/\[[^\]]*\]/g, "").trim();
-    for (const stamp of timestamps) {
-      if (Number(stamp[2]) >= 60) continue;
-      const time =
-        Number(stamp[1]) * 60_000 +
-        Number(stamp[2]) * 1000 +
-        Number((stamp[3] ?? "").padEnd(3, "0")) -
-        offset;
-      lines.push({ time: Math.max(0, time), text });
+  if (synced && Array.isArray(data.lines)) {
+    for (const line of data.lines) {
+      if (!isRecord(line) || typeof line.text !== "string") continue;
+      const time = finite(line.startTime);
+      if (time === undefined) continue;
+      const endTime = finite(line.endTime);
+      lines.push({
+        time,
+        text: line.text,
+        ...(endTime !== undefined && endTime > time ? { endTime } : {}),
+      });
     }
+    lines.sort((a, b) => a.time - b.time);
   }
-  return lines.sort((a, b) => a.time - b.time);
+  const attribution = isRecord(data.attribution) ? data.attribution : null;
+  return {
+    provider: typeof data.provider === "string" ? data.provider : "unknown",
+    type: typeof data.type === "string" ? data.type : "line",
+    synced,
+    instrumental: data.instrumental === true,
+    lines,
+    plain: typeof data.plain === "string" ? data.plain : null,
+    attribution:
+      attribution && typeof attribution.provider === "string"
+        ? {
+            provider: attribution.provider,
+            ...(typeof attribution.url === "string" &&
+            /^https:\/\//.test(attribution.url)
+              ? { url: attribution.url }
+              : {}),
+          }
+        : null,
+  };
 }
 
 export function activeLyricIndex(
@@ -58,27 +83,27 @@ export function spotifyTrackId(url: string): string | null {
   );
   return match?.[1] ?? null;
 }
-import type { SpotifyView } from "./status-types";
 
+/** The `/v3/lyrics` query for a track; empty when nothing is playing. */
 export function lyricsQuery(track: SpotifyView | undefined): string {
   if (!track?.isPlaying) return "";
   const query = new URLSearchParams({
-    track_name: track.title,
-    artist_name: track.artist,
+    songName: track.title,
+    artist: track.artist,
   });
-  const id = spotifyTrackId(track.url);
-  if (id) query.set("spotify_id", id);
-  if (track.album) query.set("album_name", track.album);
+  if (track.album) query.set("album", track.album);
   const duration = Math.round(track.duration / 1000);
   if (duration >= 1 && duration <= 3600)
     query.set("duration", String(duration));
+  const id = spotifyTrackId(track.url);
+  if (id) query.set("spotifyId", id);
   return query.toString();
 }
 
 export function preparePreviewLyrics(lines: LyricLine[]): LyricLine[] {
   const visible: LyricLine[] = [];
   for (const [index, line] of lines.entries()) {
-    const text = line.text.replace(/[♩♪♫♬🎵🎶][\uFE0E\uFE0F]?/gu, "").trim();
+    const text = line.text.replace(/[♩♪♫♬🎵🎶][︎️]?/gu, "").trim();
     if (!text) continue;
     const endTime = Math.min(
       line.endTime ?? Infinity,

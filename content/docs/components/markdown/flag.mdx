@@ -1,6 +1,6 @@
 ---
 title: Flag
-description: A small inline pride flag that links to pronouns.page.
+description: A small inline pride flag that explains the identity in a dialog.
 ---
 
 ## Usage
@@ -8,15 +8,26 @@ description: A small inline pride flag that links to pronouns.page.
 ```mdx
 <Flag nonbinary />
 <Flag genderfluid />
+<Flag lgbtq />
 <Flag name="nonbinary" />
 ```
 
-Renders as <Flag nonbinary /> and <Flag genderfluid />. The flag is sized to the text around it, and clicking it opens that identity's pronouns.page entry in a new tab.
+Renders as <Flag nonbinary />, <Flag genderfluid /> and <Flag lgbtq />. The flag is sized to the text around it, and clicking it opens a dialog with a short summary of the identity, written from its pronouns.page entry and crediting it at the bottom. The summary follows the site's language (English or Thai).
+
+With children, the flag and the text open the dialog together:
+
+```mdx
+<Flag nonbinary>
+  <color nonbinary>non-binary</color>
+</Flag>
+```
+
+Renders as <Flag nonbinary><color nonbinary>non-binary</color></Flag>.
 
 ## Flags
 
-`nonbinary` and `genderfluid`. Add more in `FLAGS`, with their stripe colors from top to bottom.
+Every identity [`<lgbtq>`](./lgbtq) knows, such as `nonbinary`, `genderfluid`, `transgender` and `lgbtq` (the rainbow flag); see the full list there. Add more in `IDENTITIES` in `components/mdx/identities.ts`, with their stripe colors from top to bottom.
 
 ## Source
 
-`components/mdx/flag.tsx`. The [`<color>`](./color) presets of the same names use these flags' colors.
+`components/mdx/flag.tsx` and `components/mdx/identities.ts`. The [`<color>`](./color) presets of the same names use these flags' colors.

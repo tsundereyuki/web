@@ -16,7 +16,7 @@ export default function NotFoundView({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--surface-hover),transparent_55%),radial-gradient(ellipse_at_bottom_right,var(--accent-subtle),transparent_45%)]"
       />
       <div className="relative z-[1] w-full max-w-lg text-center">
-        <p className="mb-3 text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
+        <p className="mb-3 text-xs font-medium tracking-[0.22em] text-muted-foreground lowercase">
           404
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">

@@ -1,0 +1,58 @@
+---
+title: การพัฒนา
+description: Repository เครื่องมือ สคริปต์ และวิธีเพิ่มหน้าเอกสาร
+---
+
+## Repository
+
+โค้ดอยู่บน GitHub จำนวนดาวและ fork ด้านล่างดึงสดจาก GitHub API
+
+<GithubInfo owner="tsundereyuki" repo="web" />
+
+Clone ได้จาก `https://github.com/tsundereyuki/web.git` และเปิด issue หรือ pull request ได้ที่นั่น
+
+## เครื่องมือ
+
+| เครื่องมือ          | หมายเหตุ                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| Bun `1.4.4`      | ติดตั้งแพ็กเกจและรันเทสต์ เวอร์ชันถูกล็อกไว้ใน `package.json`                                    |
+| Next.js `16`     | App Router อ่าน `AGENTS.md` และ `node_modules/next/dist/docs/` ก่อนแก้โค้ดที่เกี่ยวกับเฟรมเวิร์ก |
+| TypeScript       | ตรวจ type ด้วย `bunx tsc --noEmit`                                                     |
+| ESLint, Prettier | รัน `bun run lint` และ `bun run format`                                                |
+
+## สคริปต์
+
+```bash
+bun install --frozen-lockfile  # ติดตั้งตามที่ lockfile ระบุเป๊ะ ๆ
+bun run dev                    # เปิด dev server ที่พอร์ต 3000
+bun run lint                   # lint
+bun test                       # รันเทสต์
+bun run build                  # build สำหรับ production
+```
+
+ทั้ง `dev` และ `build` จะรัน `scripts/generate-pfp-manifest.mjs` ก่อน เพื่อสร้างรายการรูปโปรไฟล์ใน `public/pfp/` ใหม่
+
+## เพิ่มหน้าเอกสาร
+
+หน้าเอกสารเป็นไฟล์ MDX ใน `content/docs` และการค้นหาให้บริการที่ `/api/search`
+
+1. สร้างไฟล์ `.mdx` ที่มี `title` และ `description` ใน frontmatter
+2. เพิ่มชื่อไฟล์ลงใน `meta.json` ในโฟลเดอร์เดียวกัน รายการนี้กำหนดลำดับในแถบข้าง
+3. ลิงก์ไปหน้าใหม่จากหน้าที่เกี่ยวข้อง
+
+ส่วน API References ไม่ได้เขียนเอง แต่สร้างจาก OpenAPI spec ของ API ที่ [api.yktn.moe/openapi.json](https://api.yktn.moe/openapi.json) ตอน build เว็บ
+
+## แปลหน้าเป็นภาษาไทย
+
+เอกสารมีภาษาอังกฤษที่ `/docs` และภาษาไทยที่ `/th/docs` สลับได้ด้วยตัวเลือกภาษาข้างช่องค้นหา หน้าที่ยังไม่มีฉบับภาษาไทย `/th/docs` จะแสดงฉบับภาษาอังกฤษแทน
+
+1. วางไฟล์ภาษาไทยไว้ข้างไฟล์ภาษาอังกฤษ โดยเติม `.th` หน้านามสกุล: `customization.mdx` → `customization.th.mdx` พร้อม `title` และ `description` ของตัวเอง
+2. ถ้าจะแปลชื่อในแถบข้างของโฟลเดอร์ ให้เพิ่ม `meta.th.json` ข้าง `meta.json` โดยใส่รายการหน้าเหมือนกัน
+
+ภาษาที่รองรับตั้งไว้ใน `app/lib/i18n.ts` ส่วนข้อความภาษาไทยของหน้าตาเอกสารมาจาก `@fumadocs/language` (`app/lib/docs-translations.ts`) URL ภาษาไทยของหน้าไหนจะเข้า sitemap เมื่อมีไฟล์ `.th.mdx` ของหน้านั้นแล้ว
+
+เมื่อเปิดเอกสารภาษาไหน เว็บก็จะเปลี่ยนเป็นภาษานั้นด้วย และลิงก์ไปเอกสารจากเว็บจะเปิดเอกสารในภาษาที่เว็บใช้อยู่
+
+## GitHub token
+
+GitHub จำกัดจำนวนคำขอที่ไม่มี token ตั้ง `GITHUB_TOKEN` ใน `.env.local` เพื่อเพิ่มขีดจำกัดสำหรับวิดเจ็ตสถานะ ปฏิทินการมีส่วนร่วม และการ์ด repository ด้านบน token แบบอ่านอย่างเดียวก็พอ แก้แล้วให้รีสตาร์ตเซิร์ฟเวอร์

@@ -7,20 +7,23 @@ import {
 
 test("overlapping lyric views share a request and cached track data", async (context) => {
   const lyrics = {
-    id: 1,
+    provider: "lrclib",
+    type: "line",
+    synced: true,
     instrumental: false,
-    plainLyrics: "Words",
-    syncedLyrics: null,
+    lines: [{ time: 1000, text: "Words" }],
+    plain: "Words",
+    attribution: null,
   };
   const mock = context.mock.method(globalThis, "fetch", async () =>
     Response.json({ lyrics }),
   );
   const request = createLyricsRequester();
-  const first = request("track_name=Song");
-  const second = request("track_name=Song");
+  const first = request("songName=Song");
+  const second = request("songName=Song");
   assert.equal(first, second);
   assert.deepEqual(await first, lyrics);
-  assert.deepEqual(await request("track_name=Song"), lyrics);
+  assert.deepEqual(await request("songName=Song"), lyrics);
   assert.equal(mock.mock.calls.length, 1);
 });
 

@@ -1,0 +1,37 @@
+/* LINE Seed Sans KR (LINE Seed KR), the Korean font, loaded on demand by deferred-fonts.tsx. Its only weights are 250, 400 and 700 (500 uses 400; 600 uses 700). Korean WOFF2 from Fontsource, one file per weight; unicode-range is the Hangul, Korean punctuation and full-width characters the font really has (Latin stays Poppins; hanja falls back to Noto Sans KR). SIL OFL in files/line-seed-sans-kr/. */
+
+@font-face {
+  font-family: "LINE Seed Sans KR";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 250;
+  src: url("./files/line-seed-sans-kr/line-seed-sans-kr-korean-250-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+3000-3003, U+3008-3011, U+3013-3015, U+301C, U+3131-318E, U+3200-321C,
+    U+3260-327B, U+327F, U+AC00-D7A3, U+FF01-FF5E, U+FFE0-FFE3, U+FFE5-FFE6;
+}
+
+@font-face {
+  font-family: "LINE Seed Sans KR";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./files/line-seed-sans-kr/line-seed-sans-kr-korean-400-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+3000-3003, U+3008-3011, U+3013-3015, U+301C, U+3131-318E, U+3200-321C,
+    U+3260-327B, U+327F, U+AC00-D7A3, U+FF01-FF5E, U+FFE0-FFE3, U+FFE5-FFE6;
+}
+
+@font-face {
+  font-family: "LINE Seed Sans KR";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./files/line-seed-sans-kr/line-seed-sans-kr-korean-700-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+3000-3003, U+3008-3011, U+3013-3015, U+301C, U+3131-318E, U+3200-321C,
+    U+3260-327B, U+327F, U+AC00-D7A3, U+FF01-FF5E, U+FFE0-FFE3, U+FFE5-FFE6;
+}

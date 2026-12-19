@@ -1,0 +1,33 @@
+---
+title: Flag
+description: ธงไพรด์เล็ก ๆ ในบรรทัด ที่อธิบายอัตลักษณ์ในหน้าต่างป๊อปอัป
+---
+
+## วิธีใช้
+
+```mdx
+<Flag nonbinary />
+<Flag genderfluid />
+<Flag lgbtq />
+<Flag name="nonbinary" />
+```
+
+จะแสดงเป็น <Flag nonbinary />, <Flag genderfluid /> และ <Flag lgbtq /> ธงมีขนาดตามข้อความรอบ ๆ และเมื่อคลิกจะเปิดหน้าต่างที่สรุปอัตลักษณ์นั้นสั้น ๆ เขียนจากหน้าของ pronouns.page และให้เครดิตไว้ด้านล่าง สรุปจะเป็นภาษาเดียวกับเว็บ (อังกฤษหรือไทย)
+
+ถ้ามีข้อความข้างใน ทั้งธงและข้อความจะเปิดหน้าต่างด้วยกัน:
+
+```mdx
+<Flag nonbinary>
+  <color nonbinary>non-binary</color>
+</Flag>
+```
+
+จะแสดงเป็น <Flag nonbinary><color nonbinary>non-binary</color></Flag>
+
+## ธงที่มี
+
+ทุกอัตลักษณ์ที่ [`<lgbtq>`](./lgbtq) รู้จัก เช่น `nonbinary`, `genderfluid`, `transgender` และ `lgbtq` (ธงสีรุ้ง) ดูรายการทั้งหมดได้ที่หน้านั้น เพิ่มได้ใน `IDENTITIES` ใน `components/mdx/identities.ts` โดยใส่สีแถบจากบนลงล่าง
+
+## ซอร์สโค้ด
+
+`components/mdx/flag.tsx` และ `components/mdx/identities.ts` preset ชื่อเดียวกันของ [`<color>`](./color) ใช้สีของธงเหล่านี้

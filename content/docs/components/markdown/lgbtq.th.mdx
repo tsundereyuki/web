@@ -1,0 +1,56 @@
+---
+title: lgbtq
+description: แท็กเดียวสำหรับธงไพรด์และชื่อของอัตลักษณ์ใดก็ได้ พร้อมคำอธิบายในหน้าต่างป๊อปอัป
+---
+
+## วิธีใช้
+
+```mdx
+<lgbtq />
+<lgbtq nonbinary />
+<lgbtq gender="genderfluid" />
+<lgbtq transgender>trans</lgbtq>
+```
+
+จะแสดงเป็น <lgbtq />, <lgbtq nonbinary />, <lgbtq gender="genderfluid" /> และ <lgbtq transgender>trans</lgbtq>
+
+แต่ละอันแสดงธงของอัตลักษณ์นั้นและชื่อในสีของธง เมื่อคลิกจะเปิดหน้าต่างที่สรุปอัตลักษณ์นั้นสั้น ๆ เขียนจากหน้าของ pronouns.page และให้เครดิตไว้ด้านล่าง เป็นภาษาเดียวกับเว็บ (อังกฤษหรือไทย) ได้ผลเหมือนเขียน `<Flag nonbinary><color nonbinary>non-binary</color></Flag>` แต่ใช้แท็กเดียว
+
+## Props
+
+| Prop                    | คำอธิบาย                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| _(ชื่อเปล่า)_ หรือ `gender` | อัตลักษณ์ที่จะแสดง จากรายการด้านล่าง ไม่สนตัวพิมพ์เล็กใหญ่ ขีด และ "+" (`gender="Non-Binary"` ก็ได้) ถ้าไม่ใส่จะเป็น `lgbtq` ธงสีรุ้ง |
+| ข้อความข้างใน             | ข้อความที่จะแสดงแทนชื่อของอัตลักษณ์                                                                                    |
+| `direction`             | ทิศของไล่สี เหมือนใน [`<color>`](./color)                                                                          |
+| `static`                | ให้ไล่สีอยู่นิ่ง                                                                                                      |
+
+ถ้า `gender` ไม่รู้จัก จะไม่แสดงอะไร
+
+## อัตลักษณ์ที่มี
+
+| ชื่อ            | ตัวอย่าง                       | หัวข้อในหน้าต่าง               |
+| ------------- | ---------------------------- | -------------------------- |
+| `lgbtq`       | <lgbtq lgbtq static />       | แอลจีบีทีคิวพลัส (LGBTQ+)       |
+| `nonbinary`   | <lgbtq nonbinary static />   | นอนไบนารี (Non-binary)      |
+| `genderfluid` | <lgbtq genderfluid static /> | เจนเดอร์ฟลูอิด (Genderfluid)  |
+| `transgender` | <lgbtq transgender static /> | ทรานส์เจนเดอร์ (Transgender) |
+| `agender`     | <lgbtq agender static />     | เอเจนเดอร์ (Agender)        |
+| `bigender`    | <lgbtq bigender static />    | ไบเจนเดอร์ (Bigender)       |
+| `genderqueer` | <lgbtq genderqueer static /> | เจนเดอร์เควียร์ (Genderqueer) |
+| `demigirl`    | <lgbtq demigirl static />    | เดมิเกิร์ล (Demigirl)         |
+| `demiboy`     | <lgbtq demiboy static />     | เดมิบอย (Demiboy)           |
+| `pangender`   | <lgbtq pangender static />   | แพนเจนเดอร์ (Pangender)     |
+| `lesbian`     | <lgbtq lesbian static />     | เลสเบี้ยน (Lesbian)          |
+| `gay`         | <lgbtq gay static />         | เกย์ (Gay)                  |
+| `bisexual`    | <lgbtq bisexual static />    | ไบเซ็กชวล (Bisexual)        |
+| `pansexual`   | <lgbtq pansexual static />   | แพนเซ็กชวล (Pansexual)      |
+| `polysexual`  | <lgbtq polysexual static />  | โพลีเซ็กชวล (Polysexual)     |
+| `asexual`     | <lgbtq asexual static />     | เอเซ็กชวล (Asexual)         |
+| `aromantic`   | <lgbtq aromantic static />   | อะโรแมนติก (Aromantic)      |
+
+ชื่อเดียวกันนี้ใช้กับ [`<Flag>`](./flag) และเป็น preset ของ [`<color>`](./color) ได้ด้วย เพิ่มได้ใน `IDENTITIES` ใน `components/mdx/identities.ts` โดยใส่ชื่อ สรุปภาษาอังกฤษและไทย หน้าของ pronouns.page และสีแถบของธงจากบนลงล่าง ธงที่มีมากกว่าแถบสี (เช่นธงอินเตอร์เซ็กซ์) ยังวาดไม่ได้
+
+## ซอร์สโค้ด
+
+`components/mdx/lgbtq.tsx` และ `components/mdx/identities.ts`

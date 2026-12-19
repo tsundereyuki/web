@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generatePageMetadata, getOGImageUrl } from "../app/lib/og/metadata";
+import { generatePageMetadata, OG_IMAGE } from "../app/lib/og/metadata";
 import {
   HOME_CONTENT,
   PUBLIC_PAGES,
@@ -43,19 +43,17 @@ test("all public pages share their actual titles and descriptions with social me
     assert.equal(metadata.openGraph?.description, resolved.content.description);
     assert.equal(
       metadata.openGraph?.url,
-      new URL(route.pattern, SITE_URL).href,
+      new URL(route.href ?? route.pattern, SITE_URL).href,
     );
+    assert.equal(resolved.href, route.href ?? route.pattern);
     assert.ok(metadata.twitter && "card" in metadata.twitter);
     assert.equal(metadata.twitter.card, "summary_large_image");
-    const url = new URL(getOGImageUrl(route.pattern));
-    assert.equal(url.origin, SITE_URL);
-    assert.equal(url.pathname, "/internal/og");
-    assert.equal(url.searchParams.get("path"), route.pattern);
+    const url = new URL(OG_IMAGE.path, SITE_URL);
     assert.deepEqual(metadata.openGraph?.images, [
       {
         url: url.href,
-        width: 1200,
-        height: 630,
+        width: 1920,
+        height: 1030,
         type: "image/png",
         alt: `${resolved.content.title} — ${resolved.content.description}`,
       },
@@ -100,6 +98,7 @@ test("dynamic route parameters reuse a public content loader and missing records
   );
   assert.deepEqual(await resolvePageContent("/projects/missing", routes), {
     path: "/",
+    href: "/",
     content: HOME_CONTENT,
     found: false,
   });
@@ -115,6 +114,7 @@ test("nonexistent and nonpublic routes return the same safe branded fallback", a
   ]) {
     assert.deepEqual(await resolvePageContent(path), {
       path: "/",
+      href: "/",
       content: HOME_CONTENT,
       found: false,
     });
@@ -132,6 +132,7 @@ test("failed dynamic content loaders return a safe fallback without their error 
   ];
   assert.deepEqual(await resolvePageContent("/blog/example", routes), {
     path: "/",
+    href: "/",
     content: HOME_CONTENT,
     found: false,
   });

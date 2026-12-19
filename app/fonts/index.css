@@ -1,30 +1,52 @@
 /*
- * Site fonts. Layout imports this file; the Latin and Thai faces load up front.
- * The Noto Sans CJK faces (noto-sans-*.css) are loaded on demand by
- * app/components/layout/deferred-fonts.tsx when CJK text appears.
+ * Site fonts. Layout imports this file; the Latin (Poppins) and Thai (Chakra Petch)
+ * faces load up front. The CJK faces load on demand from
+ * app/components/layout/deferred-fonts.tsx when CJK text appears: Japanese is
+ * M PLUS Rounded 1c, Korean is LINE Seed Sans KR, Chinese is Noto Sans SC/TC.
+ * The Noto Sans faces also fill in characters those fonts do not have.
  */
-@import "./google-sans-flex.css";
-@import "./ibm-plex-sans-thai.css";
+@import "./poppins.css";
+@import "./chakra-petch.css";
+
+/*
+ * Arial sized to Poppins' metrics (the values next/font uses), so text keeps
+ * its place when Poppins swaps in and the page does not shift.
+ */
+@font-face {
+  font-family: "Poppins Fallback";
+  src:
+    local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"),
+    local("Helvetica");
+  ascent-override: 93.62%;
+  descent-override: 31.21%;
+  line-gap-override: 8.92%;
+  size-adjust: 112.16%;
+  unicode-range: U+0000-024F, U+2000-206F;
+}
 
 :where(.font-app-ui) :where(button, input, select, textarea) {
   font-family: inherit;
 }
 
-/* Keep Latin and Thai consistent. Use lang to prioritize CJK glyph forms. */
+/*
+ * Keep Latin and Thai consistent. Use lang to prioritize CJK glyph forms.
+ * LINE Seed Sans KR has Hangul only, so it sits early in every order to keep
+ * Korean in one font (Noto Sans SC and TC have a few Hangul syllables).
+ */
 :where(.font-app-ui, .font-app-ui [lang]) {
   --font-app-cjk:
-    "Noto Sans JP Variable", "Noto Sans SC Variable", "Noto Sans TC Variable",
-    "Noto Sans KR Variable";
+    "M PLUS Rounded 1c", "Noto Sans JP Variable", "LINE Seed Sans KR",
+    "Noto Sans SC Variable", "Noto Sans TC Variable", "Noto Sans KR Variable";
   --font-app-ui:
-    "Google Sans Flex Variable", "IBM Plex Sans Thai", var(--font-app-cjk),
+    "Poppins", "Poppins Fallback", "Chakra Petch", var(--font-app-cjk),
     system-ui, sans-serif;
   font-family: var(--font-app-ui);
 }
 
 :where(.font-app-ui, .font-app-ui [lang]):where(:lang(zh)) {
   --font-app-cjk:
-    "Noto Sans SC Variable", "Noto Sans JP Variable", "Noto Sans TC Variable",
-    "Noto Sans KR Variable";
+    "Noto Sans SC Variable", "LINE Seed Sans KR", "M PLUS Rounded 1c",
+    "Noto Sans JP Variable", "Noto Sans TC Variable", "Noto Sans KR Variable";
 }
 
 :where(.font-app-ui, .font-app-ui [lang]):where(
@@ -34,12 +56,12 @@
   :lang(zh-MO)
 ) {
   --font-app-cjk:
-    "Noto Sans TC Variable", "Noto Sans JP Variable", "Noto Sans SC Variable",
-    "Noto Sans KR Variable";
+    "Noto Sans TC Variable", "LINE Seed Sans KR", "M PLUS Rounded 1c",
+    "Noto Sans JP Variable", "Noto Sans SC Variable", "Noto Sans KR Variable";
 }
 
 :where(.font-app-ui, .font-app-ui [lang]):where(:lang(ko)) {
   --font-app-cjk:
-    "Noto Sans KR Variable", "Noto Sans JP Variable", "Noto Sans SC Variable",
-    "Noto Sans TC Variable";
+    "LINE Seed Sans KR", "Noto Sans KR Variable", "M PLUS Rounded 1c",
+    "Noto Sans JP Variable", "Noto Sans SC Variable", "Noto Sans TC Variable";
 }

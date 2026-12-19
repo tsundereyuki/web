@@ -1,0 +1,56 @@
+---
+title: ปรับแต่ง
+description: เปลี่ยนสี โลโก้ ประวัติ โปรเจกต์ที่แสดง และเอกสาร
+---
+
+## สี
+
+เว็บและเอกสารใช้ธีมมืดชุดเดียวกัน สีตั้งไว้ใน `app/globals.css` โดยใช้สีขาวเป็นสีเน้นของเมนูที่เลือกอยู่และไอคอนโซเชียล
+
+แถบนำทางสร้างจาก Button และ Tooltip ของ shadcn ลิงก์หลักวางบนแผงโปร่งแสงเบลอ ส่วนไอคอนโซเชียลไม่มีแผงด้านหลัง
+
+## โลโก้แบรนด์
+
+โลโก้มาจาก registry ของ LogoForge ที่ตั้งไว้ใน `components.json` และเก็บไว้ที่ `components/logos` เพิ่มโลโก้ได้ด้วย:
+
+```bash
+bunx --bun shadcn@latest add @logoforge/github
+```
+
+แถบนำทางและวิดเจ็ตสถานะใช้โลโก้สีเดียว ส่วนรายการเครื่องมือในหน้า Developing ใช้โลโก้สีเต็ม แบรนด์ที่ LogoForge ไม่มีจะใช้ภาพเดิม
+
+## ประวัติและข้อความสี
+
+ประวัติในหน้าแรกเป็น markdown: `app/bio/en.mdx` และ `app/bio/th.mdx` ภาษาละไฟล์ ใช้ `**ตัวหนา**`, `[ลิงก์](/?tab=dev)` และแท็ก `<color>` เพื่อใส่สีข้อความ:
+
+```mdx
+<color>default pink</color>
+<color blue>a named color</color>
+<color value="#ff8800">any CSS color</color>
+<color gradient="pink, blue">a gradient</color>
+<color gradient="yellow, purple 40%, teal" direction="down-right">
+  a diagonal gradient
+</color>
+```
+
+จะแสดงเป็น <color>ชมพูค่าเริ่มต้น</color>, <color blue>สีที่มีชื่อ</color> และ <color value="#ff8800">สี CSS อะไรก็ได้</color> สีที่มีชื่อได้แก่ `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink` และ `claude` (ดู `components/mdx/color.tsx`) แท็กนี้ใช้ในหน้าเอกสารได้ด้วย
+
+ถ้าอยากได้ไล่สีสำเร็จรูป ใช้ preset: `<color nonbinary>`, `<color genderfluid>` หรือ `<color lgbtq>` (หรือ `preset="nonbinary"`) ซึ่งแสดงเป็น <color nonbinary>nonbinary</color>, <color genderfluid>genderfluid</color> และ <color lgbtq>lgbtq</color> preset ใช้สีธงไพรด์โดยตัดแถบสีดำออก และรับ `direction` กับ `static` เหมือนไล่สีอื่น ๆ ทุกอัตลักษณ์ที่ [`<lgbtq>`](./components/markdown/lgbtq) รู้จักมี preset เพิ่มได้ที่ `IDENTITIES` ใน `components/mdx/identities.ts` ดูทุกแท็กและ prop ได้ที่ [Markdown](./components/markdown)
+
+สำหรับไล่สี ให้ใส่สีสองสีขึ้นไปใน `gradient` (ชื่อสีหรือสี CSS แต่ละสีกำหนดตำแหน่งได้ เช่น `purple 40%`) แล้วเลือก `direction`: `right` (ค่าเริ่มต้น), `left`, `up`, `down`, แบบผสมอย่าง `down-right`, มุมอย่าง `45` (องศา) หรือทิศทาง CSS อย่าง `to bottom right` ไล่สีจะค่อย ๆ ไหลไปตามทิศ (หยุดนิ่งสำหรับผู้ที่ตั้งให้ลดการเคลื่อนไหว) ใส่ `static` เพื่อให้นิ่ง เช่น `<color gradient="pink, blue" static>` ตัวอย่างแสดงเป็น <color gradient="pink, blue">ไล่สี</color> และ <color gradient="yellow, purple 40%, teal" direction="down-right">ไล่สีแนวทแยง</color>
+
+ถ้าจะพูดถึงสถานที่ ใช้ `<Location province="Chiang Mai" country="Thailand" />` จะแสดงเป็น "Chiang Mai, Thailand" และเปิดพื้นที่นั้นใน Google Maps ในแท็บใหม่ จะละส่วนใดส่วนหนึ่งก็ได้ และข้อความในแท็กจะแทนป้ายที่แสดง (`<Location province="Bangkok">บ้าน</Location>`) มันใช้สีตามข้อความรอบ ๆ ห่อด้วย `<color>` เพื่อใส่สีได้ รวมถึงไล่สีและ preset: <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>
+
+ถ้าจะแสดงเวลา ใช้ `<Time />`: นาฬิกา 24 ชั่วโมงแบบสดตามเวลาของ Yuki (Asia/Bangkok) หรือเขตเวลาใดก็ได้ด้วย `<Time zone="Asia/Tokyo" />` แสดงเป็น HH:MM:ss คลิกเพื่อซ่อนหรือแสดงวินาที ตัวเลขจะหมุนเมื่อเปลี่ยน และใช้ใน `<color>` ได้เหมือน `<Location>`: <color genderfluid><Time /></color>
+
+## โปรเจกต์และข้อมูลสด
+
+เลือก repository ที่จะแสดงใน `app/config/portfolio.ts` จะแสดงตามลำดับในรายการ ถ้ารายการว่างจะแสดงสี่อันที่อัปเดตล่าสุด route ใน `app/api` ดึงโปรไฟล์ Discord, repository บน GitHub และข้อมูลการมีส่วนร่วม หน้าแรกรอฟังการเล่นเพลงบน Spotify แบบสดสำหรับการ์ดเพลงที่กำลังเล่น และ API เนื้อเพลงลองหาจาก Spicy Lyrics, lrc.red แล้วจึง LRCLIB โดยข้ามแหล่งที่ยังไม่ได้ตั้งค่า
+
+ถ้าจะดัดแปลงเว็บให้คนอื่นใช้ ให้ชี้ไปที่ API และ webhook ของตัวเอง README มีวิธีตั้งค่า
+
+## เอกสาร
+
+เพิ่มไฟล์ `.mdx` ใต้ `content/docs` โดยมี `title` และ `description` ใน frontmatter หัวข้อจะกลายเป็นสารบัญของหน้า และ `meta.json` ในแต่ละโฟลเดอร์กำหนดลำดับในแถบข้าง ลิงก์ไปไฟล์ `.mdx` อื่นจะถูกแปลงเป็น URL ของเอกสาร
+
+Fumadocs แสดงเอกสารด้วยเลย์เอาต์ Glass และให้บริการค้นหาที่ `/api/search` หน้า API References สร้างจาก OpenAPI spec ของ API ซึ่งตั้งไว้ใน `app/lib/openapi.ts`

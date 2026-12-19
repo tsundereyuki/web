@@ -6,6 +6,10 @@ type AgeCalculatorProps = {
   birthDate: Date | string;
   className?: string;
   initialNow?: number;
+  /** When false, clicking does nothing: the age stays as `decimals` sets it. */
+  clickable?: boolean;
+  /** When false, only the whole years are shown ("15"), never the decimals. */
+  decimals?: boolean;
 };
 const AGE_UPDATE_INTERVAL = 100;
 export function ageText(birthDate: Date | string, now = new Date()) {
@@ -35,6 +39,8 @@ function calculateAge(birthDate: Date, now: Date) {
 /**
  * The age in the bio, shown exact by default ("15.9473561234") and counting
  * up. Clicking it (or Enter/Space) collapses it to whole years ("15") and back.
+ * `clickable={false}` turns the toggle off, and `decimals={false}` shows only
+ * the whole years.
  *
  * The full number always stays rendered; the toggle animates how much of it is
  * visible, so the decimals slide out from behind the whole years (and the rest
@@ -45,6 +51,8 @@ export default function AgeCalculator({
   birthDate,
   className = "",
   initialNow,
+  clickable = true,
+  decimals = true,
 }: AgeCalculatorProps) {
   const [age, setAge] = useState(() =>
     ageText(
@@ -52,7 +60,9 @@ export default function AgeCalculator({
       initialNow === undefined ? new Date() : new Date(initialNow),
     ),
   );
-  const [exact, setExact] = useState(true);
+  const [expanded, setExpanded] = useState(true);
+  const exact = decimals && expanded;
+  const interactive = clickable && decimals;
   useEffect(() => {
     const updateAge = () => {
       const nextAge = ageText(birthDate);
@@ -66,28 +76,42 @@ export default function AgeCalculator({
   // Whole years, plus room for the point and ten decimals when open (the
   // point is narrower than a digit, so 11ch just fits them).
   const visibleWidth = `${integerAge.length + (exact ? 11 : 0)}ch`;
+  const number = (
+    <span
+      aria-hidden="true"
+      className="inline-flex [overflow:clip] [vertical-align:baseline] [white-space:nowrap] [transition:max-width_0.6s_cubic-bezier(0.65,_0,_0.35,_1)] motion-reduce:[transition:none]"
+      style={{ maxWidth: visibleWidth }}
+    >
+      <SlidingNumber
+        number={Number(age)}
+        decimalPlaces={10}
+        initiallyStable
+        style={{ letterSpacing: 0 }}
+      />
+    </span>
+  );
+  const label = exact ? age : integerAge;
+  if (!interactive) {
+    return (
+      <span
+        className={`age-calculator inline [font-variant-numeric:tabular-nums] ${className}`.trim()}
+      >
+        <span className="sr-only">{label}</span>
+        {number}
+      </span>
+    );
+  }
   return (
     <button
       type="button"
-      className={`age-calculator inline [padding:0] [border:0] [background:none] [color:inherit] [font:inherit] [font-variant-numeric:tabular-nums] [cursor:pointer] [&:focus-visible]:[border-radius:4px] ${className}`.trim()}
+      className={`age-calculator inline [padding:0] [border:0] [background:none] [color:inherit] [font:inherit] [font-variant-numeric:tabular-nums] [cursor:var(--cursor-pointer)] [&:focus-visible]:[border-radius:4px] ${className}`.trim()}
       aria-pressed={exact}
       // The rolling digits would be read one by one; read the number instead.
-      aria-label={exact ? age : integerAge}
+      aria-label={label}
       title={exact ? "Show age in years" : "Show exact age"}
-      onClick={() => setExact((value) => !value)}
+      onClick={() => setExpanded((value) => !value)}
     >
-      <span
-        aria-hidden="true"
-        className="inline-flex [overflow:clip] [vertical-align:baseline] [white-space:nowrap] [border-bottom:1px_dotted_color-mix(in_srgb,_currentColor_45%,_transparent)] [transition:max-width_0.6s_cubic-bezier(0.65,_0,_0.35,_1)] motion-reduce:[transition:none]"
-        style={{ maxWidth: visibleWidth }}
-      >
-        <SlidingNumber
-          number={Number(age)}
-          decimalPlaces={10}
-          initiallyStable
-          style={{ letterSpacing: 0 }}
-        />
-      </span>
+      {number}
     </button>
   );
 }

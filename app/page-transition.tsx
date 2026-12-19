@@ -1,9 +1,18 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import {
+  Suspense,
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
 import { markSection, sectionEntryDirection } from "./lib/section-transition";
+import { findTab, TABS, tabIndex, type TabId } from "./lib/tabs";
 
 const PageReadyContext = createContext(true);
 
@@ -11,16 +20,29 @@ export function usePageReady() {
   return useContext(PageReadyContext);
 }
 
-/** Navbar order, left to right: moving right slides the new page in from the right. */
-const PAGE_ORDER = ["/", "/developing", "/birthday", "/ask"];
 const SLIDE_DISTANCE = 40;
 
-const pageIndex = (path: string) => {
-  const index = PAGE_ORDER.findIndex(
-    (page) => path === page || (page !== "/" && path.startsWith(`${page}/`)),
-  );
-  return index === -1 ? PAGE_ORDER.length : index;
-};
+/** Navbar order, left to right: moving right slides the new page in from the right. */
+const pageIndex = (path: string, tab: TabId) =>
+  path === "/" ? tabIndex(tab) : TABS.length;
+
+/**
+ * Reports the page and the ?tab open on it. It reads search params, so it sits in its own
+ * Suspense boundary and statically rendered pages keep their HTML. The layout
+ * effect lands before paint, so a tab switch never shows unanimated.
+ */
+function LocationReader({
+  onChange,
+}: {
+  onChange: (location: Location) => void;
+}) {
+  const path = usePathname();
+  const tab = findTab(useSearchParams()?.get("tab"));
+  useLayoutEffect(() => onChange({ path, tab }), [path, tab, onChange]);
+  return null;
+}
+
+type Location = { path: string; tab: TabId };
 
 export default function PageTransition({
   children,
@@ -31,23 +53,42 @@ export default function PageTransition({
   effects?: React.ReactNode;
   persistent?: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const wrapper = useRef<HTMLDivElement>(null);
   // Track the previous page to pick the slide direction. The first paint
   // (direction 0) doesn't animate; only client-side navigations do, including
   // coming back from the docs, which slides the site in from the left.
-  const [route, setRoute] = useState(() => ({
-    path: pathname,
+  // The first report on load only records where we are; each later one is a
+  // switch, and `count` re-keys the page so it slides in.
+  const [location, setLocation] = useState<Location | null>(null);
+  const [route, setRoute] = useState<{
+    location: Location | null;
+    count: number;
+    direction: number;
+  }>(() => ({
+    location: null,
+    count: 0,
     direction: sectionEntryDirection("site"),
   }));
   useEffect(() => markSection("site"), []);
-  if (route.path !== pathname) {
-    const step = pageIndex(pathname) - pageIndex(route.path);
-    setRoute({ path: pathname, direction: step < 0 ? -1 : 1 });
+  if (location && location !== route.location) {
+    if (!route.location) setRoute({ ...route, location });
+    else {
+      const step =
+        pageIndex(location.path, location.tab) -
+        pageIndex(route.location.path, route.location.tab);
+      setRoute({
+        location,
+        count: route.count + 1,
+        direction: step < 0 ? -1 : 1,
+      });
+    }
   }
   return (
     <PageReadyContext.Provider value>
       <MotionConfig reducedMotion="user">
+        <Suspense fallback={null}>
+          <LocationReader onChange={setLocation} />
+        </Suspense>
         {effects}
         {persistent}
         {/*
@@ -59,7 +100,7 @@ export default function PageTransition({
           (see portfolio-navbar.module.css).
         */}
         <motion.div
-          key={pathname}
+          key={route.count}
           ref={wrapper}
           className="page-transition-content relative [z-index:1] [min-height:100svh]"
           initial={

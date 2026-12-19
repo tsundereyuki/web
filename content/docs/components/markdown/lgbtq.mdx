@@ -1,0 +1,56 @@
+---
+title: lgbtq
+description: One tag for any identity's pride flag and name, explained in a dialog.
+---
+
+## Usage
+
+```mdx
+<lgbtq />
+<lgbtq nonbinary />
+<lgbtq gender="genderfluid" />
+<lgbtq transgender>trans</lgbtq>
+```
+
+Renders as <lgbtq />, <lgbtq nonbinary />, <lgbtq gender="genderfluid" /> and <lgbtq transgender>trans</lgbtq>.
+
+Each one shows the identity's flag and its name in the flag's colors. Clicking either opens a dialog with a short summary of the identity, written from its pronouns.page entry and crediting it at the bottom, in the site's language (English or Thai). It's the same as writing `<Flag nonbinary><color nonbinary>non-binary</color></Flag>`, in one tag.
+
+## Props
+
+| Prop                      | Description                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(bare name)_ or `gender` | Which identity to show, from the list below. Case, dashes and "+" are ignored (`gender="Non-Binary"` works). Without one, it's `lgbtq`, the rainbow flag. |
+| children                  | Text to show instead of the identity's name.                                                                                                              |
+| `direction`               | The gradient's direction, as on [`<color>`](./color).                                                                                                     |
+| `static`                  | Keeps the gradient still.                                                                                                                                 |
+
+An unknown `gender` renders nothing.
+
+## Identities
+
+| Name          | Preview                      | Dialog title |
+| ------------- | ---------------------------- | ------------ |
+| `lgbtq`       | <lgbtq lgbtq static />       | LGBTQ+       |
+| `nonbinary`   | <lgbtq nonbinary static />   | Non-binary   |
+| `genderfluid` | <lgbtq genderfluid static /> | Genderfluid  |
+| `transgender` | <lgbtq transgender static /> | Transgender  |
+| `agender`     | <lgbtq agender static />     | Agender      |
+| `bigender`    | <lgbtq bigender static />    | Bigender     |
+| `genderqueer` | <lgbtq genderqueer static /> | Genderqueer  |
+| `demigirl`    | <lgbtq demigirl static />    | Demigirl     |
+| `demiboy`     | <lgbtq demiboy static />     | Demiboy      |
+| `pangender`   | <lgbtq pangender static />   | Pangender    |
+| `lesbian`     | <lgbtq lesbian static />     | Lesbian      |
+| `gay`         | <lgbtq gay static />         | Gay          |
+| `bisexual`    | <lgbtq bisexual static />    | Bisexual     |
+| `pansexual`   | <lgbtq pansexual static />   | Pansexual    |
+| `polysexual`  | <lgbtq polysexual static />  | Polysexual   |
+| `asexual`     | <lgbtq asexual static />     | Asexual      |
+| `aromantic`   | <lgbtq aromantic static />   | Aromantic    |
+
+The same names work on [`<Flag>`](./flag) and as [`<color>`](./color) presets. Add more in `IDENTITIES` in `components/mdx/identities.ts`: a name, the summary in English and Thai, its pronouns.page entry and the flag's stripe colors from top to bottom. Flags with more than stripes (like the intersex flag) can't be drawn yet.
+
+## Source
+
+`components/mdx/lgbtq.tsx` and `components/mdx/identities.ts`.

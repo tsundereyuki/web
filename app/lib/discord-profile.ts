@@ -1,7 +1,12 @@
-import { isRecord, readString } from "./json";
-import type { DiscordProfile, ServerTag } from "./status-types";
+import { API_ORIGIN } from "./api-origin";
+import { isRecord, readNumber, readString } from "./json";
+import type {
+  DiscordActivityView,
+  DiscordProfile,
+  ServerTag,
+} from "./status-types";
 
-export const DISCORD_PROFILE_URL = "https://api.yuki.in.th/v2/discord/user/1";
+export const DISCORD_PROFILE_URL = `${API_ORIGIN}/v2/discord/user/1`;
 export const DISCORD_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function isDiscordProfileFresh(savedAt: number, now = Date.now()) {
@@ -79,6 +84,69 @@ export function normalizeDiscord(value: unknown): DiscordProfile | null {
     ...(status ? { status } : {}),
     ...(serverTag ? { serverTag } : {}),
   };
+}
+
+const ACTIVITY_TYPES = new Set([
+  "Playing",
+  "Watching",
+  "Listening",
+  "Competing",
+  "Streaming",
+]);
+const MAX_ACTIVITIES = 3;
+
+/**
+ * An activity's image as a URL. The API passes Discord's asset reference on:
+ * a CDN URL, an application asset id ("1447…", under the app's assets), or a
+ * proxied external image ("mp:external/…", on media.discordapp.net). Anything
+ * else gets the type's own icon.
+ */
+export function activityIcon(icon: string, applicationId: string): string {
+  if (icon.startsWith("https://cdn.discordapp.com/")) return icon;
+  if (icon.startsWith("mp:"))
+    return `https://media.discordapp.net/${icon.slice(3)}`;
+  if (/^\d+$/.test(icon) && /^\d+$/.test(applicationId))
+    return `https://cdn.discordapp.com/app-assets/${applicationId}/${icon}.png`;
+  return "";
+}
+
+/**
+ * What Yuki is doing on Discord (playing, watching…), from the live presence:
+ * Spotify and the custom status come separately and aren't in the list. Empty
+ * while offline. Never read from a cached profile, which would show what was
+ * going on when it was saved.
+ */
+export function normalizeActivities(value: unknown): DiscordActivityView[] {
+  if (!isRecord(value)) return [];
+  let record = value;
+  if (isRecord(record.discord)) record = record.discord;
+  if (isRecord(record.data)) record = record.data;
+  if (activeStatus(record) === "offline" || !Array.isArray(record.activities))
+    return [];
+  const activities: DiscordActivityView[] = [];
+  for (const [index, item] of record.activities.entries()) {
+    if (!isRecord(item)) continue;
+    const name = readString(item, "name").trim();
+    const type = readString(item, "type");
+    if (!name || !ACTIVITY_TYPES.has(type)) continue;
+    const start = isRecord(item.timestamps)
+      ? readNumber(item.timestamps, "start")
+      : 0;
+    activities.push({
+      key: `${readString(item, "applicationId") || name}:${index}`,
+      name,
+      type,
+      details: readString(item, "details").trim(),
+      state: readString(item, "state").trim(),
+      icon: activityIcon(
+        readString(item, "icon"),
+        readString(item, "applicationId"),
+      ),
+      start,
+    });
+    if (activities.length === MAX_ACTIVITIES) break;
+  }
+  return activities;
 }
 
 export async function loadDiscordProfile(now = Date.now()) {

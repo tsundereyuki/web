@@ -1,0 +1,66 @@
+/* The custom scrollbar (scrollbar.tsx): a track along the right edge, with a
+   thin rounded thumb that widens under the pointer. */
+.page,
+.element {
+  z-index: 90;
+  width: 12px;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  touch-action: none;
+}
+/* The page's bar: fixed to the window's right edge. */
+.page {
+  position: fixed;
+  top: 4px;
+  right: 2px;
+  bottom: 4px;
+}
+/* An element's bar: on the right edge of the element's (relative) parent. */
+.element {
+  position: absolute;
+  top: 2px;
+  right: -6px;
+  bottom: 2px;
+}
+.page[data-active],
+.element[data-active] {
+  opacity: 1;
+}
+/* Hidden while there's nothing to scroll; it keeps its size, as that's
+   measured. */
+.page[data-hidden],
+.element[data-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 4px;
+  min-height: 28px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 28%);
+  cursor: grab;
+  transition:
+    width 160ms ease,
+    background-color 160ms ease;
+  will-change: transform;
+}
+:is(.page, .element):hover .thumb,
+[data-dragging] .thumb {
+  width: 7px;
+  background: rgb(255 255 255 / 50%);
+}
+[data-dragging] .thumb {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .element,
+  .thumb {
+    transition: none;
+  }
+}

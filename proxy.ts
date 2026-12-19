@@ -1,10 +1,43 @@
-import { NextResponse, type NextRequest } from "next/server";
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server";
+import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
+import { i18n } from "./app/lib/i18n";
+import { languageRedirect } from "./app/lib/language-paths";
 import { htmlToMarkdown, prefersMarkdown, readHtml } from "./app/lib/markdown";
+import {
+  AGENT_LINK_HEADER,
+  withAgentFrontMatter,
+} from "./app/lib/agent-discovery";
 
-export async function proxy(request: NextRequest) {
+// Fumadocs i18n: serves /docs as English and /th/docs as Thai, and sends
+// /en/docs back to /docs.
+const docsI18n = createI18nMiddleware(i18n);
+const DOCS_PATH = new RegExp(
+  `^/(?:(?:${i18n.languages.join("|")})/)?docs(?:/|$)`,
+);
+
+export async function proxy(request: NextRequest, event?: NextFetchEvent) {
+  if (DOCS_PATH.test(request.nextUrl.pathname))
+    return (
+      ((await docsI18n(request, event ?? ({} as NextFetchEvent))) as
+        Response | null | undefined) ?? NextResponse.next()
+    );
+
+  // /th, /en/profile, /th/birthday…: the page, in that language.
+  const localized = languageRedirect(
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+  );
+  if (localized) return NextResponse.redirect(new URL(localized, request.url));
+
   const next = () => {
     const response = NextResponse.next();
     response.headers.set("Vary", "Accept");
+    // RFC 8288: point agents at the API catalog and its docs.
+    response.headers.set("Link", AGENT_LINK_HEADER);
     return response;
   };
 
@@ -35,7 +68,10 @@ export async function proxy(request: NextRequest) {
     }
     const publicUrl = request.nextUrl.clone();
     publicUrl.host = request.headers.get("host") ?? publicUrl.host;
-    const markdown = htmlToMarkdown(await readHtml(source), publicUrl.href);
+    // The same agent search advertisement as the HTML <meta> tags.
+    const markdown = withAgentFrontMatter(
+      htmlToMarkdown(await readHtml(source), publicUrl.href),
+    );
     const headers = new Headers({
       "Content-Type": "text/markdown; charset=utf-8",
       // Keep negotiated responses out of shared caches that may ignore custom Vary values.
@@ -50,6 +86,7 @@ export async function proxy(request: NextRequest) {
         ]),
       ].join(", "),
       "X-Content-Type-Options": "nosniff",
+      Link: AGENT_LINK_HEADER,
     });
     for (const name of [
       "content-language",
@@ -72,5 +109,14 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/developing", "/birthday", "/ask", "/newtab"],
+  matcher: [
+    "/",
+    "/newtab",
+    "/docs",
+    "/docs/:path*",
+    "/:lang(en|th)",
+    "/:lang(en|th)/:page",
+    "/:lang(en|th)/docs",
+    "/:lang(en|th)/docs/:path*",
+  ],
 };

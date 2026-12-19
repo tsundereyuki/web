@@ -1,0 +1,118 @@
+/* A plain inline control; :where keeps it overridable (the home bio gives it a background). */
+:where(.trigger) {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: var(--cursor-pointer);
+}
+
+/* The dialog's own look (it used to come from components/ui/dialog). */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+}
+
+.content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 80;
+  display: grid;
+  gap: 16px;
+  width: min(384px, calc(100% - 32px));
+  /* Centred with `translate`, so `transform` is free for the open animation. */
+  translate: -50% -50%;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--popover);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--popover-foreground);
+  font-size: 14px;
+  outline: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: var(--cursor-pointer);
+}
+
+.close:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--popover-foreground);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.heading svg {
+  font-size: 20px;
+}
+
+.aka {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.summary {
+  margin: 0;
+  color: var(--popover-foreground);
+  line-height: 1.6;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.credit {
+  margin: 0 -16px -16px;
+  padding: 10px 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 0 0 var(--radius-xl, 12px) var(--radius-xl, 12px);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.credit a:hover {
+  color: var(--popover-foreground);
+}

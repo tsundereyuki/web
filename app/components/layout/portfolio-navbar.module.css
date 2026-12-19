@@ -1,42 +1,32 @@
+/* The header holds only the notched navigation, which places itself. */
 .position {
   position: fixed;
   z-index: 60;
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  left: max(16px, env(safe-area-inset-left, 0px));
-  right: max(16px, env(safe-area-inset-right, 0px));
+  top: calc(var(--frame-top) + 12px);
+  right: calc(var(--frame-right) + 12px);
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  width: max-content;
 }
-.rail,
-.socials {
+.rail {
   display: flex;
   align-items: center;
   gap: 2px;
   width: max-content;
   max-width: 100%;
-  padding: 4px;
-  border: 1px solid #ffffff1c;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--background) 58%, transparent);
-  box-shadow:
-    inset 0 1px 0 #ffffff0a,
-    0 8px 32px #00000030;
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  backdrop-filter: blur(24px) saturate(140%);
 }
+/* Icons only, muted; the current page is a bright pill with its name. */
 .item {
   position: relative;
   display: inline-flex;
-  flex: 0 0 32px;
+  flex: 0 0 36px;
   align-items: center;
   justify-content: center;
   gap: 0;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   color: var(--text-muted);
   text-decoration: none;
   isolation: isolate;
@@ -58,7 +48,7 @@
 }
 .item:focus-visible {
   outline: 2px solid var(--site-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .item:disabled {
   opacity: 0.35;
@@ -78,112 +68,173 @@
   height: 16px;
 }
 
-.label {
-  position: relative;
-  z-index: 1;
+/* The breadcrumb after a section's name, e.g. "More › Birthday". */
+.crumb {
   display: block;
   overflow: hidden;
 }
-.labelText {
-  display: block;
+.crumbText {
+  display: flex;
+  align-items: center;
   width: max-content;
-  padding-right: 10px;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 16px;
   white-space: nowrap;
+}
+.crumbSeparator {
+  flex: none;
+  margin: 0 3px;
+  opacity: 0.55;
 }
 
 .navItem {
   display: inline-flex;
   align-items: center;
 }
-/* Pills are a fixed icon box plus the label, which only the current page shows. */
+/*
+ * Tab Lens items: an icon, plus the name of the current page. The lens (see TabLens) slides
+ * to the item under the pointer; the current page's name is the bright one.
+ */
 .rail {
   position: relative;
+  --lens-active: var(--site-accent);
+  --lens-idle: var(--text-muted);
+}
+.lensItem {
+  height: var(--nav-item-size);
+  padding-inline: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  text-decoration: none;
+}
+/* The current page's pill fades and scales in, as on cosmin.gg. */
+.lens {
+  --lens-duration: var(--nav-open);
+  --lens-ease: var(--ease-bouncy);
+  border-radius: 999px;
+  background: var(--nav-highlight);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
+}
+/* Other tabs get a faint fill under the pointer instead of the pill moving:
+   quick in, slower out, a touch stronger while pressed. */
+.lensItem {
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0%);
+  transition: background-color 0.22s var(--ease-standard);
+}
+@media (hover: hover) {
+  .lensItem:not([aria-current]):hover {
+    background-color: rgb(255 255 255 / 6%);
+    transition-duration: 70ms;
+  }
+}
+.lensItem:not([aria-current]):active {
+  background-color: rgb(255 255 255 / 10%);
+  transition-duration: 90ms;
 }
 .rail .navItem {
   flex: 0 0 auto;
   justify-content: flex-start;
   width: auto;
-  min-width: 32px;
+  min-width: var(--nav-item-size);
 }
-.rail .navItem .icon {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+.rail .navItem .icon,
+.rail [data-icon-box] {
+  flex: 0 0 var(--nav-item-size);
+  width: var(--nav-item-size);
+  height: var(--nav-item-size);
 }
-.activeHighlight {
-  position: absolute;
-  top: 4px;
-  left: 0;
-  height: 32px;
-  border: 1px solid color-mix(in srgb, var(--site-accent) 32%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--site-accent) 15%, transparent);
-  pointer-events: none;
+/* The bottom bar runs a size below the corner icons. */
+.rail .item {
+  flex-basis: var(--nav-item-size);
+  width: var(--nav-item-size);
+  height: var(--nav-item-size);
 }
-/* Before the highlight is measured (first paint, no script), mark the page in place. */
-.rail:not([data-highlight-ready]) .item[aria-current="page"] {
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--site-accent) 32%, transparent);
-  background: color-mix(in srgb, var(--site-accent) 15%, transparent);
+.rail .navItem {
+  flex-basis: auto;
+  width: auto;
 }
-.separator {
+.rail .item > svg,
+.rail .icon > svg {
+  width: 15px;
+  height: 15px;
+}
+.rail .separator {
   width: 1px;
   height: 14px;
   flex-shrink: 0;
   margin-inline: 3px;
-  background: #ffffff14;
-}
-.socialItem {
-  flex-basis: 32px;
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  transition: color 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.socialItem:hover,
-.socialItem:focus-visible {
-  color: var(--site-active-accent, var(--social-brand-color));
-  background: transparent;
-}
-.socialItem > svg {
-  width: 16px;
-  height: 16px;
+  background: var(--nav-separator);
 }
 .tooltipContent {
   z-index: 90;
 }
+/*
+ * The bottom navigation's notch. This box is filled with the page background
+ * and sits on the frame's bottom edge, so it reads as a bay cut into the frame
+ * (as on cosmin.gg), its bottom joining the space below the frame. Its width
+ * is the bar's, so it follows labels and the "more" items as they open.
+ *
+ * Centred with auto margins rather than a transform, which would blur it on
+ * half pixels.
+ */
 .navigationGroup {
-  position: relative;
-  min-width: 0;
-  max-width: 100%;
-}
-.utilities {
-  margin-left: auto;
-  flex-shrink: 0;
-  max-width: 100%;
-}
-.more {
-  display: block;
-  flex: 0 0 auto;
-  overflow: hidden;
-  /* Room for the focus outline of the revealed items. */
-  margin-block: -4px;
-  padding-block: 4px;
-}
-.moreItems {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+  --nav-item-size: 32px;
+  --nav-highlight: rgb(255 255 255 / 9%);
+  --nav-separator: rgb(255 255 255 / 8%);
+  position: fixed;
+  z-index: 60;
+  right: 0;
+  bottom: var(--frame-bottom);
+  left: 0;
   width: max-content;
+  min-width: 0;
+  max-width: calc(
+    100% - var(--frame-left) - var(--frame-right) - 2 * var(--frame-radius)
+  );
+  height: var(--notch-height);
+  margin-inline: auto;
+  padding: 4px 7px 0;
+  border-radius: var(--notch-radius) var(--notch-radius) 0 0;
+  background: var(--page-background);
 }
+/*
+ * Where the notch meets the frame's bottom edge, the frame curves down into it
+ * like an outer corner. Each of these squares sits just outside the notch's
+ * base: inside a quarter circle the frame shows through, and outside it the
+ * page background fills in.
+ */
+.navigationGroup::before,
+.navigationGroup::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--notch-radius);
+  height: var(--notch-radius);
+  pointer-events: none;
+}
+.navigationGroup::before {
+  right: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--notch-radius) - 0.5px),
+    var(--page-background) var(--notch-radius)
+  );
+}
+.navigationGroup::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--notch-radius) - 0.5px),
+    var(--page-background) var(--notch-radius)
+  );
+}
+/*
+ * Pages sit inside the frame: a little below its top edge and above the notch,
+ * with the frame's inset at the sides.
+ */
 .content {
-  --header-space: calc(80px + env(safe-area-inset-top, 0px));
-}
-.content:has(:global(.home-page)) {
-  --header-space: calc(72px + env(safe-area-inset-top, 0px));
+  --header-space: calc(var(--frame-top) + 24px);
+  --footer-space: calc(var(--frame-bottom) + var(--notch-height) + 12px);
 }
 /*
  * The header space is padding on the page wrapper (not on .content) so the
@@ -194,6 +245,9 @@
 .content :global(.page-transition-content) {
   min-height: 100svh;
   padding-top: var(--header-space);
+  padding-right: var(--frame-right);
+  padding-bottom: var(--footer-space);
+  padding-left: var(--frame-left);
 }
 .content :global(.page-transition-content) > main:not(:global(.home-page)) {
   padding-top: 32px;
@@ -230,61 +284,31 @@
   box-sizing: border-box;
 }
 @media (max-width: 767px) {
-  .position {
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    right: max(12px, env(safe-area-inset-right, 0px));
-    left: auto;
-    width: max-content;
-  }
   .navigationGroup {
-    position: fixed;
-    z-index: 60;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    width: max-content;
-    max-width: calc(100% - 16px);
-    transform: translateX(-50%);
+    padding-inline: 6px;
   }
+  /* Phones open the menu beside the routes; pack the bar a little tighter so
+     the whole row fits inside the notch. */
   .rail {
-    padding: 4px;
-  }
-  .rail .item {
-    height: 32px;
-  }
-  .socials {
-    padding: 0;
     gap: 0;
-    border-radius: 0;
   }
-  .socialItem {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
-  }
-  .socialItem > svg {
-    width: 16px;
-    height: 16px;
-  }
-  .utilities {
-    margin-left: 0;
-  }
-  .content {
-    --header-space: calc(64px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
-  /* Room for the bottom navbar, so the page centres above it. */
-  .content:has(:global(main[data-no-scroll])) {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  .separator {
+    margin-inline: 2px;
   }
 }
-@media (min-width: 768px) {
-  .position {
-    justify-content: center;
+@media (max-width: 390px) {
+  .navigationGroup {
+    --nav-item-size: 28px;
   }
-  .utilities {
-    position: absolute;
-    top: 0;
-    right: 0;
+}
+@media (max-width: 350px) {
+  .navigationGroup {
+    /* Small enough for the opened menu (with the theme toggle) to fit at 320px. */
+    --nav-item-size: 26px;
+    padding-inline: 4px;
+  }
+  .separator {
+    display: none;
   }
 }
 
@@ -302,12 +326,337 @@
   }
 }
 
-.socials {
+/*
+ * Hover choreography, after cosmin.gg's navbar. Only the current page shows
+ * its name; with the pointer over the bar every name unfolds, outward from the
+ * current page (--offset is an item's distance from it), each one sliding in
+ * from a blur with a slight overshoot. Leaving folds them back inward after a
+ * short pause, and the notch swells and settles with them.
+ */
+.navigationGroup {
+  --ease-smooth: linear(
+    0,
+    0.0604 4.2%,
+    0.1882 8.3%,
+    0.3329 12.5%,
+    0.4697 16.7%,
+    0.5883 20.8%,
+    0.6861 25%,
+    0.7639 29.2%,
+    0.8244 33.3%,
+    0.8706 37.5%,
+    0.9053 41.7%,
+    0.9312 45.8%,
+    0.9503 50%,
+    0.9642 54.2%,
+    0.9744 58.3%,
+    0.9817 62.5%,
+    0.987 66.7%,
+    0.9908 70.8%,
+    0.9935 75%,
+    0.9954 79.2%,
+    0.9967 83.3%,
+    0.9977 87.5%,
+    0.9984 91.7%,
+    0.9989 95.8%,
+    1
+  );
+  --ease-bouncy: linear(
+    0,
+    0.0286 2.8%,
+    0.1013 5.6%,
+    0.2013 8.3%,
+    0.3153 11.1%,
+    0.4331 13.9%,
+    0.5472 16.7%,
+    0.6524 19.4%,
+    0.7458 22.2%,
+    0.8257 25%,
+    0.8917 27.8%,
+    0.9443 30.6%,
+    0.9846 33.3%,
+    1.014 36.1%,
+    1.034 38.9%,
+    1.0464 41.7%,
+    1.0527 44.4%,
+    1.0543 47.2%,
+    1.0525 50%,
+    1.0484 52.8%,
+    1.0428 55.6%,
+    1.0366 58.3%,
+    1.0302 61.1%,
+    1.0241 63.9%,
+    1.0184 66.7%,
+    1.0134 69.4%,
+    1.0091 72.2%,
+    1.0056 75%,
+    1.0028 77.8%,
+    1.0007 80.6%,
+    0.9991 83.3%,
+    0.9981 86.1%,
+    0.9974 88.9%,
+    1
+  );
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nav-open: 0.62s;
+  --nav-close: 0.46s;
+  --nav-settle-delay: 0.14s;
+  --nav-intent: 40ms;
+  --stagger-in: 28ms;
+  --stagger-out: 22ms;
+  transform-origin: 50% 100%;
+  transition-property: height, padding;
+  transition-duration: var(--nav-close);
+  transition-timing-function: var(--ease-smooth);
+  transition-delay: var(--nav-settle-delay);
+}
+.lensItem {
+  --delay-in: calc(var(--nav-intent) + var(--offset, 0) * var(--stagger-in));
+  --delay-out: calc(
+    var(--nav-settle-delay) + (var(--reach, 0) - var(--offset, 0)) *
+      var(--stagger-out)
+  );
+}
+.labelWrap {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns var(--nav-close) var(--ease-smooth)
+    var(--delay-out);
+}
+.label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline-start: 0;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(5px);
+  translate: -6px 0;
+  scale: 0.82;
+  transform-origin: 0 50%;
+  transition-property: opacity, filter, translate, scale, padding;
+  transition-duration:
+    calc(var(--nav-close) * 0.6), var(--nav-close), var(--nav-close),
+    var(--nav-close), var(--nav-close);
+  transition-timing-function:
+    var(--ease-standard), var(--ease-smooth), var(--ease-smooth),
+    var(--ease-smooth), var(--ease-smooth);
+  transition-delay: var(--delay-out);
+}
+.labelWrap[data-open] {
+  grid-template-columns: 1fr;
+  transition: grid-template-columns var(--nav-open) var(--ease-smooth)
+    var(--delay-in);
+}
+.labelWrap[data-open] > .label {
+  padding-inline-start: 6px;
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+  scale: 1;
+  transition-duration:
+    calc(var(--nav-open) * 0.5), var(--nav-open), var(--nav-open),
+    var(--nav-open), var(--nav-open);
+  transition-timing-function:
+    var(--ease-standard), var(--ease-smooth), var(--ease-bouncy),
+    var(--ease-bouncy), var(--ease-smooth);
+  transition-delay:
+    calc(var(--delay-in) + 60ms), var(--delay-in), var(--delay-in),
+    var(--delay-in), var(--delay-in);
+}
+/*
+ * Only a real pointer unfolds the names; phones keep just the current one.
+ * Keyboard focus unfolds them too, but not the focus a click leaves behind.
+ * It stays unfolded through clicks, for as long as the pointer is on it.
+ */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  /* While the settings are open (data-settings) the bar stays unfolded, as
+     if hovered. */
+  .navigationGroup:is(:hover, :has(:focus-visible), [data-settings]) {
+    height: calc(var(--notch-height) + 4px);
+    padding-inline: 9px;
+    transition-duration: var(--nav-open);
+    transition-timing-function: var(--ease-bouncy);
+    transition-delay: var(--nav-intent);
+    animation: nav-swell var(--nav-open) var(--ease-standard) var(--nav-intent)
+      both;
+  }
+  /* With the settings open the notch keeps fitting them, hovered or not
+     (as specific as the rule above, and after it). */
+  .navigationGroup[data-settings]:is(
+      :hover,
+      :has(:focus-visible),
+      [data-settings]
+    ) {
+    height: auto;
+    min-height: calc(var(--notch-height) + 4px);
+  }
+  .navigationGroup:not(
+      :hover,
+      :has(:focus-visible),
+      [data-settings]
+    )[data-settle] {
+    animation: nav-settle var(--nav-close) var(--ease-smooth)
+      var(--nav-settle-delay) both;
+  }
+  .navigationGroup:is(:hover, :has(:focus-visible), [data-settings])
+    .labelWrap {
+    grid-template-columns: 1fr;
+    transition: grid-template-columns var(--nav-open) var(--ease-smooth)
+      var(--delay-in);
+  }
+  .navigationGroup:is(:hover, :has(:focus-visible), [data-settings]) .label {
+    padding-inline-start: 6px;
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+    scale: 1;
+    transition-duration:
+      calc(var(--nav-open) * 0.5), var(--nav-open), var(--nav-open),
+      var(--nav-open), var(--nav-open);
+    transition-timing-function:
+      var(--ease-standard), var(--ease-smooth), var(--ease-bouncy),
+      var(--ease-bouncy), var(--ease-smooth);
+    transition-delay:
+      calc(var(--delay-in) + 60ms), var(--delay-in), var(--delay-in),
+      var(--delay-in), var(--delay-in);
+  }
+}
+@keyframes nav-swell {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.018 1.045;
+  }
+  62% {
+    scale: 0.996 0.99;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes nav-settle {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 0.988 0.97;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigationGroup,
+  .navigationGroup:is(:hover, :has(:focus-visible)),
+  .labelWrap,
+  .label {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/*
+ * The settings button: a round profile picture at the start of the bar, as on
+ * cosmin.gg, before a separator. It opens .settings above it.
+ */
+/* The notch holds the settings (when open) above the row of buttons. */
+.navigationGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+/* Open settings: the notch grows up from its usual height to fit them. */
+.navigationGroup[data-settings] {
+  height: auto;
+  min-height: var(--notch-height);
+}
+.navRow {
+  display: flex;
+  align-items: center;
+  height: calc(var(--notch-height) - 4px);
+}
+.settingsSlot {
+  overflow: hidden;
+}
+
+.navRow > .separator {
+  width: 1px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-inline: 5px 3px;
+  background: var(--nav-separator);
+}
+.avatarButton {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--nav-item-size);
+  width: var(--nav-item-size);
+  height: var(--nav-item-size);
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  border-radius: 999px;
+  background: none;
+  cursor: var(--cursor-pointer);
+}
+.avatarButton img,
+.avatarButton:empty::before {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+  transition: scale 180ms ease;
+}
+/* A placeholder circle until the picture is picked. */
+.avatarButton:empty::before {
+  content: "";
+  background: rgb(255 255 255 / 8%);
+}
+.avatarButton:hover img {
+  scale: 1.08;
+}
+.avatarButton:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 1px;
+}
+/* Inside the notch, above the buttons, separated by a hairline. */
+.settings {
+  display: grid;
+  gap: 8px;
+  padding: 6px 4px 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--nav-separator);
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+.settingsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted-foreground);
+}
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 6%);
+}
+.segmented button {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: var(--cursor-pointer);
+}
+.segmented button[aria-checked="true"] {
+  background: rgb(255 255 255 / 12%);
+  color: var(--popover-foreground);
 }

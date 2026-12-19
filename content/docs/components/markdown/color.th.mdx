@@ -1,0 +1,52 @@
+---
+title: Color
+description: ใส่สีข้อความด้วยสีที่มีชื่อ สี CSS อะไรก็ได้ ไล่สี หรือ preset
+---
+
+## วิธีใช้
+
+```mdx
+<color>default pink</color>
+<color blue>a named color</color>
+<color value="#ff8800">any CSS color</color>
+<color gradient="pink, blue">a gradient</color>
+<color gradient="yellow, purple 40%, teal" direction="down-right">
+  a diagonal gradient
+</color>
+<color nonbinary>a preset</color>
+<color preset="genderfluid" static>
+  a still preset
+</color>
+```
+
+จะแสดงเป็น <color>ชมพูค่าเริ่มต้น</color>, <color blue>สีที่มีชื่อ</color>, <color value="#ff8800">สี CSS อะไรก็ได้</color>, <color gradient="pink, blue">ไล่สี</color>, <color gradient="yellow, purple 40%, teal" direction="down-right">ไล่สีแนวทแยง</color>, <color nonbinary>preset</color> และ <color preset="genderfluid" static>preset แบบนิ่ง</color>
+
+## Props
+
+| Prop                    | ค่า                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| _(ชื่อเปล่า)_ หรือ `value`  | สีที่มีชื่อ: `accent`, `muted`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`, `claude` และ `value` รับสี CSS อะไรก็ได้ |
+| _(ชื่อเปล่า)_ หรือ `preset` | preset ไล่สี: `nonbinary`, `genderfluid`, `lgbtq`                                                                                      |
+| `gradient`              | สีสองสีขึ้นไป เป็นชื่อสีหรือสี CSS แต่ละสีกำหนดตำแหน่งได้ (`purple 40%`) มีผลเหนือ preset                                                            |
+| `direction`             | `right` (ค่าเริ่มต้น), `left`, `up`, `down`, แบบผสมอย่าง `down-right`, มุม (`45`) หรือทิศทาง CSS อะไรก็ได้                                     |
+| `static`                | หยุดไม่ให้ไล่สีไหล                                                                                                                        |
+
+ถ้าไม่ระบุสี `<color>` จะใช้สีชมพู
+
+## Preset
+
+| Preset        | สี                                                      | ตัวอย่าง                                 |
+| ------------- | ------------------------------------------------------ | -------------------------------------- |
+| `nonbinary`   | `#fcf434, #ffffff, #9c59d1`                            | <color nonbinary>Non-binary</color>    |
+| `genderfluid` | `#ff76a4, #ffffff, #c011d7, #2f3cbe`                   | <color genderfluid>Genderfluid</color> |
+| `lgbtq`       | `#e40303, #ff8c00, #ffed00, #008026, #24408e, #732982` | <color lgbtq>LGBTQ+</color>            |
+
+preset ใช้สีธงไพรด์โดยไม่มีแถบสีดำ ซึ่งจะกลืนไปกับหน้าเว็บสีมืด ทุกอัตลักษณ์ที่ [`<lgbtq>`](./lgbtq) รู้จักมี preset ชื่อเดียวกัน (`transgender`, `lesbian`, `pansexual`…) ซึ่งมาจาก `IDENTITIES` ใน `components/mdx/identities.ts` เพิ่มได้ที่นั่น
+
+## หมายเหตุ
+
+ไล่สีจะค่อย ๆ ไหลไปตามทิศ และหยุดนิ่งสำหรับผู้ที่ตั้งให้ลดการเคลื่อนไหว ลิงก์และ `<Location>` ที่อยู่ใน `<color>` จะใช้สีของมัน
+
+## ซอร์สโค้ด
+
+`components/mdx/color.tsx` MDX มองแท็กตัวพิมพ์เล็กเป็น HTML ดังนั้น `app/lib/mdx/remark-color-tag.ts` จึงเปลี่ยนชื่อ `<color>` เป็น `<Color>` ตอนคอมไพล์

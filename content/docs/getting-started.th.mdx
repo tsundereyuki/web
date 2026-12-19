@@ -1,0 +1,45 @@
+---
+title: เริ่มต้นใช้งาน
+description: Clone repository แล้วรันเว็บบนเครื่องด้วย Bun
+---
+
+## สิ่งที่ต้องมี
+
+- Bun `1.4.4` ตามเวอร์ชันที่ repository ล็อกไว้
+- Node.js 24 หรือ 22.15 ขึ้นไป (ระบบเอกสารต้องใช้)
+
+## ติดตั้งและรัน
+
+```bash
+git clone https://github.com/tsundereyuki/web.git
+cd web
+bun install --frozen-lockfile
+bun run dev
+```
+
+เปิด `http://localhost:3000` เอกสารนี้อยู่ที่ `/docs`
+
+## การตั้งค่าเสริม
+
+เว็บรันได้โดยไม่ต้องตั้งค่าอะไร ใส่ค่าเหล่านี้ใน `.env.local` เพื่อเปิดฟีเจอร์:
+
+| ตัวแปร                                  | ใช้ทำอะไร                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| `GITHUB_TOKEN`                         | เพิ่มขีดจำกัดคำขอของ GitHub token แบบอ่านอย่างเดียวก็พอ                                  |
+| `ASK_DISCORD_WEBHOOK_URL`              | ที่ส่งคำถามแบบไม่ระบุตัวตน                                                             |
+| `BIRTHDAY_DISCORD_WEBHOOK_URL`         | ที่ส่งคำอวยพรวันเกิด                                                                  |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | เพิ่ม IGDB ให้ [`<Game>`](./components/markdown/game) จากแอป Twitch ที่ dev.twitch.tv |
+| `RAWG_API_KEY`                         | เพิ่ม RAWG ให้ [`<Game>`](./components/markdown/game) จาก rawg.io/apidocs           |
+
+แก้แล้วให้รีสตาร์ตเซิร์ฟเวอร์ อย่าใส่ค่าเหล่านี้ในโค้ดฝั่งไคลเอนต์หรือ commit ขึ้นไป ถ้าจะ deploy เว็บของตัวเอง ให้ใช้ webhook ของตัวเอง
+
+## ก่อน commit
+
+```bash
+bun run lint
+bunx tsc --noEmit
+bun test
+bun run build
+```
+
+อ่าน `AGENTS.md` ก่อนแก้โค้ด Next.js เวอร์ชันนี้ต่างจากเวอร์ชันเก่า และคู่มือของมันอยู่ใน `node_modules/next/dist/docs/`

@@ -87,6 +87,8 @@ function subscribeClock(onChange: () => void) {
     document.removeEventListener("visibilitychange", update);
   };
 }
+const pad = (value: number) => String(value).padStart(2, "0");
+
 function Clock() {
   const minute = useSyncExternalStore(
     subscribeClock,
@@ -105,13 +107,19 @@ function Clock() {
       </p>
       <h1 className={styles.time} aria-label="Local time">
         <time dateTime={now?.toISOString()}>
-          {now
-            ? now.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-              })
-            : "--:--"}
+          {now ? pad(now.getHours()) : "--"}
+          <span
+            className={styles.colon}
+            // Line the blink up with the real second: on for the first half of
+            // each second, off for the second.
+            ref={(colon) => {
+              if (colon)
+                colon.style.animationDelay = `-${Date.now() % 1000}ms`;
+            }}
+          >
+            :
+          </span>
+          {now ? pad(now.getMinutes()) : "--"}
         </time>
       </h1>
       <p className={styles.date}>

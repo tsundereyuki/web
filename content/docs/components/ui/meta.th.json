@@ -1,0 +1,16 @@
+{
+  "title": "UI",
+  "pages": [
+    "index",
+    "button",
+    "badge",
+    "card",
+    "dialog",
+    "input",
+    "label",
+    "select",
+    "textarea",
+    "tooltip",
+    "counter"
+  ]
+}

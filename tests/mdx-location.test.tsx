@@ -8,7 +8,11 @@ test("<Location> shows 'Province, Country' and links to Google Maps", () => {
   const html = renderToStaticMarkup(
     <Location province="Chiang Mai" country="Thailand" />,
   );
-  assert.match(html, />Chiang Mai, Thailand<\/a>/);
+  // Thailand is a known country, so its flag comes first.
+  assert.match(
+    html,
+    /<svg [^>]*data-flag="thailand"[^>]*>.*<\/svg> Chiang Mai, Thailand<\/a>/,
+  );
   assert.ok(
     html.includes(
       `href="${mapsUrl("Chiang Mai, Thailand").replaceAll("&", "&amp;")}"`,
@@ -58,6 +62,25 @@ test("markdown renders <Location> inside <color>", async () => {
   const html = renderToStaticMarkup(<Content components={siteMdxComponents} />);
   assert.match(
     html,
-    /<span data-color="pink"[^>]*><a [^>]*>Chiang Mai, Thailand<\/a><\/span>/,
+    /<span data-color="pink"[^>]*><a [^>]*><svg [^>]*>.*<\/svg> Chiang Mai, Thailand<\/a><\/span>/,
   );
+});
+
+test("<Location> shows no flag for a country it doesn't know", () => {
+  const html = renderToStaticMarkup(<Location country="Japan" />);
+  assert.doesNotMatch(html, /<svg/);
+  assert.match(html, />Japan<\/a>/);
+});
+
+test("<Location> finds its summary by province and country, in any case", async () => {
+  const { placeFor } = await import("../components/mdx/places");
+  assert.equal(placeFor("chumphon", "thailand")?.name.en, "Chumphon, Thailand");
+  assert.equal(placeFor("Bangkok")?.name.en, "Bangkok");
+  assert.equal(placeFor(undefined, "Japan")?.name.en, "Japan");
+  assert.equal(placeFor("Nowhere", "Atlantis"), null);
+  const html = renderToStaticMarkup(
+    <Location province="Chumphon" country="Thailand" />,
+  );
+  // Still a link to Google Maps underneath, marked as opening a dialog.
+  assert.match(html, /<a [^>]*aria-haspopup="dialog"/);
 });

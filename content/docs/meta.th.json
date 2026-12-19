@@ -1,0 +1,15 @@
+{
+  "title": "เอกสาร Rynnie",
+  "pages": [
+    "introduction",
+    "---หน้าต่าง ๆ---",
+    "index",
+    "getting-started",
+    "customization",
+    "components",
+    "credits",
+    "---API---",
+    "apiref",
+    "agents"
+  ]
+}

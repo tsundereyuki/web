@@ -1,0 +1,36 @@
+---
+title: สำหรับเอเจนต์
+description: เอเจนต์ AI ค้นหาและอ่านเว็บนี้ได้อย่างไรโดยไม่ต้อง crawl
+---
+
+## ค้นหา
+
+ค้นหาทั้งเว็บ รวมเอกสาร ได้ด้วยคำขอเดียว:
+
+```http
+GET https://yuki.in.th/.well-known/search?q={query}
+```
+
+แทน `{query}` ด้วยคีย์เวิร์ดหรือคำถามที่ URL-encode แล้ว คำตอบเป็น Markdown (`text/markdown`) ขึ้นต้นด้วย `# Search results for: "<query>"` ตามด้วยรายการหน้าที่ตรงกันแบบมีลำดับเลข แต่ละรายการลิงก์ไปยัง URL ของหน้านั้นพร้อมข้อความบางส่วนที่ตรงกัน
+
+| สถานะ | ความหมาย                               |
+| ----- | -------------------------------------- |
+| `200` | ผลการค้นหา หรือ "No results found."      |
+| `400` | ไม่มีพารามิเตอร์ `q` หรือยาวเกิน 200 ตัวอักษร  |
+| `503` | ค้นหาไม่ได้ชั่วคราว ลองใหม่หลัง `Retry-After` |
+
+ทุกหน้าประกาศ endpoint นี้ใน `<head>` ด้วยเมตาแท็ก `agent:endpoint`, `agent:method`, `agent:instructions` และ `agent:documentation`
+
+## หน้าเว็บแบบ Markdown
+
+หน้าของเว็บ (`/` และแท็บ `?tab=dev` กับ `?tab=more` รวมถึงหน้า `&page=` ของ More) ตอบกลับเป็น Markdown เมื่อขอด้วย `Accept: text/markdown` Markdown จะขึ้นต้นด้วยบล็อก front-matter ที่มีรายการ `agent:` เหมือนเมตาแท็ก
+
+## การค้นพบ
+
+- หน้าแรกส่ง `Link: </.well-known/api-catalog>; rel="api-catalog", </docs/agents>; rel="service-doc"` (RFC 8288)
+- [`/.well-known/api-catalog`](https://yuki.in.th/.well-known/api-catalog) ระบุ endpoint ค้นหาเป็น linkset ตาม RFC 9727
+- [`/robots.txt`](https://yuki.in.th/robots.txt) ประกาศ `Content-Signal: search=yes, ai-input=yes, ai-train=no`: เครื่องมือค้นหาและคำตอบของ AI อ่านและอ้างอิงเว็บได้ แต่ห้ามนำไปใช้ฝึกโมเดล
+
+## ซอร์สโค้ด
+
+`app/lib/agent-discovery.ts`, `app/.well-known/` และ `app/lib/site-search.ts`

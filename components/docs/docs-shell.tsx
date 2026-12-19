@@ -1,22 +1,19 @@
 "use client";
 
 import {
+  useEffect,
   useLayoutEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type * as PageTree from "fumadocs-core/page-tree";
-import { DocsLayout } from "fumadocs-ui/layouts/glass";
-import {
-  Sidebar,
-  SidebarDrawer,
-  SidebarProvider,
-  useSidebar,
-  type SidebarProps,
-} from "fumadocs-ui/layouts/glass/slots/sidebar";
+import { BrandGithubIcon } from "@curet/icons";
+import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import DocsBackButton from "./docs-back-button";
 import { resolveDocsReturn } from "@/app/lib/docs-return";
+import { docsHome } from "@/app/lib/i18n";
+import { rememberLanguage } from "@/app/components/settings/site-settings-provider";
 import {
   markSection,
   sectionEntryDirection,
@@ -24,30 +21,14 @@ import {
 
 const noopSubscribe = () => () => {};
 
-// Glass renders a sidebar's children below the page tree, so "Back to site"
-// sits at the bottom of the floating sidebar.
-function SidebarWithBack({ children, ...props }: SidebarProps) {
-  return (
-    <Sidebar {...props}>
-      {children}
-      <div className="docs-sidebar-footer">
-        <DocsBackButton />
-      </div>
-    </Sidebar>
-  );
-}
-const sidebarSlots = {
-  main: SidebarWithBack,
-  drawer: SidebarDrawer,
-  provider: SidebarProvider,
-  use: useSidebar,
-};
-
 export default function DocsShell({
   tree,
+  lang,
   children,
 }: {
   tree: PageTree.Root;
+  /** The docs language, from the /th/docs-style URL. */
+  lang: string;
   children: ReactNode;
 }) {
   // The referrer never changes during a visit, so there is nothing to subscribe to.
@@ -60,7 +41,13 @@ export default function DocsShell({
 
   // Coming from the site, slide the docs in from the right, matching the site's
   // own page transitions. The Web Animations API runs it on the compositor and leaves no transform behind.
+  const th = lang === "th";
   const [direction] = useState(() => sectionEntryDirection("docs"));
+  // Reading the docs in a language picks it for the site too, so the site and
+  // its docs links stay in the language the visitor chose last.
+  useEffect(() => {
+    if (lang === "en" || lang === "th") rememberLanguage(lang);
+  }, [lang]);
   useLayoutEffect(() => {
     markSection("docs");
     const container = document.querySelector<HTMLElement>(".docs-root");
@@ -81,26 +68,32 @@ export default function DocsShell({
   }, [direction]);
 
   return (
-    <div className="docs-root">
+    <div className="docs-root" lang={lang}>
       <DocsLayout
         tree={tree}
-        nav={{ title: "Rynnie / Docs", url: "/docs" }}
-        themeSwitch={{ enabled: false }}
+        nav={{ title: "Rynnie / Docs", url: docsHome(lang) }}
         links={[
-          { text: "← Back", url: backHref, on: "nav" },
-          { text: "Website", url: "/", on: "nav" },
+          { text: th ? "← กลับ" : "← Back", url: backHref, on: "nav" },
+          { text: th ? "เว็บไซต์" : "Website", url: "/", on: "nav" },
+          // An icon link: the Docs layout puts these at the bottom of the
+          // sidebar.
           {
+            type: "icon",
+            icon: <BrandGithubIcon />,
             text: "GitHub",
+            label: th ? "repository บน GitHub" : "GitHub repository",
             url: "https://github.com/tsundereyuki/web",
             external: true,
-            on: "nav",
           },
         ]}
-        slots={{ sidebar: sidebarSlots }}
+        // "Back to site" heads the sidebar, above the page tree; the mobile
+        // menu drawer shows the same banner.
+        sidebar={{ banner: <DocsBackButton lang={lang} /> }}
+        // The site is dark only.
+        themeSwitch={{ enabled: false }}
       >
         {children}
       </DocsLayout>
-      <DocsBackButton floating />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { defineDocs } from "fumadocs-mdx/macro";
-import { loader, multiple } from "fumadocs-core/source";
+import { loader } from "fumadocs-core/source";
 import { openapi } from "./openapi";
+import { i18n } from "./i18n";
 
 const docs = defineDocs({ dir: "content/docs" });
 
@@ -55,12 +56,13 @@ for (const file of overview.files) {
 }
 
 export const source = loader(
-  multiple({
+  {
     docs: docs.toFumadocsSource(),
     openapi: endpoints,
-  }),
+  },
   {
     baseUrl: "/docs",
+    i18n,
     plugins: [openapi.loaderPlugin()],
   },
 );

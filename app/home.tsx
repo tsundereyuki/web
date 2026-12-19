@@ -9,6 +9,7 @@ import { useSiteSettings } from "./components/settings/site-settings-provider";
 import EnglishBio from "./bio/en.mdx";
 import ThaiBio from "./bio/th.mdx";
 import { inlineMdxComponents } from "@/components/mdx/site-components";
+import AutoHeight from "./components/home/auto-height";
 
 function ProfileStatus({
   profile,
@@ -37,14 +38,22 @@ export default function Home({
 }) {
   const { language, t } = useSiteSettings();
   return (
-    <main className="home-page" aria-label="Home">
+    <main
+      className={`home-page ${styles.page}`}
+      aria-label="Home"
+      data-no-scroll
+    >
       <section id="top" className={styles.hero}>
         <div className={styles.content}>
           <header
             className={`${styles.identity} vt-text`}
             style={{ viewTransitionName: "home-title" }}
           >
-            <h1>{t("Hey, I'm Yuki.", "สวัสดี เรายูกิ")}</h1>
+            <h1>
+              {t("hi, i'm ", "สวัสดี เรา")}
+              <span className="text-[#f27db3]">{t("yuki", "ยูกิ")}</span>
+              {t(".", "")}
+            </h1>
           </header>
           <div className={styles.overview}>
             <div className={styles.about}>
@@ -52,19 +61,23 @@ export default function Home({
                 className={`${styles.bio} vt-text`}
                 style={{ viewTransitionName: "home-bio" }}
               >
-                <p>
-                  {language === "th" ? (
-                    <ThaiBio
-                      initialNow={initialNow}
-                      components={inlineMdxComponents}
-                    />
-                  ) : (
-                    <EnglishBio
-                      initialNow={initialNow}
-                      components={inlineMdxComponents}
-                    />
-                  )}
-                </p>
+                {/* The age collapsing or opening rewraps the bio: its height
+                    springs to the new size, so the text below glides along. */}
+                <AutoHeight>
+                  <p>
+                    {language === "th" ? (
+                      <ThaiBio
+                        initialNow={initialNow}
+                        components={inlineMdxComponents}
+                      />
+                    ) : (
+                      <EnglishBio
+                        initialNow={initialNow}
+                        components={inlineMdxComponents}
+                      />
+                    )}
+                  </p>
+                </AutoHeight>
               </article>
               {profile ? (
                 <Suspense

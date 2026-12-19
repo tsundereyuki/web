@@ -23,6 +23,13 @@ const CHANGE_EVENT = "rynnie-settings-change";
 let snapshot: SiteSettings | undefined;
 function getSnapshot() {
   if (!snapshot) {
+    // A language in the address (/#th, or /th/… redirected there) wins for
+    // this visit, without becoming a saved preference.
+    const chosen = languageFromHash(window.location.hash);
+    if (chosen) {
+      snapshot = { ...DEFAULT_SETTINGS, language: chosen };
+      return snapshot;
+    }
     // Thai IDN hosts always open in Thai, ahead of saved prefs and browser locale.
     if (isThaiIdnHost(window.location.hostname)) {
       snapshot = { language: "th" };
@@ -73,6 +80,14 @@ function updateSettings(patch: Partial<SiteSettings>) {
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
+/**
+ * Saves the language for the site, from outside SiteSettingsProvider: the
+ * docs call it so their language carries over when the visitor goes back.
+ */
+export function rememberLanguage(language: Language) {
+  if (getSnapshot().language !== language) updateSettings({ language });
+}
+
 const SettingsContext = createContext<{
   language: Language;
   setLanguage: (language: Language) => void;
@@ -116,9 +131,38 @@ export default function SiteSettingsProvider({
   );
 }
 
+/** The settings, or null outside SiteSettingsProvider (such as in the docs). */
+export function useOptionalSiteSettings() {
+  return useContext(SettingsContext);
+}
+
 export function useSiteSettings() {
   const settings = useContext(SettingsContext);
   if (!settings)
     throw new Error("useSiteSettings requires SiteSettingsProvider");
   return settings;
+}
+
+/**
+ * Pins the language for what's inside, whatever the site's setting: the
+ * markdown editor previews a Thai file in Thai and an English one in English.
+ */
+export function LanguageOverride({
+  language,
+  children,
+}: {
+  language: Language;
+  children: ReactNode;
+}) {
+  return (
+    <SettingsContext.Provider
+      value={{
+        language,
+        setLanguage: () => {},
+        t: (english, thai) => (language === "th" ? thai : english),
+      }}
+    >
+      {children}
+    </SettingsContext.Provider>
+  );
 }

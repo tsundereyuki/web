@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import {
   DISCORD_PROFILE_TTL_MS,
+  activityIcon,
   isDiscordProfileFresh,
   loadDiscordProfile,
+  normalizeActivities,
   normalizeDiscord,
 } from "../app/lib/discord-profile";
 import {
@@ -183,4 +185,81 @@ test("upstream profile load keeps the response time", async (context) => {
   const loaded = await loadDiscordProfile();
   assert.equal(loaded?.profile.username, "hn3yy");
   assert.equal(loaded?.updatedAt, Date.parse("Tue, 18 Nov 2025 00:00:00 GMT"));
+});
+
+const liveActivities = {
+  status: "dnd",
+  desktop: true,
+  activities: [
+    {
+      name: "OneClient",
+      type: "Playing",
+      details: "Idle",
+      state: "In the launcher",
+      applicationId: "1426999264633946334",
+      icon: "1447419665352491110",
+      timestamps: { start: 1797531367000, end: null },
+    },
+    {
+      name: "YouTube",
+      type: "Watching",
+      details: "Watching a video",
+      state: null,
+      applicationId: "463097721130188830",
+      icon: "mp:external/abc/https/cdn.rcd.gg/logo.png",
+      timestamps: null,
+    },
+  ],
+};
+
+test("normalizeActivities reads live activities and turns icons into URLs", () => {
+  assert.deepEqual(normalizeActivities(liveActivities), [
+    {
+      key: "1426999264633946334:0",
+      name: "OneClient",
+      type: "Playing",
+      details: "Idle",
+      state: "In the launcher",
+      icon: "https://cdn.discordapp.com/app-assets/1426999264633946334/1447419665352491110.png",
+      start: 1797531367000,
+    },
+    {
+      key: "463097721130188830:1",
+      name: "YouTube",
+      type: "Watching",
+      details: "Watching a video",
+      state: "",
+      icon: "https://media.discordapp.net/external/abc/https/cdn.rcd.gg/logo.png",
+      start: 0,
+    },
+  ]);
+});
+
+test("normalizeActivities shows nothing offline and skips unnamed or unknown activities", () => {
+  assert.deepEqual(
+    normalizeActivities({ ...liveActivities, desktop: false }),
+    [],
+  );
+  assert.deepEqual(
+    normalizeActivities({
+      status: "online",
+      activities: [
+        { name: "", type: "Playing" },
+        { name: "Thing", type: "Unknown" },
+        "junk",
+      ],
+    }),
+    [],
+  );
+  assert.deepEqual(normalizeActivities(null), []);
+});
+
+test("activityIcon keeps only CDN URLs, asset ids and proxied images", () => {
+  assert.equal(
+    activityIcon("https://cdn.discordapp.com/x.png", ""),
+    "https://cdn.discordapp.com/x.png",
+  );
+  assert.equal(activityIcon("spotify:abc", "1"), "");
+  assert.equal(activityIcon("https://evil.example/x.png", "1"), "");
+  assert.equal(activityIcon("123", "not-an-id"), "");
 });

@@ -1,6 +1,7 @@
 import { createOpenAPI } from "fumadocs-openapi/server";
+import { API_ORIGIN } from "./api-origin";
 
-export const API_ORIGIN = "https://api.yuki.in.th";
+export { API_ORIGIN };
 
 // The spec lists no `servers`, so the playground would have nowhere to send
 // requests. It is fetched here and given the API origin before Fumadocs reads it.

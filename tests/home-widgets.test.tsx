@@ -9,9 +9,7 @@ import Home from "../app/home";
 import { BIRTH_DATE } from "../app/lib/birthday";
 import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import SpotifyWidget, {
-  fittedLyricSize,
-} from "../app/components/status/spotify-widget";
+import SpotifyWidget from "../app/components/status/spotify-widget";
 import usePortfolioStatus from "../app/hooks/use-portfolio-status";
 import useTrackLyrics from "../app/hooks/use-track-lyrics";
 import { normalizeSpotify } from "../app/lib/spotify";
@@ -45,6 +43,47 @@ test("the first age render uses the server timestamp rather than the client cloc
   );
   assert.equal(
     document.querySelector("button.age-calculator")?.getAttribute("aria-label"),
+    "20.0000000000",
+  );
+});
+
+test("the age can be shown as whole years only, without a click toggle", () => {
+  const document = createDocument(
+    renderToStaticMarkup(
+      <AgeCalculator
+        birthDate="2000-01-01T00:00:00Z"
+        initialNow={Date.UTC(2020, 6, 2)}
+        clickable={false}
+        decimals={false}
+      />,
+    ),
+  );
+  assert.equal(document.querySelector("button"), null);
+  assert.equal(
+    document.querySelector(".age-calculator > .sr-only")?.textContent,
+    "20",
+  );
+  assert.match(
+    document
+      .querySelector(".age-calculator [aria-hidden='true']")
+      ?.getAttribute("style") ?? "",
+    /max-width:\s*2ch/,
+  );
+});
+
+test("a non-clickable age still shows the decimals", () => {
+  const document = createDocument(
+    renderToStaticMarkup(
+      <AgeCalculator
+        birthDate="2000-01-01T00:00:00Z"
+        initialNow={Date.UTC(2020, 0, 1)}
+        clickable={false}
+      />,
+    ),
+  );
+  assert.equal(document.querySelector("button"), null);
+  assert.equal(
+    document.querySelector(".age-calculator > .sr-only")?.textContent,
     "20.0000000000",
   );
 });
@@ -106,9 +145,11 @@ test("home removes duplicate social actions and shows Discord display name above
   assert.ok(!document.querySelector('a[href^="https://discord.com/users/"]'));
   const profile = document.querySelector('[aria-label="Discord profile"]')!;
   const about = document.querySelector("article")!;
-  assert.equal(about.nextElementSibling?.firstElementChild, profile);
+  // The profile leads its column (activities go under it), then Spotify.
+  const discordColumn = about.nextElementSibling?.firstElementChild;
+  assert.equal(discordColumn?.firstElementChild, profile);
   assert.equal(
-    profile.nextElementSibling?.getAttribute("aria-label"),
+    discordColumn?.nextElementSibling?.getAttribute("aria-label"),
     "Live Spotify status",
   );
 
@@ -133,13 +174,10 @@ test("home removes duplicate social actions and shows Discord display name above
   );
   assert.equal(
     navigation.querySelector('[aria-label="Live Spotify status"]'),
-    undefined,
+    null,
   );
-  assert.equal(
-    navigation.querySelector('[aria-label="Social links"]')?.parentElement
-      ?.parentElement?.tagName,
-    "HEADER",
-  );
+  // Social links moved from the header to /?tab=more&page=socials.
+  assert.equal(navigation.querySelector('[aria-label="Social links"]'), null);
   discord = { username: "handle", globalName: "Global Name" };
   assert.equal(
     page().querySelector('[aria-label="Discord profile"] strong')?.textContent,
@@ -158,13 +196,6 @@ test("home removes duplicate social actions and shows Discord display name above
   assert.ok(!page().querySelector('[aria-label="Live Spotify status"]'));
   spotifyLoading = false;
   assert.ok(page().querySelector('[aria-label="Live Spotify status"]'));
-});
-
-test("long lyrics shrink to stay on one line", () => {
-  assert.equal(fittedLyricSize(120, 240, 14), 14);
-  assert.equal(fittedLyricSize(280, 200, 14), 10);
-  assert.equal(fittedLyricSize(900, 80, 14), 8);
-  assert.equal(fittedLyricSize(40, 0, 14), 14);
 });
 
 test("lyrics preload and keep highlights for two seconds before clearing long gaps", (context) => {
@@ -271,4 +302,26 @@ test("lyrics preload and keep highlights for two seconds before clearing long ga
     widget(1250).querySelector('p[aria-current="true"]')?.textContent,
     "First line",
   );
+});
+
+test("the playing song's title leaves out its feature credit", () => {
+  const document = createDocument(
+    renderToStaticMarkup(
+      <SiteSettingsProvider>
+        <SpotifyWidget
+          compact
+          spotify={normalizeSpotify({
+            isPlaying: true,
+            title: "DAYBREAK FRONTLINE (feat. Hatsune Miku)",
+            artist: "Leo/need",
+            duration: 20000,
+            progress: 0,
+          })}
+        />
+      </SiteSettingsProvider>,
+    ),
+  );
+  const title = document.getElementById("spotify-widget-title")!;
+  assert.equal(title.querySelector("a")?.textContent, "DAYBREAK FRONTLINE");
+  assert.doesNotMatch(title.textContent!, /feat\./);
 });

@@ -1,9 +1,10 @@
+import { API_WS_ORIGIN } from "./api-origin";
 import { isRecord } from "./json";
 
 type Snapshot = { data: unknown; error: string | null; updatedAt: number };
 const initial: Snapshot = { data: null, error: null, updatedAt: 0 };
 
-function statusStream(service: "spotify") {
+function statusStream(service: "spotify" | "discord") {
   const listeners = new Set<() => void>();
   let snapshot = initial;
   let socket: WebSocket | null = null;
@@ -25,7 +26,7 @@ function statusStream(service: "spotify") {
   function connect() {
     if (document.hidden || socket || !listeners.size) return;
     try {
-      socket = new WebSocket(`wss://api.yuki.in.th/ws/${service}`);
+      socket = new WebSocket(`${API_WS_ORIGIN}/ws/${service}`);
     } catch {
       reconnect();
       return;
@@ -88,3 +89,5 @@ function statusStream(service: "spotify") {
 }
 
 export const spotifyStream = statusStream("spotify");
+// Pushes the profile on connect and again whenever the online status changes.
+export const discordStream = statusStream("discord");

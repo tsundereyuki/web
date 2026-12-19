@@ -61,11 +61,32 @@ const nextConfig: NextConfig = {
         destination: "/sitemap.xml",
         permanent: true,
       })),
-      { source: "/dev", destination: "/developing", permanent: true },
+      // Top-level pages are tabs of / now: /?tab=dev, /?tab=more.
+      ...["/dev", "/developing"].map((source) => ({
+        source,
+        destination: "/?tab=dev",
+        permanent: true,
+      })),
+      // Any ?page=… on /more is carried over to /?tab=more&page=….
+      { source: "/more", destination: "/?tab=more", permanent: true },
       { source: "/nt", destination: "/newtab", permanent: true },
+      // Temporary, so a new donation page can replace it later.
+      {
+        source: "/donate",
+        destination: "https://ezdn.app/yktn",
+        permanent: false,
+      },
+      // Birthday, Ask and Socials are views of More: /?tab=more&page=….
+      ...["birthday", "ask", "socials"].map((page) => ({
+        source: `/${page}`,
+        destination: `/?tab=more&page=${page}`,
+        permanent: true,
+      })),
     ];
   },
   experimental: {
+    // Inline Tailwind CSS in <head> so it does not block first render.
+    inlineCss: true,
     agentUpgrade: "security",
     agentFeedback: true,
   },

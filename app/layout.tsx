@@ -7,13 +7,48 @@ import favicon from "./icon.png";
 import DeferredFonts from "./components/layout/deferred-fonts";
 import { AnimateUIProvider } from "@animate-ui/react/provider";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
+import { agentMetaTags } from "./lib/agent-discovery";
+import { bootScript, THEME_COLOR } from "./lib/theme";
+import { OG_IMAGE } from "./lib/og/metadata";
+import { preload } from "react-dom";
+import Scrollbar from "./components/layout/scrollbar";
+import SoundEffects from "./components/layout/sound-effects";
+import InlineScript from "./components/layout/inline-script";
+
+// Fetch the body weights of Poppins with the HTML, so they are in before
+// first paint and swapping them in does not reflow the text.
+const POPPINS_PRELOADS = [
+  new URL(
+    "./fonts/files/poppins/poppins-latin-400-normal.woff2",
+    import.meta.url,
+  ),
+  new URL(
+    "./fonts/files/poppins/poppins-latin-500-normal.woff2",
+    import.meta.url,
+  ),
+];
 export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
   metadataBase: new URL(SITE_URL),
+  // Points agents at the site-wide search (see app/lib/agent-discovery.ts).
+  other: agentMetaTags,
+  // Site-wide share image for pages without their own (docs, 404).
+  openGraph: {
+    images: [
+      {
+        url: OG_IMAGE.path,
+        width: OG_IMAGE.width,
+        height: OG_IMAGE.height,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.path] },
   icons: {
     icon: [
       {
@@ -25,7 +60,7 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: THEME_COLOR,
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -36,27 +71,50 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  for (const font of POPPINS_PRELOADS) {
+    preload(font.pathname, { as: "font", type: "font/woff2", crossOrigin: "" });
+  }
   return (
     <html
       lang="en"
       data-theme="dark"
       data-scroll-behavior="smooth"
       className={`${GeistSans.variable} site-root dark font-sans`}
+      // The boot script below marks Instagram's in-app browser before React
+      // hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <InlineScript html={bootScript} />
+      </head>
       <body className="font-app-ui has-[[data-loading-overlay]]:overflow-hidden [margin:0] [overflow-x:hidden] [background:var(--page-background)] [color:var(--text)] [font-family:var(--font-site)] [min-height:100svh]">
         <AnimateUIProvider>
           <DeferredFonts />
           <TooltipProvider>
             <RouteShell>{children}</RouteShell>
           </TooltipProvider>
+          {/* The page's own scrollbar; the browser's is hidden (globals.css). */}
+          <Scrollbar />
+          {/* Click and page-change sounds (React Bits' Sound Lab). */}
+          <SoundEffects />
         </AnimateUIProvider>
         <Analytics />
-        <Script
-          defer
-          src="https://yuki.in.th/hub/p.js"
-          data-site="prt_ubmv3htp0pks131pcobe"
-          data-api="https://yuki.in.th/hub/e"
-        />
+        <SpeedInsights />
+        {/* Analytics per live domain, served through this origin's /hub rewrite. */}
+        <Script id="hub-analytics" strategy="afterInteractive">
+          {`var site = {
+  "yuki.in.th": "prt_ubmv3htp0pks131pcobe",
+  "yktn.moe": "prt_t18e3f6wapu88v7vxssi"
+}[location.hostname];
+if (site) {
+  var s = document.createElement("script");
+  s.defer = true;
+  s.src = location.origin + "/hub/p.js";
+  s.dataset.site = site;
+  s.dataset.api = location.origin + "/hub/e";
+  document.body.appendChild(s);
+}`}
+        </Script>
       </body>
     </html>
   );

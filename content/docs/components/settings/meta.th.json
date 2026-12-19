@@ -1,0 +1,9 @@
+{
+  "title": "การตั้งค่า",
+  "pages": [
+    "index",
+    "language-switcher",
+    "localized-text",
+    "site-settings-provider"
+  ]
+}

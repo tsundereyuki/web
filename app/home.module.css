@@ -1,8 +1,23 @@
+/*
+ * Fills the space between the frame's top and the navbar (the page wrapper
+ * pads by --header-space and --footer-space), and centres the hero in it.
+ * data-no-scroll pins that wrapper to the visible screen; 100svh would not do,
+ * as iOS Safari's floating toolbar makes it taller than what's visible and
+ * pushed the hero below the middle (see portfolio-navbar.module.css).
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
 .hero {
   position: relative;
-  width: min(600px, 100%);
+  /* Wide enough that the first bio line holds both identities. */
+  width: min(640px, 100%);
   margin-inline: 0;
-  padding: 8px 24px 88px;
+  padding: 8px 24px;
 }
 
 .content {
@@ -110,17 +125,39 @@
 }
 
 .bio strong,
-.bio a {
+.bio a,
+.bio [data-flag-text] {
   color: var(--text);
   font-weight: 500;
 }
 
-.bio a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+/*
+ * Clickable things in the bio (links, the place, the clock, the identities)
+ * sit on a soft background instead of an underline, and never break across
+ * lines.
+ */
+.bio a,
+.bio [data-flag-text],
+.bio :global(.time-tag) {
+  margin-inline: -1px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 7%);
+  text-decoration: none;
+  /* Each one stays whole: it moves to the next line rather than splitting. */
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
-.bio a:hover {
+.bio a:hover,
+.bio [data-flag-text]:hover,
+.bio :global(.time-tag):hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.bio a:not([data-location]):hover {
   color: var(--site-accent);
 }
 
@@ -176,9 +213,76 @@
 .status {
   display: flex;
   flex-wrap: nowrap;
-  align-items: center;
+  /* Top: the profile column grows downward with its activities. */
+  align-items: flex-start;
   gap: 8px 16px;
   min-width: 0;
+}
+
+/* The Discord profile with its activities under it. */
+.discord {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+
+/*
+ * What Yuki is doing on Discord. Long text wraps inside the list's width
+ * rather than truncating: Safari sizes a column of shrinkable text by its
+ * smallest width and squeezes it away.
+ */
+.activities {
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  max-width: 280px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activities:empty {
+  display: none;
+}
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  text-transform: none;
+}
+.activityIcon {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+.activityIcon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.activityText {
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.activityName strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.activityTime {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
 }
 
 .nowPlaying {
@@ -199,45 +303,85 @@
 @media (max-width: 767px) {
   .hero {
     padding-inline: 16px;
-    padding-bottom: 96px;
+  }
+  /* Phones: the home text runs 2px under the site's scale, so it isn't cramped. */
+  .identity h1 {
+    font-size: calc(var(--text-2xl) - 2px);
+    line-height: calc(var(--text-2xl--line-height) - 2px);
+  }
+  .bio p {
+    font-size: calc(var(--text-base) - 2px);
+    line-height: calc(var(--text-base--line-height) - 2px);
   }
   .profile {
+    font-size: calc(var(--text-xs) - 2px);
+  }
+  .profileText strong {
+    font-size: calc(var(--text-base) - 2px);
+  }
+  /* Top right inside the frame, level with Spotify on the left. */
+  .discord {
+    order: 2;
+    margin-left: auto;
+    justify-items: end;
+  }
+  /* Mirrored like the profile: icons on the outer edge, text beside them. */
+  .activities {
+    max-width: 200px;
+  }
+  .activity {
+    flex-direction: row-reverse;
+    font-size: calc(var(--text-xs) - 2px);
+    text-align: right;
+  }
+  .profile {
+    /* The avatar sits on the outer edge, with the name right-aligned beside
+       it. */
+    flex-direction: row-reverse;
+    height: 32px;
+    text-align: right;
+    /* As wide as the name needs (it never shrinks or truncates: Safari sizes
+       a shrinkable name by its smallest width and squeezes it away). The
+       song takes what is left of the row. */
+  }
+  .nameRow {
+    justify-content: flex-end;
+  }
+  /* Phones: the profile and what's playing share one row pinned to the
+     frame's top edge, the song on the left and the profile on the right. */
+  .status {
     position: fixed;
     z-index: 70;
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    left: max(12px, env(safe-area-inset-left, 0px));
-    height: 32px;
-    min-width: 0;
-    max-width: calc(100vw - 240px);
-  }
-  .profileText {
-    min-width: 0;
-    width: auto;
-    max-width: 100%;
-  }
-  .profileText strong,
-  .profileText span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .nameRow strong {
-    min-width: 0;
-  }
-  .status {
+    top: calc(var(--frame-top) + 12px);
+    left: calc(var(--frame-left) + 16px);
+    right: calc(var(--frame-right) + 16px);
     justify-content: flex-start;
+    gap: 16px;
   }
   .nowPlaying {
+    order: 1;
+    flex: 1 1 0;
     justify-content: flex-start;
-    flex-basis: auto;
   }
   .nowPlaying > section {
-    width: min(100%, 360px);
+    width: 100%;
+    height: auto;
   }
 }
 
 @media (min-width: 768px) {
   .hero {
     margin-inline: auto;
+  }
+  /* The activities hang below the profile without taking up room, so the
+     centred home text doesn't move when they come and go. */
+  .discord {
+    position: relative;
+  }
+  .activities {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
   }
 }
 

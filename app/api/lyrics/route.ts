@@ -1,25 +1,53 @@
 import { isRecord } from "@/app/lib/json";
-import { fetchSpicyLyrics } from "@/app/lib/spicy-lyrics";
-import { fetchLrcRedLyrics } from "@/app/lib/lrc-red";
-import { selectLyricsMatch, titleVariants } from "@/app/lib/lyrics-match";
+import { normalizeLyrics } from "@/app/lib/lyrics";
+import { API_ORIGIN } from "@/app/lib/api-origin";
 import { setTimeout as delay } from "node:timers/promises";
 
+const LYRICS_URL = `${API_ORIGIN}/v3/lyrics`;
+
+type Track = { songName: string; artist: string; spotifyId: string | null };
+
+function fold(value: unknown) {
+  return typeof value === "string"
+    ? value.normalize("NFKC").trim().toLowerCase()
+    : "";
+}
+
+// Autoget answers for whatever is playing at that moment, which can be the
+// next song while the card still shows the previous one.
+function describesTrack(body: unknown, track: Track) {
+  if (!isRecord(body) || !isRecord(body.query)) return false;
+  const query = body.query;
+  if (track.spotifyId && typeof query.spotifyId === "string")
+    return query.spotifyId === track.spotifyId;
+  return (
+    fold(query.songName) === fold(track.songName) &&
+    fold(query.artist) === fold(track.artist)
+  );
+}
+
+/**
+ * Same-origin proxy for `GET /v3/lyrics` (the API sends no CORS headers).
+ * The API gets lyrics for the owner's Spotify playback itself (autoget); the
+ * query built by `lyricsQuery` only says which song the card shows, so an
+ * answer for a different song is never passed on.
+ */
 export async function GET(request: Request) {
   const input = new URL(request.url).searchParams;
-  const title = input.get("track_name")?.trim();
-  const artist = input.get("artist_name")?.trim();
-  const album = input.get("album_name")?.trim();
+  const songName = input.get("songName")?.trim();
+  const artist = input.get("artist")?.trim();
+  const album = input.get("album")?.trim();
   const duration = input.get("duration");
-  const spotifyId = input.get("spotify_id");
+  const spotifyId = input.get("spotifyId");
   if (
-    (spotifyId !== null && !/^[A-Za-z0-9]{22}$/.test(spotifyId)) ||
-    !title ||
+    !songName ||
     !artist ||
-    title.length > 500 ||
+    songName.length > 500 ||
     artist.length > 500 ||
     (album && album.length > 500) ||
+    (spotifyId !== null && !/^[A-Za-z0-9]{22}$/.test(spotifyId)) ||
     (duration !== null &&
-      (!Number.isFinite(Number(duration)) ||
+      (!/^\d+$/.test(duration) ||
         Number(duration) < 1 ||
         Number(duration) > 3600))
   ) {
@@ -28,132 +56,53 @@ export async function GET(request: Request) {
       { status: 400 },
     );
   }
-
-  const params = new URLSearchParams({
-    track_name: title,
-    artist_name: artist,
-  });
-  if (album) params.set("album_name", album);
-  if (duration !== null) params.set("duration", duration);
+  const track = { songName, artist, spotifyId };
 
   try {
-    const spicy = spotifyId ? await fetchSpicyLyrics(spotifyId) : null;
-    if (spicy)
-      return Response.json(
-        { lyrics: spicy },
-        { headers: { "Cache-Control": "public, max-age=86400" } },
-      );
-    const lrcRed = await fetchLrcRedLyrics({
-      title,
-      artist,
-      album,
-      ...(duration !== null ? { duration: Number(duration) } : {}),
-    });
-    if (lrcRed)
-      return Response.json(
-        { lyrics: lrcRed },
-        { headers: { "Cache-Control": "public, max-age=86400" } },
-      );
-    let response = await fetch(`https://lrclib.net/api/get?${params}`, {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "RynLyrics/0.1.0 (https://rynni.cc)",
-      },
-      next: { revalidate: 86_400 },
-      signal: AbortSignal.timeout(10_000),
-    });
-    const exact = response.ok ? await response.clone().json() : null;
-    const empty =
-      isRecord(exact) &&
-      exact.instrumental === false &&
-      !(typeof exact.plainLyrics === "string" && exact.plainLyrics.trim()) &&
-      !(typeof exact.syncedLyrics === "string" && exact.syncedLyrics.trim());
-    if (response.status === 404 || empty) {
-      const variants = titleVariants(title);
-      const searchTitle = (variants[1] ?? variants[0])
-        .normalize("NFKC")
-        .replace(/[\u200b-\u200d\ufeff]/g, "");
-      const searchParams = new URLSearchParams({
-        track_name: searchTitle,
-        artist_name: artist.split(",")[0].trim(),
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await delay(1000);
+      const response = await fetch(LYRICS_URL, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
       });
-      for (let attempt = 0; attempt < 2; attempt++) {
-        await delay(250);
-        if (attempt) searchParams.delete("artist_name");
-        response = await fetch(
-          `https://lrclib.net/api/search?${searchParams}`,
+      if (response.status === 429 || response.status === 503) {
+        const raw = response.headers.get("Retry-After");
+        const seconds = raw && /^\d+$/.test(raw) ? Number(raw) : 60;
+        return Response.json(
+          { error: "Lyrics are temporarily unavailable." },
           {
+            status: response.status,
             headers: {
-              Accept: "application/json",
-              "User-Agent": "RynLyrics/0.1.0 (https://rynni.cc)",
+              "Retry-After": String(Math.max(1, seconds)),
+              "Cache-Control": "no-store",
             },
-            next: { revalidate: 86_400 },
-            signal: AbortSignal.timeout(5000),
           },
         );
-        if (!response.ok && response.status !== 404) break;
-        const match = response.ok
-          ? selectLyricsMatch(await response.json(), {
-              title,
-              artist,
-              album: album ?? undefined,
-              ...(duration !== null ? { duration: Number(duration) } : {}),
-            })
-          : null;
-        if (match) {
-          response = Response.json(match);
-          break;
-        }
-        response = new Response(null, { status: 404 });
       }
-    }
-    if (response.status === 404) {
+      if (!response.ok && response.status !== 404)
+        throw new Error("Lyrics unavailable");
+      const body: unknown = await response.json();
+      if (!describesTrack(body, track)) continue;
+      if (response.status === 404)
+        return Response.json(
+          { lyrics: null },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      const lyrics = normalizeLyrics(body);
+      if (!lyrics) throw new Error("Invalid lyrics");
       return Response.json(
-        { lyrics: null },
-        { headers: { "Cache-Control": "public, max-age=300" } },
+        { lyrics },
+        { headers: { "Cache-Control": "no-store" } },
       );
     }
-    if (response.status === 429 || response.status === 503) {
-      const raw = response.headers.get("Retry-After");
-      const seconds =
-        raw && /^\d+$/.test(raw)
-          ? Number(raw)
-          : raw
-            ? Math.ceil((Date.parse(raw) - Date.now()) / 1000)
-            : 60;
-      const retryAfter = Number.isFinite(seconds) ? Math.max(1, seconds) : 60;
-      return Response.json(
-        { error: "Lyrics are temporarily unavailable." },
-        {
-          status: response.status,
-          headers: {
-            "Retry-After": String(retryAfter),
-            "Cache-Control": "no-store",
-          },
-        },
-      );
-    }
-    if (!response.ok) throw new Error("Lyrics unavailable");
-    const data: unknown = await response.json();
-    if (
-      !isRecord(data) ||
-      typeof data.id !== "number" ||
-      typeof data.instrumental !== "boolean"
-    )
-      throw new Error("Invalid lyrics");
+    // Spotify has moved on (or not caught up yet); ask again shortly.
     return Response.json(
+      { error: "Lyrics are for a different song." },
       {
-        lyrics: {
-          id: data.id,
-          source: "lrclib",
-          instrumental: data.instrumental,
-          plainLyrics:
-            typeof data.plainLyrics === "string" ? data.plainLyrics : null,
-          syncedLyrics:
-            typeof data.syncedLyrics === "string" ? data.syncedLyrics : null,
-        },
+        status: 503,
+        headers: { "Retry-After": "3", "Cache-Control": "no-store" },
       },
-      { headers: { "Cache-Control": "public, max-age=86400" } },
     );
   } catch {
     return Response.json(

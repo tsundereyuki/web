@@ -14,6 +14,8 @@ export type PageContent = {
 
 export type PublicPageRoute = {
   pattern: string;
+  /** The public address, when it differs from the pattern (e.g. /?tab=dev). */
+  href?: string;
   sitemap?: Pick<MetadataRoute.Sitemap[number], "changeFrequency" | "priority">;
   // Dynamic routes should reuse their existing public content loader here.
   load: (
@@ -35,7 +37,17 @@ export const PUBLIC_PAGES: readonly PublicPageRoute[] = [
     load: () => HOME_CONTENT,
   },
   {
+    pattern: "/profile",
+    href: "/?tab=profile",
+    sitemap: { changeFrequency: "monthly", priority: 0.7 },
+    load: () => ({
+      title: "/yuki/profile",
+      description: "A little more about Yuki.",
+    }),
+  },
+  {
     pattern: "/developing",
+    href: "/?tab=dev",
     sitemap: { changeFrequency: "weekly", priority: 0.7 },
     load: () => ({
       title: "/yuki/developing",
@@ -44,19 +56,13 @@ export const PUBLIC_PAGES: readonly PublicPageRoute[] = [
     }),
   },
   {
-    pattern: "/birthday",
-    sitemap: { changeFrequency: "yearly", priority: 0.5 },
-    load: () => ({
-      title: "/yuki/birthday",
-      description: "Counting down to Yuki’s next birthday on December 31.",
-    }),
-  },
-  {
-    pattern: "/ask",
+    pattern: "/more",
+    href: "/?tab=more",
     sitemap: { changeFrequency: "monthly", priority: 0.5 },
     load: () => ({
-      title: "/yuki/ask",
-      description: "Send me an anonymous question.",
+      title: "/yuki/more",
+      description:
+        "Yuki’s birthday countdown, anonymous questions, socials, and docs.",
     }),
   },
   {
@@ -108,7 +114,12 @@ function matchRoute(
 export async function resolvePageContent(
   pathname: string,
   routes: readonly PublicPageRoute[] = PUBLIC_PAGES,
-): Promise<{ path: string; content: PageContent; found: boolean }> {
+): Promise<{
+  path: string;
+  href: string;
+  content: PageContent;
+  found: boolean;
+}> {
   const path = normalizePagePath(pathname);
   if (path) {
     // Exact routes win over parameterized routes, independent of registration order.
@@ -121,7 +132,8 @@ export async function resolvePageContent(
       if (!params) continue;
       try {
         const content = await route.load(params);
-        if (content) return { path, content, found: true };
+        if (content)
+          return { path, href: route.href ?? path, content, found: true };
       } catch {
         // A failed public content source must not break metadata or expose its error.
         break;
@@ -129,5 +141,5 @@ export async function resolvePageContent(
     }
   }
   // Never echo unknown paths or query values into the fallback image.
-  return { path: "/", content: HOME_CONTENT, found: false };
+  return { path: "/", href: "/", content: HOME_CONTENT, found: false };
 }

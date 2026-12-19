@@ -2,12 +2,22 @@
 
 import { useEffect } from "react";
 
-type Family = "JP" | "SC" | "TC" | "KR";
+type Family = "MP" | "JP" | "LS" | "SC" | "TC" | "KR";
 const loaders = {
+  MP: () => import("../../fonts/m-plus-rounded-1c.css"),
   JP: () => import("../../fonts/noto-sans-jp.css"),
+  LS: () => import("../../fonts/line-seed-sans-kr.css"),
   SC: () => import("../../fonts/noto-sans-sc.css"),
   TC: () => import("../../fonts/noto-sans-tc.css"),
   KR: () => import("../../fonts/noto-sans-kr.css"),
+};
+const names: Record<Family, string> = {
+  MP: "M PLUS Rounded 1c",
+  JP: "Noto Sans JP Variable",
+  LS: "LINE Seed Sans KR",
+  SC: "Noto Sans SC Variable",
+  TC: "Noto Sans TC Variable",
+  KR: "Noto Sans KR Variable",
 };
 const cjkText =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\u3000-\u303f]/u;
@@ -15,13 +25,14 @@ const cjkText =
 function familyOrder(element: Element | null): Family[] {
   const lang =
     element?.closest("[lang]")?.getAttribute("lang")?.toLowerCase() ?? "";
-  if (/^ko(?:-|$)/.test(lang)) return ["KR", "JP", "SC", "TC"];
+  // The same orders as --font-app-cjk in app/fonts/index.css.
+  if (/^ko(?:-|$)/.test(lang)) return ["LS", "KR", "MP", "JP", "SC", "TC"];
   if (/^zh(?:-|$)/.test(lang)) {
     return /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(lang)
-      ? ["TC", "JP", "SC", "KR"]
-      : ["SC", "JP", "TC", "KR"];
+      ? ["TC", "LS", "MP", "JP", "SC", "KR"]
+      : ["SC", "LS", "MP", "JP", "TC", "KR"];
   }
-  return ["JP", "SC", "TC", "KR"];
+  return ["MP", "JP", "LS", "SC", "TC", "KR"];
 }
 
 /** Load only the font families needed by the text, preserving the full fallback order. */
@@ -38,11 +49,7 @@ export default function DeferredFonts() {
           .then(() => {
             const ranges: [number, number][] = [];
             for (const face of document.fonts) {
-              if (
-                face.family.replace(/["']/g, "") !==
-                `Noto Sans ${family} Variable`
-              )
-                continue;
+              if (face.family.replace(/["']/g, "") !== names[family]) continue;
               for (const range of face.unicodeRange.split(",")) {
                 const [start, end] = range
                   .trim()
