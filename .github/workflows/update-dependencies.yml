@@ -1,12 +1,13 @@
-# Weekly dependency updates: updates packages within their version ranges in
-# package.json, checks the result type-checks and lints, and opens (or
-# refreshes) one pull request with the changes. Exactly pinned versions,
-# such as the Next.js canary and React, stay as they are.
+# Dependency updates every 6 hours (Next.js canaries ship several times a
+# day): moves Next.js and eslint-config-next to the newest canary, updates
+# every other package within its version range in package.json, checks the
+# result type-checks and lints, and opens (or refreshes) one pull request
+# with the changes. Other exactly pinned versions, such as React, stay put.
 name: Update dependencies
 
 on:
   schedule:
-    - cron: "0 2 * * 1" # Mondays 02:00 UTC (09:00 in Thailand)
+    - cron: "0 */6 * * *" # 00:00, 06:00, 12:00, 18:00 UTC (07:00, 13:00, 19:00, 01:00 in Thailand)
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,10 @@ jobs:
         with:
           bun-version-file: package.json
 
-      - name: Update packages
+      - name: Update Next.js to the newest canary
+        run: bun add --exact next@canary && bun add --dev --exact eslint-config-next@canary
+
+      - name: Update other packages
         run: bun update
 
       - name: Type-check
@@ -46,7 +50,8 @@ jobs:
           commit-message: Update dependencies
           title: Update dependencies
           body: |
-            Weekly update of packages within their version ranges in
+            Next.js and eslint-config-next on the newest canary, and every
+            other package updated within its version range in
             `package.json` (`bun update`). It type-checks and lints; check
             the Vercel preview before merging.
           labels: dependencies
