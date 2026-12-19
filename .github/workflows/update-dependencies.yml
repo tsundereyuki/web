@@ -1,13 +1,13 @@
-# Dependency updates every 6 hours (Next.js canaries ship several times a
-# day): moves Next.js and eslint-config-next to the newest canary, updates
-# every other package within its version range in package.json, checks the
+# Dependency updates every midnight, Bangkok time: moves Next.js and
+# eslint-config-next to the newest canary, updates every other package
+# within its version range in package.json, checks the
 # result type-checks and lints, and opens (or refreshes) one pull request
 # with the changes. Other exactly pinned versions, such as React, stay put.
 name: Update dependencies
 
 on:
   schedule:
-    - cron: "0 */6 * * *" # 00:00, 06:00, 12:00, 18:00 UTC (07:00, 13:00, 19:00, 01:00 in Thailand)
+    - cron: "0 17 * * *" # 17:00 UTC = midnight in Asia/Bangkok
   workflow_dispatch:
 
 permissions:
