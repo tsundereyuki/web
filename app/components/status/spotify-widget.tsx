@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import { StatusIcon } from "./status-icon";
 import type { SpotifyView } from "@/app/lib/status-types";
@@ -10,6 +10,8 @@ import {
   activeLyricIndex,
   lyricsQuery,
   preparePreviewLyrics,
+  wordFill,
+  type LyricWord,
 } from "@/app/lib/lyrics";
 import {
   lyricsProgress,
@@ -25,23 +27,123 @@ import styles from "./spotify-widget.module.css";
  */
 function LyricLine({
   text,
+  words,
+  progress,
+  measuredAt,
   current = false,
   center = false,
   gridRow,
 }: {
   text: string;
+  words?: LyricWord[];
+  progress: number;
+  /** When `progress` was measured (Date.now()), to run on between ticks. */
+  measuredAt: number;
   current?: boolean;
   center?: boolean;
   gridRow: number;
 }) {
+  const wordsRef = useRef<HTMLSpanElement>(null);
+  const live = current && !!words;
+  // The widget's clock ticks every 100ms; paint the fill every frame so it
+  // glides instead of stepping.
+  useEffect(() => {
+    if (!live || !words) return;
+    let frame = 0;
+    const paint = () => {
+      const now = progress + Math.max(0, Date.now() - measuredAt);
+      const spans = wordsRef.current?.children;
+      if (spans)
+        words.forEach((word, i) => {
+          const el = spans[i] as HTMLElement | undefined;
+          if (!el) return;
+          el.style.setProperty("--fill", wordFill(word, now).toFixed(4));
+          el.toggleAttribute(
+            "data-active",
+            now >= word.time && now < word.endTime + 150,
+          );
+        });
+      frame = requestAnimationFrame(paint);
+    };
+    paint();
+    return () => cancelAnimationFrame(frame);
+  }, [live, words, progress, measuredAt]);
   return (
     <p
       aria-current={current || undefined}
+      data-words={(current && words) || undefined}
       data-center={center || undefined}
       style={{ gridRow }}
       title={text}
     >
-      {text}
+      {current && words ? (
+        <span aria-label={text} ref={wordsRef}>
+          {words.map((word, i) => (
+            <span key={`${word.time}-${i}`} aria-hidden data-word>
+              {word.text}
+              {!word.joined && i < words.length - 1 ? " " : ""}
+            </span>
+          ))}
+        </span>
+      ) : (
+        text
+      )}
+    </p>
+  );
+}
+
+/**
+ * Apple Music style "• • •" for a long instrumental gap: the dots light up
+ * one after another across the gap, breathing while they wait.
+ */
+function LyricGap({
+  start,
+  end,
+  progress,
+  measuredAt,
+  gridRow,
+}: {
+  start: number;
+  end: number;
+  progress: number;
+  measuredAt: number;
+  gridRow: number;
+}) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const paint = () => {
+      const now = progress + Math.max(0, Date.now() - measuredAt);
+      const el = ref.current;
+      if (el) {
+        const t = Math.min(1, Math.max(0, (now - start) / (end - start)));
+        // Leave the last moment for the dots to shrink away before the line.
+        const lit = Math.min(1, t / 0.9);
+        Array.from(el.children).forEach((dot, i) =>
+          (dot as HTMLElement).style.setProperty(
+            "--lit",
+            Math.min(1, Math.max(0, lit * 3 - i)).toFixed(3),
+          ),
+        );
+        el.style.setProperty("--out", Math.max(0, (t - 0.9) / 0.1).toFixed(3));
+      }
+      frame = requestAnimationFrame(paint);
+    };
+    paint();
+    return () => cancelAnimationFrame(frame);
+  }, [start, end, progress, measuredAt]);
+  return (
+    <p
+      ref={ref}
+      className={styles.gap}
+      role="img"
+      aria-label="Instrumental"
+      data-center
+      style={{ gridRow }}
+    >
+      <span />
+      <span />
+      <span />
     </p>
   );
 }
@@ -117,6 +219,18 @@ export default function SpotifyWidget({
       ? 0
       : Math.min(Math.max(0, previewIndex - 1), lines.length - 3);
   const visibleLines = lines.slice(windowStart, windowStart + 3);
+  // A long instrumental stretch (intro, or a break between lines) gets the
+  // "• • •" in the middle, between the line before and the line after.
+  const nextIndex = lines.findIndex((line) => line.time > progress);
+  const before = lines[nextIndex - 1];
+  const gapStart =
+    nextIndex < 0 ? -1 : before ? (before.endTime ?? Infinity) : 0;
+  const gap =
+    nextIndex >= 0 &&
+    progress >= gapStart &&
+    lines[nextIndex].time - gapStart >= 5_000
+      ? { start: gapStart, end: lines[nextIndex].time, nextIndex }
+      : null;
   const artist = spotify.primaryArtist || spotify.artist.split(/,\s+/)[0];
   // Feature credits ("(feat. …)") only crowd the card; the artist line
   // already names who made it.
@@ -184,12 +298,40 @@ export default function SpotifyWidget({
           <SpotifyArtwork src={spotify.artwork} />
         </div>
       </div>
-      {showLyrics && (
+      {showLyrics && gap && (
+        <div className={styles.preview} key={`gap-${gap.nextIndex}`}>
+          {before && (
+            <LyricLine
+              text={before.text}
+              progress={progress}
+              measuredAt={clock}
+              gridRow={1}
+            />
+          )}
+          <LyricGap
+            start={gap.start}
+            end={gap.end}
+            progress={progress}
+            measuredAt={clock}
+            gridRow={2}
+          />
+          <LyricLine
+            text={lines[gap.nextIndex].text}
+            progress={progress}
+            measuredAt={clock}
+            gridRow={3}
+          />
+        </div>
+      )}
+      {showLyrics && !gap && (
         <div className={styles.preview} key={windowStart}>
           {visibleLines.map((line, slot) => (
             <LyricLine
               key={`${windowStart}-${line.time}-${slot}`}
               text={line.text}
+              words={line.words}
+              progress={progress}
+              measuredAt={clock}
               current={windowStart + slot === index}
               center={slot === 1}
               gridRow={slot + 1}

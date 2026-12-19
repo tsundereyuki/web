@@ -229,8 +229,8 @@ export const CREDIT_SECTIONS: CreditSection[] = [
         license: "OFL-1.1",
       },
       {
-        name: "Chakra Petch",
-        href: "https://github.com/cadsondemak/Chakra-Petch",
+        name: "Prompt",
+        href: "https://github.com/cadsondemak/Prompt",
         by: "Cadson Demak",
         use: { en: "Thai text", th: "ภาษาไทย" },
         license: "OFL-1.1",

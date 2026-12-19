@@ -1,12 +1,12 @@
 /*
- * Site fonts. Layout imports this file; the Latin (Poppins) and Thai (Chakra Petch)
+ * Site fonts. Layout imports this file; the Latin (Poppins) and Thai (Prompt)
  * faces load up front. The CJK faces load on demand from
  * app/components/layout/deferred-fonts.tsx when CJK text appears: Japanese is
  * M PLUS Rounded 1c, Korean is LINE Seed Sans KR, Chinese is Noto Sans SC/TC.
  * The Noto Sans faces also fill in characters those fonts do not have.
  */
 @import "./poppins.css";
-@import "./chakra-petch.css";
+@import "./prompt.css";
 
 /*
  * Arial sized to Poppins' metrics (the values next/font uses), so text keeps
@@ -38,7 +38,7 @@
     "M PLUS Rounded 1c", "Noto Sans JP Variable", "LINE Seed Sans KR",
     "Noto Sans SC Variable", "Noto Sans TC Variable", "Noto Sans KR Variable";
   --font-app-ui:
-    "Poppins", "Poppins Fallback", "Chakra Petch", var(--font-app-cjk),
+    "Poppins", "Poppins Fallback", "Prompt", var(--font-app-cjk),
     system-ui, sans-serif;
   font-family: var(--font-app-ui);
 }

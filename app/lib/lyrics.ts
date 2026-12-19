@@ -1,8 +1,40 @@
 import { isRecord } from "./json";
 import type { SpotifyView } from "./status-types";
 
+/** One timed word or syllable; `joined` means no space follows it. */
+export type LyricWord = {
+  time: number;
+  endTime: number;
+  text: string;
+  joined: boolean;
+};
+
 /** One timed line, in milliseconds from the start of the track. */
-export type LyricLine = { time: number; text: string; endTime?: number };
+export type LyricLine = {
+  time: number;
+  text: string;
+  endTime?: number;
+  /** Word-by-word timing, when the provider has it. */
+  words?: LyricWord[];
+};
+
+function readWords(value: unknown): LyricWord[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const words: LyricWord[] = [];
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.text !== "string") return undefined;
+    const time = finite(item.startTime);
+    const endTime = finite(item.endTime);
+    if (time === undefined || endTime === undefined) return undefined;
+    words.push({
+      time,
+      endTime: Math.max(time, endTime),
+      text: item.text,
+      joined: item.isPartOfWord === true,
+    });
+  }
+  return words.length > 0 ? words : undefined;
+}
 
 /** Lyrics as returned by `GET /v3/lyrics` on the site's own API. */
 export type LyricsRecord = {
@@ -34,10 +66,12 @@ export function normalizeLyrics(value: unknown): LyricsRecord | null {
       const time = finite(line.startTime);
       if (time === undefined) continue;
       const endTime = finite(line.endTime);
+      const words = readWords(line.syllables);
       lines.push({
         time,
         text: line.text,
         ...(endTime !== undefined && endTime > time ? { endTime } : {}),
+        ...(words ? { words } : {}),
       });
     }
     lines.sort((a, b) => a.time - b.time);
@@ -77,6 +111,13 @@ export function activeLyricIndex(
     : index;
 }
 
+/** How far through a word the track is, from 0 to 1. */
+export function wordFill(word: LyricWord, progress: number): number {
+  if (progress <= word.time) return 0;
+  if (progress >= word.endTime) return 1;
+  return (progress - word.time) / (word.endTime - word.time);
+}
+
 export function spotifyTrackId(url: string): string | null {
   const match = url.match(
     /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]{22})(?:[?#].*)?$/,
@@ -109,9 +150,11 @@ export function preparePreviewLyrics(lines: LyricLine[]): LyricLine[] {
       line.endTime ?? Infinity,
       lines[index + 1]?.time ?? Infinity,
     );
+    const words = line.words?.filter((word) => word.text.trim());
     visible.push({
       ...line,
       text,
+      words: words?.length ? words : undefined,
       ...(Number.isFinite(endTime) ? { endTime } : {}),
     });
   }
