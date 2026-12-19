@@ -52,6 +52,11 @@ function LyricLine({
     let frame = 0;
     const paint = () => {
       const now = progress + Math.max(0, Date.now() - measuredAt);
+      // Once every word is sung, the whole line glows together.
+      wordsRef.current?.toggleAttribute(
+        "data-done",
+        now >= words[words.length - 1].endTime,
+      );
       const spans = wordsRef.current?.children;
       if (spans)
         words.forEach((word, i) => {
