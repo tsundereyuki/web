@@ -25,7 +25,10 @@ test("<Time> renders a placeholder on the server, seconds shown", () => {
   assert.match(html, /<button[^>]*class="time-tag/);
   assert.match(html, /aria-pressed="true"/);
   assert.match(html, /data-time-zone="Asia\/Tokyo"/);
-  assert.match(html, /--:--/);
+  // Dashes in digit-wide cells, so the real digits don't shift the text.
+  const text = html.replace(/<[^>]+>/g, "");
+  assert.match(text, /--:--/);
+  assert.match(html, /w-\[1ch\] text-center">-</);
 });
 
 test("<Time> inherits the color of a surrounding <color>", () => {

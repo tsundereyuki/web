@@ -18,6 +18,7 @@ import { preload } from "react-dom";
 import Scrollbar from "./components/layout/scrollbar";
 import SoundEffects from "./components/layout/sound-effects";
 import InlineScript from "./components/layout/inline-script";
+import { backgroundPreloadScript } from "./lib/backgrounds";
 
 // Fetch the body weights of Poppins with the HTML, so they are in before
 // first paint and swapping them in does not reflow the text.
@@ -86,6 +87,7 @@ export default function RootLayout({
     >
       <head>
         <InlineScript html={bootScript} />
+        <InlineScript html={backgroundPreloadScript} />
       </head>
       <body className="font-app-ui has-[[data-loading-overlay]]:overflow-hidden [margin:0] [overflow-x:hidden] [background:var(--page-background)] [color:var(--text)] [font-family:var(--font-site)] [min-height:100svh]">
         <AnimateUIProvider>

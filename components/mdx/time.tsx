@@ -164,6 +164,20 @@ function Digits({ value, max }: { value: string; max: number }) {
 }
 
 /**
+ * The server's stand-in for two digits, before the clock knows the time. Each
+ * dash sits in a digit-wide cell, so the real digits take exactly its place
+ * and the text after the clock doesn't shift when they arrive.
+ */
+function Dashes() {
+  return (
+    <>
+      <span className="inline-block w-[1ch] text-center">-</span>
+      <span className="inline-block w-[1ch] text-center">-</span>
+    </>
+  );
+}
+
+/**
  * Markdown `<Time>` tag: a live clock, shown as HH:MM:ss in 24-hour time.
  * Clicking it (or Enter/Space) folds the seconds away to HH:MM, and back.
  * `<Time />` shows Yuki's time (Asia/Bangkok); `<Time zone="Asia/Tokyo" />`
@@ -203,7 +217,11 @@ export default function Time({
         className={`inline-flex [vertical-align:baseline] [white-space:nowrap] ${noUnderline ? "" : "[border-bottom:1px_dotted_color-mix(in_srgb,_currentColor_45%,_transparent)]"}`}
       >
         {now === null ? (
-          `${hours}:${minutes}`
+          <>
+            <Dashes />
+            <Colon live={false} />
+            <Dashes />
+          </>
         ) : (
           <>
             <Digits value={hours} max={2} />
@@ -217,7 +235,7 @@ export default function Time({
           style={{ maxWidth: seconds ? "3ch" : 0 }}
         >
           <Colon live={now !== null} />
-          {now === null ? secs : <Digits value={secs} max={5} />}
+          {now === null ? <Dashes /> : <Digits value={secs} max={5} />}
         </span>
       </span>
     </button>

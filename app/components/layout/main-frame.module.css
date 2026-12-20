@@ -69,6 +69,21 @@
   pointer-events: none;
 }
 /*
+ * The visit's first still, painted straight from the server HTML: the <head>
+ * script (backgroundPreloadScript) sets --first-still before anything renders,
+ * so the background shows without waiting for React. The <img> still below
+ * covers it once loaded, and StillBackground then clears the property.
+ */
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--first-still, none) center / cover no-repeat;
+  opacity: 0.35;
+  pointer-events: none;
+}
+/*
  * The now-playing music video (frame-video-background.tsx), clipped to the
  * frame and dimmed so the frame's gradient still reads over it. Hidden until
  * it's actually playing, so a slow or failed load shows the plain frame.

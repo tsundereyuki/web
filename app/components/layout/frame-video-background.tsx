@@ -7,7 +7,11 @@ import {
   preloadBackgroundSelection,
   resolveBackgroundVideo,
 } from "@/app/lib/background-video";
-import { backgroundSrcSet, randomBackground } from "@/app/lib/backgrounds";
+import {
+  backgroundSrcSet,
+  randomBackground,
+  takeFirstBackground,
+} from "@/app/lib/backgrounds";
 import styles from "./main-frame.module.css";
 
 /** How long after the page's load event before any background work starts. */
@@ -195,9 +199,15 @@ function StillBackground({ videoOn }: { videoOn: boolean }) {
   useEffect(() => {
     // First run (the visit), or a video just stopped: a new random still.
     if (!src || (wasOn.current && !videoOn))
-      setSrc((previous) => randomBackground(previous));
+      // The visit's first still is the one the <head> script preloaded.
+      setSrc((!src && takeFirstBackground()) || randomBackground(src));
     wasOn.current = videoOn;
   }, [videoOn, src]);
+  useEffect(() => {
+    // The <img> (or a video) now covers the frame: drop the early CSS copy.
+    if ((src && loaded === src) || videoOn)
+      document.documentElement.style.removeProperty("--first-still");
+  }, [src, loaded, videoOn]);
   if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a decorative full-bleed layer, already WebP
@@ -209,7 +219,7 @@ function StillBackground({ videoOn }: { videoOn: boolean }) {
       // laptops) or the full 1920px one. backgrounds.ts lists them.
       srcSet={backgroundSrcSet(src)}
       sizes="100vw"
-      fetchPriority="low"
+      // The visit's first still is already preloaded by the <head> script.
       alt=""
       aria-hidden="true"
       decoding="async"
