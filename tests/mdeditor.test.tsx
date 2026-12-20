@@ -7,11 +7,13 @@ import MdEditor from "../app/mdeditor/md-editor";
 import { remarkColorTag } from "../app/lib/mdx/remark-color-tag";
 import { profileMdxComponents } from "../app/profile/mdx-components";
 
-test("the editor is just a text box and a preview", () => {
+test("the editor is a text box, a preview and a row of tag buttons", () => {
   const html = renderToStaticMarkup(<MdEditor />);
   assert.match(html, /<textarea [^>]*aria-label="Markdown"/);
   assert.match(html, /aria-label="Preview"/);
-  assert.doesNotMatch(html, /<button|<select/);
+  assert.match(html, /aria-label="Insert a tag"/);
+  assert.match(html, /<button[^>]*>.*?names/);
+  assert.doesNotMatch(html, /<select/);
 });
 
 test("markdown with custom tags compiles the way the preview does", async () => {

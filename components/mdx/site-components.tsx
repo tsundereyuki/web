@@ -5,6 +5,7 @@ import Flag from "./flag";
 import Game from "./game";
 import Lgbtq from "./lgbtq";
 import Location from "./location";
+import Names from "./names";
 import Time from "./time";
 
 /** Components available to the site's own markdown (the home bio). */
@@ -23,6 +24,9 @@ export const siteMdxComponents = {
   Location,
   // `<Time />`, `<Time zone="Asia/Tokyo" />`: a live HH:MM:ss clock; click to hide the seconds.
   Time,
+  // `<names />`, `<names list="friends" />`, `<names>text</names>`: opens a
+  // dialog of other names from content/names/index.ts (renamed like `<color>`).
+  Names,
   // Internal links keep client-side navigation and intent prefetching.
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (

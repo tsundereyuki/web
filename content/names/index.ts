@@ -1,0 +1,33 @@
+type Text = { en: string; th: string };
+
+export type NameEntry = {
+  /** The name itself, written as it is used. */
+  name: string;
+  /** How to read it, when the spelling doesn't say (optional). */
+  reading?: string;
+  /** Where or by whom it's used (optional). */
+  note?: Text;
+};
+
+export type NameList = {
+  /** The dialog's heading. */
+  title: Text;
+  names: NameEntry[];
+};
+
+/**
+ * Name lists for `<names />`. `<names />` shows `default`;
+ * `<names list="friends" />` shows another one. Add a list here and the tag
+ * picks it up.
+ */
+export const NAME_LISTS = {
+  default: {
+    title: { en: "Other names", th: "ชื่ออื่น ๆ" },
+    names: [
+      { name: "Yuki", note: { en: "Main name", th: "ชื่อหลัก" } },
+      { name: "tsundereyuki", note: { en: "Username", th: "ชื่อผู้ใช้" } },
+    ],
+  },
+} satisfies Record<string, NameList>;
+
+export type NameListId = keyof typeof NAME_LISTS;

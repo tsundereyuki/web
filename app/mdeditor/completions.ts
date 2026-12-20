@@ -20,7 +20,7 @@ export type Suggest = { from: number; query: string; items: Completion[] };
 const identities = Object.keys(IDENTITIES);
 const colors = Object.keys(NAMED_COLORS);
 
-const TAGS: Completion[] = [
+export const TAGS: Completion[] = [
   {
     label: "color",
     kind: "tag",
@@ -50,6 +50,12 @@ const TAGS: Completion[] = [
     kind: "tag",
     detail: "place, opens a map",
     insert: '<Location province="${Bangkok}" country="Thailand" />',
+  },
+  {
+    label: "names",
+    kind: "tag",
+    detail: "other names dialog",
+    insert: "<names />",
   },
   {
     label: "Time",
@@ -100,6 +106,7 @@ const ATTRIBUTES: Record<string, Completion[]> = {
   Game: [attr("name", "game title"), attr("steam", "Steam app id")],
   Location: [attr("province", "province or city"), attr("country", "country")],
   Time: [attr("zone", "IANA time zone")],
+  names: [attr("list", "name list id")],
 };
 
 /** Markdown snippets, offered while typing a word, like VS Code's. */

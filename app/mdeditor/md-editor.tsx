@@ -14,7 +14,16 @@ import * as runtime from "react/jsx-runtime";
 import { evaluate } from "@mdx-js/mdx";
 import { remarkColorTag } from "../lib/mdx/remark-color-tag";
 import { profileMdxComponents } from "../profile/mdx-components";
-import { expand, suggest, type Completion, type Suggest } from "./completions";
+import { motion, useReducedMotion } from "motion/react";
+import ring from "@/components/mdx/dialog-border.module.css";
+import { borderStyle } from "@/components/mdx/dialog-border";
+import {
+  TAGS,
+  expand,
+  suggest,
+  type Completion,
+  type Suggest,
+} from "./completions";
 import SuggestWidget, { caretPoint } from "./suggest-widget";
 
 const DRAFT_KEY = "ryn:mdeditor";
@@ -90,6 +99,19 @@ export default function MdEditor() {
     setOpen(null);
   };
 
+  /** A toolbar tag, put in at the caret (replacing any selection). */
+  const insertTag = (item: Completion) => {
+    const node = area.current;
+    if (!node) return;
+    const from = node.selectionStart;
+    const to = node.selectionEnd;
+    const { text, start, end } = expand(item.insert);
+    pendingSelection.current = [from + start, from + end];
+    setSource(source.slice(0, from) + text + source.slice(to));
+    setOpen(null);
+    node.focus();
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const node = event.currentTarget;
     if (event.key === " " && event.ctrlKey) {
@@ -121,83 +143,206 @@ export default function MdEditor() {
       setOpen(null);
   };
 
+  // Set once the saved draft is in, so the empty first render can't erase it
+  // (the frame never comes while the tab is in the background).
+  const loaded = useRef(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
         setSource(localStorage.getItem(DRAFT_KEY) ?? "");
       } catch {}
+      loaded.current = true;
     });
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Recompile (and keep the text) a moment after typing stops.
+  // Keep the text a moment after typing stops.
   useEffect(() => {
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
       try {
+        if (!loaded.current) return;
         if (source) localStorage.setItem(DRAFT_KEY, source);
         else localStorage.removeItem(DRAFT_KEY);
       } catch {}
-      try {
-        const { default: compiled } = await evaluate(source, {
-          ...runtime,
-          baseUrl: window.location.href,
-          remarkPlugins: [remarkColorTag],
-        });
-        setContent(() => compiled as Compiled);
-        setError(null);
-      } catch (cause) {
-        // Keep the last preview that worked, and say what's wrong.
-        setError(cause instanceof Error ? cause.message : String(cause));
-      }
     }, 250);
     return () => clearTimeout(timer);
   }, [source]);
 
+  // Recompile on every change; a slower, older compile never overwrites a
+  // newer one.
+  useEffect(() => {
+    let current = true;
+    evaluate(source, {
+      ...runtime,
+      baseUrl: window.location.href,
+      remarkPlugins: [remarkColorTag],
+    }).then(
+      ({ default: compiled }) => {
+        if (!current) return;
+        setContent(() => compiled as Compiled);
+        setError(null);
+      },
+      (cause) => {
+        // Keep the last preview that worked, and say what's wrong.
+        if (current)
+          setError(cause instanceof Error ? cause.message : String(cause));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [source]);
+
+  const reduced = useReducedMotion();
+  const rise = (delay: number) =>
+    reduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: {
+            type: "spring" as const,
+            stiffness: 260,
+            damping: 26,
+            delay,
+          },
+        };
+  const words = source.trim() ? source.trim().split(/\s+/).length : 0;
+
   return (
-    <div className="grid h-dvh bg-background text-foreground md:grid-cols-2">
-      <div className="relative min-h-[50dvh] overflow-hidden border-b md:min-h-0 md:border-r md:border-b-0">
-        <textarea
-          ref={area}
-          aria-label="Markdown"
-          aria-autocomplete="list"
-          value={source}
-          spellCheck={false}
-          autoFocus
-          onChange={(event) => {
-            setSource(event.target.value);
-            refresh(event.target.value, event.target.selectionStart);
-          }}
-          onKeyDown={onKeyDown}
-          onBlur={() => setOpen(null)}
-          onClick={() => setOpen(null)}
-          onScroll={() => setOpen(null)}
-          className="absolute inset-0 h-full w-full resize-none bg-transparent p-6 font-mono text-[13px] leading-relaxed outline-none"
-        />
-        {open && (
-          <SuggestWidget
-            items={open.items}
-            query={open.query}
-            active={open.active}
-            position={{ left: open.left, top: open.top }}
-            onPick={accept}
-            onHover={(active) => setOpen({ ...open, active })}
+    <div className="flex min-h-dvh flex-col gap-4 bg-background p-4 text-foreground md:h-dvh md:p-6">
+      <motion.header
+        {...rise(0)}
+        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2"
+      >
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight md:text-xl">
+            <span className="text-muted-foreground">/yuki/</span>mdeditor
+          </h1>
+          <p className="text-xs text-muted-foreground md:text-sm">
+            Markdown with the site&apos;s own tags, previewed live. Saved in
+            this browser.
+          </p>
+        </div>
+        <p
+          aria-live="polite"
+          className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground"
+        >
+          <span
+            aria-hidden
+            className={`size-1.5 rounded-full ${error ? "bg-red-400" : "bg-emerald-400"}`}
           />
-        )}
+          {error ? "error" : "rendered"} · {words}{" "}
+          {words === 1 ? "word" : "words"}
+        </p>
+      </motion.header>
+
+      <motion.nav
+        {...rise(0.05)}
+        aria-label="Insert a tag"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+      >
+        {TAGS.map((tag) => (
+          <motion.button
+            key={tag.label}
+            type="button"
+            title={tag.detail}
+            whileHover={reduced ? undefined : { y: -2 }}
+            whileTap={reduced ? undefined : { scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 500, damping: 28 }}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => insertTag(tag)}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-popover px-3 py-1.5 font-mono text-xs text-popover-foreground transition-colors hover:border-white/25"
+          >
+            <span className="text-muted-foreground">&lt;</span>
+            {tag.label}
+            <span className="text-muted-foreground">&gt;</span>
+            <span className="hidden font-sans text-[11px] text-muted-foreground sm:inline">
+              {tag.detail}
+            </span>
+          </motion.button>
+        ))}
+        <span className="hidden shrink-0 self-center pl-1 text-[11px] text-muted-foreground md:inline">
+          or type <kbd className="font-mono">&lt;</kbd>, Ctrl+Space for hints
+        </span>
+      </motion.nav>
+
+      <div className="grid flex-1 gap-4 md:min-h-0 md:grid-cols-2">
+        <motion.div
+          {...rise(0.1)}
+          className={`${ring.animatedBorder} relative flex h-[55dvh] flex-col overflow-hidden rounded-2xl md:h-auto md:min-h-0`}
+          style={borderStyle([])}
+        >
+          <PaneTitle>Markdown</PaneTitle>
+          <div className="relative flex-1">
+            <textarea
+              ref={area}
+              aria-label="Markdown"
+              aria-autocomplete="list"
+              value={source}
+              spellCheck={false}
+              autoFocus
+              placeholder={
+                "# Hello\n\nI like <color pink>pink</color>. Type < for tags."
+              }
+              onChange={(event) => {
+                setSource(event.target.value);
+                refresh(event.target.value, event.target.selectionStart);
+              }}
+              onKeyDown={onKeyDown}
+              onBlur={() => setOpen(null)}
+              onClick={() => setOpen(null)}
+              onScroll={() => setOpen(null)}
+              className="absolute inset-0 h-full w-full resize-none bg-transparent px-5 py-4 font-mono text-[13px] leading-relaxed outline-none placeholder:text-muted-foreground/50"
+            />
+            {open && (
+              <SuggestWidget
+                items={open.items}
+                query={open.query}
+                active={open.active}
+                position={{ left: open.left, top: open.top }}
+                onPick={accept}
+                onHover={(active) => setOpen({ ...open, active })}
+              />
+            )}
+          </div>
+        </motion.div>
+
+        <motion.section
+          {...rise(0.15)}
+          aria-label="Preview"
+          className="flex min-h-[40dvh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-popover md:min-h-0"
+        >
+          <PaneTitle>Preview</PaneTitle>
+          <div className="flex-1 overflow-y-auto px-5 py-4">
+            {error && (
+              <pre className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs whitespace-pre-wrap text-red-300">
+                {error}
+              </pre>
+            )}
+            {!source.trim() && (
+              <p className="text-sm text-muted-foreground">
+                The rendered page shows up here.
+              </p>
+            )}
+            <PreviewBoundary resetKey={Content} onError={setError}>
+              {Content && (
+                <div className="text-sm" data-mdeditor-preview>
+                  <Content components={profileMdxComponents} />
+                </div>
+              )}
+            </PreviewBoundary>
+          </div>
+        </motion.section>
       </div>
-      <section aria-label="Preview" className="min-h-0 overflow-y-auto p-6">
-        {error && (
-          <pre className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-xs whitespace-pre-wrap text-red-300">
-            {error}
-          </pre>
-        )}
-        <PreviewBoundary resetKey={Content} onError={setError}>
-          {Content && (
-            <div className="text-sm" data-mdeditor-preview>
-              <Content components={profileMdxComponents} />
-            </div>
-          )}
-        </PreviewBoundary>
-      </section>
+    </div>
+  );
+}
+
+function PaneTitle({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 border-b border-white/10 px-5 py-2.5 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+      {children}
     </div>
   );
 }

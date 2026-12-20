@@ -10,5 +10,6 @@ content/pages/<page>/th.mdx
 - `home/`: the bio on the home page.
 - `blog/`: the intro under the Blog heading.
 
-The same MDX tags as the docs work here (`<color>`, `<Flag>`, `<Location>`, `<Time>`, …).
+The same MDX tags as the docs work here (`<color>`, `<Flag>`, `<Location>`, `<Time>`, `<names>`, …).
+`<names />` lists names from `content/names/index.ts`; add more lists there and pick one with `<names list="id" />`.
 Show a page's text with `<LocalizedMdx en={En} th={Th} />` (app/components/settings/localized-mdx.tsx).

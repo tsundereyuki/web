@@ -1,0 +1,37 @@
+.trigger {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.name {
+  font-weight: 500;
+}
+
+.reading {
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+}
+
+.note {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
