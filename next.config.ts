@@ -70,6 +70,9 @@ const nextConfig: NextConfig = {
       // Any ?page=… on /more is carried over to /?tab=more&page=….
       { source: "/more", destination: "/?tab=more", permanent: true },
       { source: "/nt", destination: "/newtab", permanent: true },
+      // The CMS renders links between posts as /posts/<slug>.
+      { source: "/posts", destination: "/blog", permanent: true },
+      { source: "/posts/:slug", destination: "/blog/:slug", permanent: true },
       // Temporary, so a new donation page can replace it later.
       {
         source: "/donate",

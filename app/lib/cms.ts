@@ -1,0 +1,119 @@
+/** Content API client for the CMS (docs: tsundereyuki/cms docs/API.md). Server-side only. */
+
+const CMS_URL = (process.env.CMS_URL || "https://cms.yuki.in.th").replace(
+  /\/+$/,
+  "",
+);
+const REVALIDATE_SECONDS = 60;
+
+export type CmsMedia = {
+  id: number;
+  url: string;
+  alt: string | null;
+  width: number | null;
+  height: number | null;
+  sizes?: Partial<
+    Record<
+      "thumbnail" | "card" | "large" | "og",
+      { url: string; width: number; height: number }
+    >
+  >;
+};
+export type CmsTaxonomy = { id: number; name: string; slug: string };
+export type CmsAuthor = { id: number; name: string; slug: string };
+
+export type CmsPost = {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  publishedAt: string;
+  updatedAt: string;
+  readingTime: number | null;
+  featured: boolean;
+  featuredImage: CmsMedia | null;
+  author: CmsAuthor | null;
+  categories: CmsTaxonomy[];
+  tags: CmsTaxonomy[];
+  seo?: {
+    title: string | null;
+    description: string | null;
+    image: CmsMedia | null;
+    canonicalUrl: string | null;
+  };
+  contentHtml?: string;
+};
+
+export type CmsPagination = {
+  page: number;
+  limit: number;
+  totalDocs: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+};
+
+export class CmsNotFoundError extends Error {}
+
+async function cms<T>(path: string): Promise<T> {
+  const secret = process.env.CMS_API_SECRET;
+  if (!secret) throw new Error("CMS_API_SECRET is not set");
+  const res = await fetch(`${CMS_URL}/api/v1/${path}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    next: { revalidate: REVALIDATE_SECONDS, tags: ["cms"] },
+  });
+  if (res.status === 404) throw new CmsNotFoundError(path);
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body?.success) {
+    throw new Error(
+      `CMS ${res.status} ${body?.error?.code ?? ""}: ${body?.error?.message ?? res.statusText}`,
+    );
+  }
+  return body as T;
+}
+
+export function listPosts(
+  opts: { page?: number; limit?: number; tag?: string; category?: string } = {},
+) {
+  const params = new URLSearchParams();
+  if (opts.page && opts.page > 1) params.set("page", String(opts.page));
+  params.set("limit", String(opts.limit ?? 10));
+  if (opts.tag) params.set("tag", opts.tag);
+  if (opts.category) params.set("category", opts.category);
+  return cms<{ data: CmsPost[]; pagination: CmsPagination }>(`posts?${params}`);
+}
+
+/** Every published post's slug and last edit, for the sitemap (paged at the API's 100 max). */
+export async function listPostSlugs() {
+  const posts: Pick<CmsPost, "slug" | "updatedAt">[] = [];
+  for (let page = 1; ; page++) {
+    const { data, pagination } = await cms<{
+      data: Pick<CmsPost, "slug" | "updatedAt">[];
+      pagination: CmsPagination;
+    }>(`posts?limit=100&page=${page}&fields=updatedAt`);
+    posts.push(...data);
+    if (!pagination.hasNextPage) return posts;
+  }
+}
+
+export async function getPost(slug: string): Promise<CmsPost | null> {
+  if (!/^[a-z0-9][a-z0-9-]*$/i.test(slug)) return null;
+  try {
+    const { data } = await cms<{ data: CmsPost }>(
+      `posts/${encodeURIComponent(slug)}?format=html`,
+    );
+    return data;
+  } catch (error) {
+    if (error instanceof CmsNotFoundError) return null;
+    throw error;
+  }
+}
+
+export function formatPostDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Bangkok",
+  });
+}

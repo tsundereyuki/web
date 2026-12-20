@@ -4,6 +4,28 @@ import { requestOrigin } from "./lib/domain";
 import { source } from "./lib/docs-source";
 import { i18n } from "./lib/i18n";
 import { buildSitemap } from "./lib/sitemap-entries";
+import { listPostSlugs } from "./lib/cms";
+
+/** /blog and each post; left out (not failing the sitemap) if the CMS is unreachable. */
+async function blogEntries(origin: string): Promise<MetadataRoute.Sitemap> {
+  const posts = await listPostSlugs().catch((error) => {
+    console.error("sitemap: could not list blog posts", error);
+    return [];
+  });
+  return [
+    {
+      url: new URL("/blog", origin).href,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    ...posts.map((post) => ({
+      url: new URL(`/blog/${post.slug}`, origin).href,
+      lastModified: post.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+  ];
+}
 
 /**
  * Untranslated docs pages are served in every language from the English file;
@@ -20,11 +42,15 @@ function hasOwnFile(page: { path: string; locale?: string }) {
 // Next.js serializes this metadata route to /sitemap.xml. Reading the request
 // headers renders it per request, so its URLs use the domain being visited.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return buildSitemap(
-    source
-      .getPages()
-      .filter(hasOwnFile)
-      .map((page) => page.url),
-    requestOrigin(await headers()),
-  );
+  const origin = requestOrigin(await headers());
+  return [
+    ...buildSitemap(
+      source
+        .getPages()
+        .filter(hasOwnFile)
+        .map((page) => page.url),
+      origin,
+    ),
+    ...(await blogEntries(origin)),
+  ];
 }

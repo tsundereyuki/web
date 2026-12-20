@@ -9,7 +9,13 @@ import {
   type CSSProperties,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { HomeIcon, GridIcon, CodeIcon, ChevronRightIcon } from "@curet/icons";
+import {
+  HomeIcon,
+  GridIcon,
+  CodeIcon,
+  ChevronRightIcon,
+  NotebookIcon,
+} from "@curet/icons";
 import TabLens from "@/components/kavyn/tab-lens";
 import Link from "./intent-link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -97,7 +103,13 @@ function Navigation({
   }, [settingsOpen]);
   const pathname = usePathname();
   // Top-level pages are tabs of /, so the current item is named by ?tab.
-  const currentHref = pathname === "/" ? tabHref(findTab(tab)) : pathname;
+  // Blog posts (/blog/<slug>) light up the Blog item.
+  const currentHref =
+    pathname === "/"
+      ? tabHref(findTab(tab))
+      : pathname.startsWith("/blog/")
+        ? "/blog"
+        : pathname;
   // Rendering the next route can block the main thread for a moment. Switch the
   // active item on click so the pill and highlight animate before that work,
   // instead of jumping once the new page has committed.
@@ -130,6 +142,11 @@ function Navigation({
       name: t("Developing", "งานพัฒนา"),
       href: tabHref("dev"),
       icon: <CodeIcon {...ICON} />,
+    },
+    {
+      name: t("Blog", "บล็อก"),
+      href: "/blog",
+      icon: <NotebookIcon {...ICON} />,
     },
     {
       name: t("More", "เพิ่มเติม"),
