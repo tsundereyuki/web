@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { API_ORIGIN } from "./api-origin";
 import {
   DISCORD_PROFILE_URL,
   normalizeActivities,
   normalizeDiscord,
 } from "./discord-profile";
-import { normalizeSpotify } from "./spotify";
 
 /**
  * SVG cards for the GitHub profile README. GitHub serves README images through
@@ -148,14 +146,10 @@ export async function loadStacks(): Promise<[string, number][]> {
   return [...totals].sort((a, b) => b[1] - a[1]);
 }
 
-/* ---------- Plain, text-like layout ---------- */
+/* ---------- shadcn/ui-style cards ---------- */
 
-/**
- * Transparent background, and colors that follow the reader's GitHub theme
- * through prefers-color-scheme (which works inside an <img> SVG).
- */
 /** Poppins (Latin), embedded: an <img> SVG can't load outside fonts. */
-const POPPINS = [400, 600, 700]
+const POPPINS = [400, 500, 600]
   .map((weight) => {
     try {
       const data = readFileSync(
@@ -171,13 +165,51 @@ const POPPINS = [400, 600, 700]
   })
   .join("");
 
+/**
+ * shadcn/ui's zinc theme. The colors follow the reader's GitHub theme through
+ * prefers-color-scheme, which works inside an <img> SVG.
+ */
 const STYLE = `<style>${POPPINS}
-.t{fill:#1f2328}.m{fill:#59636e}.a{fill:#bf3989}.g{fill:#1a7f37}.track{fill:#d1d9e0}
-@media (prefers-color-scheme:dark){.t{fill:#e6edf3}.m{fill:#9198a1}.a{fill:#f778ba}.g{fill:#3fb950}.track{fill:#30363d}}
+.card{fill:#ffffff;stroke:#e4e4e7}.t{fill:#09090b}.m{fill:#71717a}.badge{fill:#f4f4f5;stroke:#e4e4e7}.sep{stroke:#e4e4e7}
+@media (prefers-color-scheme:dark){.card{fill:#09090b;stroke:#27272a}.t{fill:#fafafa}.m{fill:#a1a1aa}.badge{fill:#18181b;stroke:#27272a}.sep{stroke:#27272a}}
 text{font-family:Poppins,-apple-system,'Segoe UI',Ubuntu,'Helvetica Neue',sans-serif}
 </style>`;
 
 type Block = { width: number; height: number; body: string; defs?: string };
+
+const PAD = 24;
+const HEADER = 72;
+
+/** A shadcn Card: border, rounded-xl, CardTitle + CardDescription, content. */
+function card(
+  title: string,
+  description: string,
+  content: Block,
+  height = content.height + HEADER + PAD,
+): Block {
+  const width = content.width + PAD * 2;
+  return {
+    width,
+    height,
+    defs: content.defs,
+    body: `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" class="card"/>
+<text x="${PAD}" y="${PAD + 14}" font-size="15" font-weight="600" class="t">${escapeXml(title)}</text>
+<text x="${PAD}" y="${PAD + 34}" font-size="12" class="m">${escapeXml(description)}</text>
+<g transform="translate(${PAD} ${HEADER})">${content.body}</g>`,
+  };
+}
+
+/** A card made taller: its border rect is the first height in the body. */
+function stretch(block: Block, height: number): Block {
+  return {
+    ...block,
+    height,
+    body: block.body.replace(
+      `height="${block.height - 1}"`,
+      `height="${height - 1}"`,
+    ),
+  };
+}
 
 function svgOf(blocks: { block: Block; x: number; y: number }[]) {
   const width = Math.max(...blocks.map(({ block, x }) => x + block.width));
@@ -192,19 +224,17 @@ export function single(block: Block) {
   return svgOf([{ block, x: 0, y: 0 }]);
 }
 
-const heading = (text: string, cls = "a") =>
-  `<text x="0" y="14" font-size="12" font-weight="700" letter-spacing="1" class="${cls}">${escapeXml(text)}</text>`;
-
 /* ---------- Discord ---------- */
 
 const STATUS: Record<string, [string, string]> = {
-  online: ["#23a55a", "Online"],
-  idle: ["#f0b232", "Idle"],
-  dnd: ["#f23f43", "Do not disturb"],
-  offline: ["#80848e", "Offline"],
+  online: ["#22c55e", "Online"],
+  idle: ["#eab308", "Idle"],
+  dnd: ["#ef4444", "Do not disturb"],
+  offline: ["#71717a", "Offline"],
 };
 
-export async function discordBlock(width = 400): Promise<Block> {
+export async function discordCard(width = 400) {
+  const inner = width - PAD * 2;
   const raw = await fetchJson(DISCORD_PROFILE_URL, { cache: "no-store" }).catch(
     () => null,
   );
@@ -214,80 +244,131 @@ export async function discordBlock(width = 400): Promise<Block> {
     profile?.displayName || profile?.globalName || profile?.username || "Yuki";
   const [dot, statusText] = STATUS[profile?.status ?? ""] ?? STATUS.offline;
   const avatar = await inlineImage(profile?.avatar ?? "");
+  const x = avatar ? 52 : 0;
 
   const lines = activities.length
     ? activities.map((activity, i) => {
-        const y = 92 + i * 22;
+        const y = 84 + i * 22;
         const extra = [activity.details, activity.state]
           .filter(Boolean)
           .join(" · ");
-        return `<text x="0" y="${y}" font-size="13"><tspan class="m">${escapeXml(activity.type)}</tspan> <tspan class="t" font-weight="600">${escapeXml(clip(activity.name, 22))}</tspan>${extra ? `<tspan class="m"> · ${escapeXml(clip(extra, 30))}</tspan>` : ""}</text>`;
+        return `<text x="0" y="${y}" font-size="12"><tspan class="m">${escapeXml(activity.type)}</tspan> <tspan class="t" font-weight="500">${escapeXml(clip(activity.name, 20))}</tspan>${extra ? `<tspan class="m"> · ${escapeXml(clip(extra, 24))}</tspan>` : ""}</text>`;
       })
     : [
-        `<text x="0" y="92" font-size="13" class="m">${statusText === "Offline" ? "Away from Discord" : "Not doing anything right now"}</text>`,
+        `<text x="0" y="84" font-size="12" class="m">${statusText === "Offline" ? "Away from Discord" : "Not doing anything right now"}</text>`,
       ];
 
-  const body = `${heading("DISCORD")}
-${avatar ? `<image href="${avatar}" x="0" y="26" width="40" height="40" clip-path="url(#dc-av)"/>` : ""}
-<text x="${avatar ? 52 : 0}" y="44" font-size="16" font-weight="600" class="t">${escapeXml(clip(name, 28))}</text>
-<circle cx="${(avatar ? 52 : 0) + 4}" cy="58" r="4" fill="${dot}"/>
-<text x="${(avatar ? 52 : 0) + 14}" y="62" font-size="12" class="m">${statusText}${profile?.username ? ` · @${escapeXml(profile.username)}` : ""}</text>
-${lines.join("\n")}`;
-  return {
-    width,
-    height: 100 + Math.max(0, lines.length - 1) * 22,
-    body,
-    defs: `<clipPath id="dc-av"><circle cx="20" cy="46" r="20"/></clipPath>`,
+  const content: Block = {
+    width: inner,
+    height: 92 + (lines.length - 1) * 22,
+    defs: `<clipPath id="dc-av"><circle cx="20" cy="20" r="20"/></clipPath>`,
+    body: `${avatar ? `<image href="${avatar}" x="0" y="0" width="40" height="40" clip-path="url(#dc-av)"/>` : ""}
+<text x="${x}" y="17" font-size="15" font-weight="600" class="t">${escapeXml(clip(name, 26))}</text>
+${profile?.username ? `<text x="${x}" y="35" font-size="12" class="m">@${escapeXml(profile.username)}</text>` : ""}
+<g transform="translate(${inner} 12)">${statusBadge(dot, statusText)}</g>
+<line x1="0" x2="${inner}" y1="58.5" y2="58.5" class="sep"/>
+${lines.join("\n")}`,
   };
+  return card("Discord", "Profile and activity", content);
 }
 
-/* ---------- Currently playing (Spotify) ---------- */
-
-function formatTime(ms: number) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+/** A right-aligned outline Badge with a colored dot. */
+function statusBadge(dot: string, text: string) {
+  const w = 26 + text.length * 6.4;
+  return `<rect x="${-w}" y="0" width="${w}" height="22" rx="11" class="badge"/>
+<circle cx="${-w + 12}" cy="11" r="3.5" fill="${dot}"/>
+<text x="${-w + 20}" y="15" font-size="11" font-weight="500" class="t">${escapeXml(text)}</text>`;
 }
 
-export async function spotifyBlock(width = 400): Promise<Block> {
-  const spotify = await fetchJson(`${API_ORIGIN}/v2/spotify`, {
-    cache: "no-store",
-  })
-    .then(normalizeSpotify)
-    .catch(() => null);
-  if (!spotify?.isPlaying)
-    return {
-      width,
-      height: 50,
-      body: `${heading("SPOTIFY", "m")}
-<text x="0" y="42" font-size="13" class="m">Not listening to anything</text>`,
-    };
-  const art = await inlineImage(spotify.artwork);
-  const x = art ? 52 : 0;
-  const barW = width - x;
-  const ratio =
-    spotify.duration > 0
-      ? Math.min(1, Math.max(0, spotify.progress / spotify.duration))
-      : 0;
-  return {
-    width,
-    height: 100,
-    defs: `<clipPath id="sp-art"><rect x="0" y="26" width="40" height="40" rx="6"/></clipPath>`,
-    body: `${heading("● LISTENING ON SPOTIFY", "g")}
-${art ? `<image href="${art}" x="0" y="26" width="40" height="40" preserveAspectRatio="xMidYMid slice" clip-path="url(#sp-art)"/>` : ""}
-<text x="${x}" y="44" font-size="15" font-weight="600" class="t">${escapeXml(clip(spotify.title, 34))}</text>
-<text x="${x}" y="62" font-size="12" class="m">${escapeXml(clip(spotify.artist, 44))}</text>
-<rect x="${x}" y="76" width="${barW}" height="3" rx="1.5" class="track"/>
-<rect x="${x}" y="76" width="${(barW * ratio).toFixed(1)}" height="3" rx="1.5" class="g">${
-      spotify.duration > spotify.progress
-        ? `<animate attributeName="width" from="${(barW * ratio).toFixed(1)}" to="${barW}" dur="${((spotify.duration - spotify.progress) / 1000).toFixed(1)}s" fill="freeze"/>`
-        : ""
-    }</rect>
-<text x="${x}" y="94" font-size="10" class="m">${formatTime(spotify.progress)}</text>
-<text x="${width}" y="94" font-size="10" class="m" text-anchor="end">${formatTime(spotify.duration)}</text>`,
+/* ---------- Contributions: streak and this year's total ---------- */
+
+type Day = { date: string; count: number };
+
+async function loadContributionDays(years: number[]): Promise<Day[]> {
+  const results = await Promise.allSettled(
+    years.map((year) =>
+      fetchJson(
+        `https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=${year}`,
+        { next: { revalidate: 300 } },
+      ),
+    ),
+  );
+  const days: Day[] = [];
+  for (const result of results) {
+    if (result.status !== "fulfilled") continue;
+    const list = (result.value as { contributions?: unknown }).contributions;
+    if (!Array.isArray(list)) continue;
+    for (const item of list as { date?: unknown; count?: unknown }[])
+      if (typeof item.date === "string" && typeof item.count === "number")
+        days.push({ date: item.date, count: item.count });
+  }
+  return days.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Today's date (YYYY-MM-DD) in Yuki's time zone. */
+function today() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(
+    new Date(),
+  );
+}
+
+export function contributionStats(days: Day[], now = today()) {
+  const year = now.slice(0, 4);
+  const past = days.filter((day) => day.date <= now);
+  const total = past
+    .filter((day) => day.date.startsWith(year))
+    .reduce((sum, day) => sum + day.count, 0);
+  // The streak is still alive when today has nothing yet.
+  let i = past.length - 1;
+  if (i >= 0 && past[i].date === now && past[i].count === 0) i--;
+  let current = 0;
+  for (; i >= 0 && past[i].count > 0; i--) current++;
+  let longest = 0;
+  let run = 0;
+  for (const day of past) {
+    run = day.count > 0 ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return { year, total, current, longest };
+}
+
+export async function contributionsCard(width = 400) {
+  const inner = width - PAD * 2;
+  const year = Number(today().slice(0, 4));
+  const stats = contributionStats(await loadContributionDays([year - 1, year]));
+  const cells = [
+    [
+      String(stats.current),
+      "Current streak",
+      stats.current === 1 ? "day" : "days",
+    ],
+    [
+      String(stats.longest),
+      "Longest streak",
+      stats.longest === 1 ? "day" : "days",
+    ],
+    [stats.total.toLocaleString("en-US"), `In ${stats.year}`, "contributions"],
+  ];
+  const cell = inner / cells.length;
+  const content: Block = {
+    width: inner,
+    height: 92,
+    body: cells
+      .map(
+        (
+          [value, label, unit],
+          i,
+        ) => `${i ? `<line x1="${(i * cell).toFixed(1)}" x2="${(i * cell).toFixed(1)}" y1="4" y2="84" class="sep"/>` : ""}
+<text x="${(i * cell + (i ? 16 : 0)).toFixed(1)}" y="14" font-size="12" class="m">${escapeXml(label)}</text>
+<text x="${(i * cell + (i ? 16 : 0)).toFixed(1)}" y="52" font-size="28" font-weight="600" class="t">${escapeXml(value)}</text>
+<text x="${(i * cell + (i ? 16 : 0)).toFixed(1)}" y="74" font-size="12" class="m">${escapeXml(unit)}</text>`,
+      )
+      .join("\n"),
   };
+  return card("Contributions", `@${GITHUB_USER} on GitHub`, content);
 }
 
-/* ---------- Most used stacks, with icons ---------- */
+/* ---------- Most used stacks, as badges with icons ---------- */
 
 /** simple-icons slugs where the GitHub language name doesn't map directly. */
 const ICON_SLUGS: Record<string, string> = {
@@ -317,56 +398,66 @@ async function iconPath(language: string): Promise<string> {
   }
 }
 
-export async function stacksBlock(
+export async function stacksCard(
   stacks: [string, number][],
   limit = 8,
   width = 820,
-): Promise<Block> {
+) {
+  const inner = width - PAD * 2;
   const top = stacks.slice(0, limit);
-  if (!top.length)
-    return {
-      width,
-      height: 50,
-      body: `${heading("MOST USED STACKS")}<text x="0" y="42" font-size="13" class="m">No language data right now</text>`,
-    };
   const total = top.reduce((sum, [, bytes]) => sum + bytes, 0) || 1;
   const icons = await Promise.all(top.map(([name]) => iconPath(name)));
-  const columns = Math.max(1, Math.min(top.length, Math.floor(width / 150)));
-  const cell = width / columns;
-  const items = top
-    .map(([name, bytes], i) => {
-      const x = (i % columns) * cell;
-      const y = 30 + Math.floor(i / columns) * 30;
-      const color = LANGUAGE_COLORS[name] ?? "#8b949e";
-      const pct = ((bytes / total) * 100).toFixed(1);
-      const icon = icons[i]
-        ? `<path transform="translate(${x} ${y}) scale(0.75)" d="${icons[i]}" fill="${color}"/>`
-        : `<circle cx="${x + 9}" cy="${y + 9}" r="7" fill="${color}"/>`;
-      return `${icon}
-<text x="${x + 26}" y="${y + 14}" font-size="13"><tspan class="t" font-weight="600">${escapeXml(clip(name, 12))}</tspan> <tspan class="m">${pct}%</tspan></text>`;
-    })
-    .join("\n");
-  return {
-    width,
-    height: 30 + Math.ceil(top.length / columns) * 30,
-    body: `${heading("MOST USED STACKS")}\n${items}`,
-  };
+  let x = 0;
+  let y = 0;
+  const badges = top.map(([name, bytes], i) => {
+    const pct = `${((bytes / total) * 100).toFixed(1)}%`;
+    const label = clip(name, 14);
+    const w = 44 + label.length * 7 + pct.length * 6.2;
+    if (x > 0 && x + w > inner) {
+      x = 0;
+      y += 40;
+    }
+    const color = LANGUAGE_COLORS[name] ?? "#a1a1aa";
+    const icon = icons[i]
+      ? `<path transform="translate(${x + 12} ${y + 9}) scale(0.6667)" d="${icons[i]}" fill="${color}"/>`
+      : `<circle cx="${x + 20}" cy="${y + 17}" r="5" fill="${color}"/>`;
+    const out = `<rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="34" rx="8" class="badge"/>
+${icon}
+<text x="${x + 34}" y="${y + 22}" font-size="12"><tspan class="t" font-weight="500">${escapeXml(label)}</tspan> <tspan class="m">${pct}</tspan></text>`;
+    x += w + 8;
+    return out;
+  });
+  const content: Block = top.length
+    ? { width: inner, height: y + 34, body: badges.join("\n") }
+    : {
+        width: inner,
+        height: 20,
+        body: `<text x="0" y="14" font-size="12" class="m">No language data right now</text>`,
+      };
+  return card(
+    "Most Used Stacks",
+    "By code across my own repositories",
+    content,
+  );
 }
 
 /* ---------- Everything in one image ---------- */
 
 export async function allWidgetsSvg() {
-  const [discord, spotify, stacks] = await Promise.all([
-    discordBlock(400),
-    spotifyBlock(400),
+  const [discord, contributions, stacks] = await Promise.all([
+    discordCard(404),
+    contributionsCard(404),
     loadStacks()
       .catch(() => [] as [string, number][])
-      .then((s) => stacksBlock(s, 8, 820)),
+      .then((s) => stacksCard(s, 8, 820)),
   ]);
-  const top = Math.max(discord.height, spotify.height) + 20;
+  // Same height for the two cards side by side.
+  const rowHeight = Math.max(discord.height, contributions.height);
+  const left = stretch(discord, rowHeight);
+  const right = stretch(contributions, rowHeight);
   return svgOf([
-    { block: discord, x: 0, y: 0 },
-    { block: spotify, x: 420, y: 0 },
-    { block: stacks, x: 0, y: top },
+    { block: left, x: 0, y: 0 },
+    { block: right, x: 416, y: 0 },
+    { block: stacks, x: 0, y: rowHeight + 12 },
   ]);
 }
