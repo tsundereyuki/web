@@ -128,7 +128,8 @@
   transition:
     color var(--lyric-speed, 300ms) cubic-bezier(0.22, 1, 0.36, 1),
     filter var(--lyric-speed, 300ms) ease;
-  animation: lyric-enter var(--lyric-speed, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lyric-enter var(--lyric-speed, 280ms)
+    cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .preview p[aria-current="true"] {
   color: #fff;

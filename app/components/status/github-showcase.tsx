@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo } from "react";
+import { useMemo } from "react";
 import {
   PulseIcon,
   ArrowUpRightIcon,
@@ -208,18 +208,3 @@ export function SelectedProjects({
     </section>
   );
 }
-
-function GitHubShowcase({
-  repos,
-  contributions,
-  loading = false,
-}: GitHubShowcaseProps) {
-  return (
-    <section aria-label="GitHub" className="grid gap-8">
-      <ContributionGraph contributions={contributions} loading={loading} />
-      <SelectedProjects repos={repos} loading={loading} />
-    </section>
-  );
-}
-
-export default memo(GitHubShowcase);

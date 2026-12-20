@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPostDate, listPosts } from "../lib/cms";
+import LocalizedMdx from "../components/settings/localized-mdx";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -24,7 +25,9 @@ export default async function BlogPage({
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-16">
       <h1 className="mb-2 text-3xl font-semibold tracking-tight">Blog</h1>
-      <p className="mb-10 text-muted-foreground">Things I wrote down.</p>
+      <p className="mb-10 text-muted-foreground">
+        <LocalizedMdx page="blog" />
+      </p>
 
       {posts.length === 0 ? (
         <p className="text-muted-foreground">Nothing here yet.</p>

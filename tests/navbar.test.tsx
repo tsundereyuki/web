@@ -61,6 +61,8 @@ test("every page shows its icon, and only the current one its name", () => {
   for (const [path, current] of [
     ["/", "Home"],
     ["/?tab=dev", "Developing"],
+    ["/blog", "Blog"],
+    ["/blog/hello-world", "Blog"],
     ["/?tab=more", "More"],
   ]) {
     const document = createDocument(navbarAt(path));
@@ -68,7 +70,7 @@ test("every page shows its icon, and only the current one its name", () => {
     const links = Array.from(nav.querySelectorAll("a"));
     assert.deepEqual(
       links.map((link) => link.querySelector("[data-lens-label]")?.textContent),
-      ["Home", "Developing", "More pages"],
+      ["Home", "Developing", "Blog", "More pages"],
     );
     // Only the current page's name is open; the rest unfold on hover.
     assert.deepEqual(
@@ -77,7 +79,7 @@ test("every page shows its icon, and only the current one its name", () => {
           ? link.getAttribute("aria-label")
           : null,
       ),
-      ["Home", "Developing", "More"].map((name) =>
+      ["Home", "Developing", "Blog", "More"].map((name) =>
         name === current ? name : null,
       ),
     );

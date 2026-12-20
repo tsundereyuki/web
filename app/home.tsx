@@ -6,9 +6,7 @@ import styles from "./home.module.css";
 import type { loadDiscordProfile } from "./lib/discord-profile";
 import type { DiscordProfile } from "./lib/status-types";
 import { useSiteSettings } from "./components/settings/site-settings-provider";
-import EnglishBio from "./bio/en.mdx";
-import ThaiBio from "./bio/th.mdx";
-import { inlineMdxComponents } from "@/components/mdx/site-components";
+import LocalizedMdx from "./components/settings/localized-mdx";
 import AutoHeight from "./components/home/auto-height";
 
 function ProfileStatus({
@@ -36,7 +34,7 @@ export default function Home({
   discordUpdatedAt?: number;
   profile?: ReturnType<typeof loadDiscordProfile>;
 }) {
-  const { language, t } = useSiteSettings();
+  const { t } = useSiteSettings();
   return (
     <main
       className={`home-page ${styles.page}`}
@@ -65,17 +63,7 @@ export default function Home({
                     springs to the new size, so the text below glides along. */}
                 <AutoHeight>
                   <p>
-                    {language === "th" ? (
-                      <ThaiBio
-                        initialNow={initialNow}
-                        components={inlineMdxComponents}
-                      />
-                    ) : (
-                      <EnglishBio
-                        initialNow={initialNow}
-                        components={inlineMdxComponents}
-                      />
-                    )}
+                    <LocalizedMdx page="home" initialNow={initialNow} />
                   </p>
                 </AutoHeight>
               </article>
