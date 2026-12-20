@@ -18,8 +18,12 @@ const TIMEOUT_MS = 4_000;
 
 export const SVG_HEADERS = {
   "Content-Type": "image/svg+xml; charset=utf-8",
-  // camo re-fetches when the cache expires; keep it short for live cards.
-  "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+  // GitHub's camo proxy and Vercel's CDN must not keep a copy, so every
+  // README view fetches the card fresh (what's playing right now).
+  "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+  "CDN-Cache-Control": "no-store",
+  Pragma: "no-cache",
+  Expires: "0",
 };
 
 export function escapeXml(value: string) {
@@ -273,7 +277,11 @@ ${art ? `<image href="${art}" x="0" y="26" width="40" height="40" preserveAspect
 <text x="${x}" y="44" font-size="15" font-weight="600" class="t">${escapeXml(clip(spotify.title, 34))}</text>
 <text x="${x}" y="62" font-size="12" class="m">${escapeXml(clip(spotify.artist, 44))}</text>
 <rect x="${x}" y="76" width="${barW}" height="3" rx="1.5" class="track"/>
-<rect x="${x}" y="76" width="${(barW * ratio).toFixed(1)}" height="3" rx="1.5" class="g"/>
+<rect x="${x}" y="76" width="${(barW * ratio).toFixed(1)}" height="3" rx="1.5" class="g">${
+      spotify.duration > spotify.progress
+        ? `<animate attributeName="width" from="${(barW * ratio).toFixed(1)}" to="${barW}" dur="${((spotify.duration - spotify.progress) / 1000).toFixed(1)}s" fill="freeze"/>`
+        : ""
+    }</rect>
 <text x="${x}" y="94" font-size="10" class="m">${formatTime(spotify.progress)}</text>
 <text x="${width}" y="94" font-size="10" class="m" text-anchor="end">${formatTime(spotify.duration)}</text>`,
   };
