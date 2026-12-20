@@ -73,6 +73,8 @@ const nextConfig: NextConfig = {
       // The CMS renders links between posts as /posts/<slug>.
       { source: "/posts", destination: "/blog", permanent: true },
       { source: "/posts/:slug", destination: "/blog/:slug", permanent: true },
+      // The profile page lives at /?tab=profile and is kept off the navbar.
+      { source: "/profile", destination: "/?tab=profile", permanent: false },
       // Temporary, so a new donation page can replace it later.
       {
         source: "/donate",

@@ -6,6 +6,7 @@ const RENAMES: Record<string, string> = {
   lgbtq: "Lgbtq",
   game: "Game",
   names: "Names",
+  page: "PageLink",
 };
 
 /**

@@ -431,3 +431,32 @@ html {
 @utility cursor-default {
   cursor: var(--cursor-default);
 }
+
+/*
+ * Every markdown tag that opens a dialog (<Flag>, <lgbtq>, <Location>,
+ * <game>, <names>), and <page> links, sit on a soft background, wherever it's used
+ * (the home bio's own, more specific rules still win there).
+ */
+[data-flag-link],
+[data-location],
+[data-game],
+[data-names-link],
+[data-page-link] {
+  margin-inline: -1px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 7%);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+[data-flag-link]:hover,
+[data-location]:hover,
+[data-game]:hover,
+[data-names-link]:hover,
+[data-page-link]:hover {
+  background: rgb(255 255 255 / 12%);
+}

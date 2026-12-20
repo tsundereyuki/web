@@ -1,3 +1,4 @@
+import { PAGES } from "@/components/mdx/page-link";
 import { IDENTITIES } from "@/components/mdx/identities";
 import { NAMED_COLORS } from "@/components/mdx/color";
 
@@ -58,6 +59,12 @@ export const TAGS: Completion[] = [
     insert: "<names />",
   },
   {
+    label: "page",
+    kind: "tag",
+    detail: "link to a page, with its icon",
+    insert: "<page ${dev} />",
+  },
+  {
     label: "Time",
     kind: "tag",
     detail: "live clock",
@@ -107,6 +114,7 @@ const ATTRIBUTES: Record<string, Completion[]> = {
   Location: [attr("province", "province or city"), attr("country", "country")],
   Time: [attr("zone", "IANA time zone")],
   names: [attr("list", "name list id")],
+  page: Object.keys(PAGES).map(flagWord("page")),
 };
 
 /** Markdown snippets, offered while typing a word, like VS Code's. */

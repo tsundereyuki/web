@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
-import { GROW_SPRING, originAt } from "@/app/lib/dialog-origin";
+import { originAt } from "@/app/lib/dialog-origin";
 import type { Place } from "./places";
 import flagStyles from "./flag-dialog.module.css";
+import { TagDialogContent, useTagPopover } from "./tag-dialog";
 import styles from "./location-dialog.module.css";
 import { borderStyle, colorsAround } from "./dialog-border";
 import borderStyles from "./dialog-border.module.css";
@@ -39,7 +40,7 @@ export default function LocationDialog({
   const settings = useOptionalSiteSettings();
   const language = settings?.language ?? "en";
   const th = language === "th";
-  const reduced = useReducedMotion();
+  const popover = useTagPopover();
   const trigger = useRef<HTMLAnchorElement>(null);
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
@@ -62,12 +63,9 @@ export default function LocationDialog({
     toggle(true);
   };
   const name = info ? (th ? info.name.th : info.name.en) : place;
-  const hidden = reduced
-    ? { opacity: 0 }
-    : { opacity: 0, scale: 0.12, filter: "blur(6px)" };
 
   return (
-    <Dialog.Root open={open} onOpenChange={toggle}>
+    <Dialog.Root open={open} onOpenChange={toggle} modal={!popover}>
       <a
         ref={trigger}
         href={href}
@@ -87,73 +85,57 @@ export default function LocationDialog({
       </a>
       <AnimatePresence>
         {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay forceMount asChild>
-              <motion.div
-                className={flagStyles.overlay}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content
-              forceMount
-              asChild
-              // Focus goes back to the place when the dialog closes.
-              onCloseAutoFocus={(event) => {
-                event.preventDefault();
-                trigger.current?.focus();
-              }}
-            >
-              <motion.div
-                className={`${flagStyles.content} ${styles.content} ${borderStyles.animatedBorder}`}
-                style={{ transformOrigin: origin, ...borderStyle(border) }}
-                initial={hidden}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={hidden}
-                transition={reduced ? { duration: 0.15 } : GROW_SPRING}
-              >
-                <div className={flagStyles.heading}>
-                  {flag}
-                  <div>
-                    <Dialog.Title className={`${flagStyles.title} normal-case`}>
-                      {name.trim()}
-                    </Dialog.Title>
-                    {info && (
-                      <p className={flagStyles.aka}>
-                        {th ? info.kind.th : info.kind.en}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                {info ? (
-                  <Dialog.Description className={flagStyles.summary}>
-                    {th ? info.summary.th : info.summary.en}
-                  </Dialog.Description>
-                ) : (
-                  <Dialog.Description className="sr-only">
-                    {th ? `${place} บน Google Maps` : `${place} on Google Maps`}
-                  </Dialog.Description>
+          <TagDialogContent
+            popover={popover}
+            trigger={trigger}
+            origin={origin}
+            className={`${flagStyles.content} ${styles.content} ${borderStyles.animatedBorder}`}
+            overlayClassName={flagStyles.overlay}
+            style={borderStyle(border)}
+            width={360}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              trigger.current?.focus();
+            }}
+          >
+            <div className={flagStyles.heading}>
+              {flag}
+              <div>
+                <Dialog.Title className={`${flagStyles.title} normal-case`}>
+                  {name.trim()}
+                </Dialog.Title>
+                {info && (
+                  <p className={flagStyles.aka}>
+                    {th ? info.kind.th : info.kind.en}
+                  </p>
                 )}
-                <a
-                  className={styles.open}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {th ? "เปิดใน Google Maps" : "Open in Google Maps"}
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <Dialog.Close
-                  className={flagStyles.close}
-                  aria-label={th ? "ปิด" : "Close"}
-                >
-                  <XIcon size={16} aria-hidden />
-                </Dialog.Close>
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
+              </div>
+            </div>
+            {info ? (
+              <Dialog.Description className={flagStyles.summary}>
+                {th ? info.summary.th : info.summary.en}
+              </Dialog.Description>
+            ) : (
+              <Dialog.Description className="sr-only">
+                {th ? `${place} บน Google Maps` : `${place} on Google Maps`}
+              </Dialog.Description>
+            )}
+            <a
+              className={styles.open}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {th ? "เปิดใน Google Maps" : "Open in Google Maps"}
+              <span aria-hidden="true">↗</span>
+            </a>
+            <Dialog.Close
+              className={flagStyles.close}
+              aria-label={th ? "ปิด" : "Close"}
+            >
+              <XIcon size={16} aria-hidden />
+            </Dialog.Close>
+          </TagDialogContent>
         )}
       </AnimatePresence>
     </Dialog.Root>

@@ -74,13 +74,17 @@
  * so the background shows without waiting for React. The <img> still below
  * covers it once loaded, and StillBackground then clears the property.
  */
+.frame {
+  /* How much of the background picture or video shows through; lower is darker. */
+  --background-strength: 0.27;
+}
 .frame::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
   background: var(--first-still, none) center / cover no-repeat;
-  opacity: 0.35;
+  opacity: var(--background-strength);
   pointer-events: none;
 }
 /*
@@ -104,7 +108,7 @@
   z-index: -1;
 }
 .video[data-visible] {
-  opacity: 0.35;
+  opacity: var(--background-strength);
 }
 /* The random still (public/bg) shown while no video plays, under the video. */
 .still {
@@ -119,7 +123,7 @@
   z-index: -2;
 }
 .still[data-visible] {
-  opacity: 0.35;
+  opacity: var(--background-strength);
 }
 
 /* Invisible strips at the screen edges for iOS 26 Safari's bar tint (song-accent.tsx). */

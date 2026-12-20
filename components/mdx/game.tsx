@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { GamepadIcon, XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
-import { GROW_SPRING as SPRING, originAt } from "@/app/lib/dialog-origin";
+import { originAt } from "@/app/lib/dialog-origin";
 import type { GameInfo } from "@/app/lib/games";
 import { readWidgetSnapshot, requestWidget } from "@/app/lib/widget-request";
+import { TagDialogContent, useTagPopover } from "./tag-dialog";
 import styles from "./game.module.css";
 import { borderStyle, colorsAround } from "./dialog-border";
 import borderStyles from "./dialog-border.module.css";
@@ -128,7 +129,7 @@ export default function Game({
   const t = (text: Text) => (language === "th" ? text.th : text.en);
   const url = gameUrl({ name, steam, igdb, rawg });
   const state = useGame(url);
-  const reduced = useReducedMotion();
+  const popover = useTagPopover();
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
@@ -142,9 +143,6 @@ export default function Game({
     if (next) setBorder(colorsAround(trigger.current));
     setOpen(next);
   };
-  const hidden = reduced
-    ? { opacity: 0 }
-    : { opacity: 0, scale: 0.12, filter: "blur(6px)" };
   const facts: [Text, string][] = game
     ? (
         [
@@ -173,7 +171,7 @@ export default function Game({
       ).filter((fact): fact is [Text, string] => !!fact[1])
     : [];
   return (
-    <Dialog.Root open={open} onOpenChange={toggle}>
+    <Dialog.Root open={open} onOpenChange={toggle} modal={!popover}>
       <Dialog.Trigger
         ref={trigger}
         className={styles.trigger}
@@ -186,94 +184,80 @@ export default function Game({
       </Dialog.Trigger>
       <AnimatePresence>
         {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay forceMount asChild>
-              <motion.div
-                className={styles.overlay}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content forceMount asChild>
-              <motion.div
-                className={`${styles.content} ${borderStyles.animatedBorder}`}
-                style={{ transformOrigin: origin, ...borderStyle(border) }}
-                initial={hidden}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={hidden}
-                transition={reduced ? { duration: 0.15 } : SPRING}
-              >
-                {game?.banner && (
-                  // eslint-disable-next-line @next/next/no-img-element -- remote store art
-                  <img src={game.banner} alt="" className={styles.banner} />
-                )}
-                <div className={styles.heading}>
-                  <GameIcon src={game?.icon} className={styles.headingIcon} />
-                  <div className={styles.headingText}>
-                    <Dialog.Title className={styles.title}>
-                      {title}
-                    </Dialog.Title>
-                    {game?.developers[0] && (
-                      <p className={styles.byline}>
-                        {game.developers[0]}
-                        {game.released && ` · ${game.released.slice(0, 4)}`}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <Dialog.Description className={styles.summary}>
-                  {state.status === "loading"
-                    ? t({ en: "Loading…", th: "กำลังโหลด…" })
-                    : state.status === "missing"
-                      ? t({
-                          en: "Couldn't find this game's info right now.",
-                          th: "ตอนนี้หาข้อมูลของเกมนี้ไม่เจอ",
-                        })
-                      : (game?.summary ??
-                        t({ en: "No description yet.", th: "ยังไม่มีคำอธิบาย" }))}
-                </Dialog.Description>
-                {facts.length > 0 && (
-                  <dl className={styles.facts}>
-                    {facts.map(([label, value]) => (
-                      <div key={label.en} className={styles.fact}>
-                        <dt>{t(label)}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {game && game.links.length > 0 && (
-                  <p className={styles.credit}>
-                    {t({ en: "Info from ", th: "ข้อมูลจาก " })}
-                    {game.links.map((link, index) => (
-                      <span key={link.source}>
-                        {index > 0 && " · "}
-                        <a href={link.url} target="_blank" rel="noreferrer">
-                          {link.source}
-                        </a>
-                      </span>
-                    ))}
-                    {game.website && (
-                      <>
-                        {" · "}
-                        <a href={game.website} target="_blank" rel="noreferrer">
-                          {t({ en: "Website", th: "เว็บไซต์" })}
-                        </a>
-                      </>
-                    )}
+          <TagDialogContent
+            popover={popover}
+            trigger={trigger}
+            origin={origin}
+            className={`${styles.content} ${borderStyles.animatedBorder}`}
+            overlayClassName={styles.overlay}
+            style={borderStyle(border)}
+            width={340}
+          >
+            {game?.banner && (
+              // eslint-disable-next-line @next/next/no-img-element -- remote store art
+              <img src={game.banner} alt="" className={styles.banner} />
+            )}
+            <div className={styles.heading}>
+              <GameIcon src={game?.icon} className={styles.headingIcon} />
+              <div className={styles.headingText}>
+                <Dialog.Title className={styles.title}>{title}</Dialog.Title>
+                {game?.developers[0] && (
+                  <p className={styles.byline}>
+                    {game.developers[0]}
+                    {game.released && ` · ${game.released.slice(0, 4)}`}
                   </p>
                 )}
-                <Dialog.Close
-                  className={styles.close}
-                  aria-label={t({ en: "Close", th: "ปิด" })}
-                >
-                  <XIcon size={16} aria-hidden />
-                </Dialog.Close>
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
+              </div>
+            </div>
+            <Dialog.Description className={styles.summary}>
+              {state.status === "loading"
+                ? t({ en: "Loading…", th: "กำลังโหลด…" })
+                : state.status === "missing"
+                  ? t({
+                      en: "Couldn't find this game's info right now.",
+                      th: "ตอนนี้หาข้อมูลของเกมนี้ไม่เจอ",
+                    })
+                  : (game?.summary ??
+                    t({ en: "No description yet.", th: "ยังไม่มีคำอธิบาย" }))}
+            </Dialog.Description>
+            {facts.length > 0 && (
+              <dl className={styles.facts}>
+                {facts.map(([label, value]) => (
+                  <div key={label.en} className={styles.fact}>
+                    <dt>{t(label)}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {game && game.links.length > 0 && (
+              <p className={styles.credit}>
+                {t({ en: "Info from ", th: "ข้อมูลจาก " })}
+                {game.links.map((link, index) => (
+                  <span key={link.source}>
+                    {index > 0 && " · "}
+                    <a href={link.url} target="_blank" rel="noreferrer">
+                      {link.source}
+                    </a>
+                  </span>
+                ))}
+                {game.website && (
+                  <>
+                    {" · "}
+                    <a href={game.website} target="_blank" rel="noreferrer">
+                      {t({ en: "Website", th: "เว็บไซต์" })}
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
+            <Dialog.Close
+              className={styles.close}
+              aria-label={t({ en: "Close", th: "ปิด" })}
+            >
+              <XIcon size={16} aria-hidden />
+            </Dialog.Close>
+          </TagDialogContent>
         )}
       </AnimatePresence>
     </Dialog.Root>

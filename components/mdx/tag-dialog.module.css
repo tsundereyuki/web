@@ -1,0 +1,53 @@
+/* The popup's position comes from floating-ui; this only stacks it. */
+.floating {
+  z-index: 80;
+  outline: none;
+}
+
+.motion {
+  position: relative;
+}
+
+/* The modal card, placed by .floating instead of centred on the page. */
+.card.card {
+  position: relative;
+  top: auto;
+  left: auto;
+  translate: none;
+  z-index: auto;
+  gap: 12px;
+  padding: 14px;
+  font-size: 13px;
+  width: 100%;
+  max-height: min(70dvh, 560px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 12px 40px rgb(0 0 0 / 45%);
+}
+
+/*
+ * A small rotated square poking out of the card's edge, toward the tag. It
+ * carries the card's turning outline on its two outer edges and covers the
+ * card's own outline where it joins, so one line runs around both.
+ */
+.arrow.arrow {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+.arrow.arrow[data-side="bottom"] {
+  bottom: -7px;
+  border-width: 0 1.5px 1.5px 0;
+  border-radius: 0 0 3px 0;
+}
+
+.arrow.arrow[data-side="top"] {
+  top: -7px;
+  border-width: 1.5px 0 0 1.5px;
+  border-radius: 3px 0 0 0;
+}

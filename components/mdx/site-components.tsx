@@ -6,6 +6,7 @@ import Game from "./game";
 import Lgbtq from "./lgbtq";
 import Location from "./location";
 import Names from "./names";
+import PageLink from "./page-link";
 import Time from "./time";
 
 /** Components available to the site's own markdown (the home bio). */
@@ -27,6 +28,9 @@ export const siteMdxComponents = {
   // `<names />`, `<names list="friends" />`, `<names>text</names>`: opens a
   // dialog of other names from content/names/index.ts (renamed like `<color>`).
   Names,
+  // `<page dev />`, `<page name="blog" />`, `<page dev>text</page>`: a link to
+  // one of the site's pages with its icon (renamed like `<color>`).
+  PageLink,
   // Internal links keep client-side navigation and intent prefetching.
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (
