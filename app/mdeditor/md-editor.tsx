@@ -240,7 +240,7 @@ export default function MdEditor() {
       <motion.nav
         {...rise(0.05)}
         aria-label="Insert a tag"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+        className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
       >
         {TAGS.map((tag) => (
           <motion.button
