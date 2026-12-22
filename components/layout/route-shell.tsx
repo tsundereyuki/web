@@ -17,6 +17,7 @@ export default function RouteShell({ children }: { children: ReactNode }) {
     pathname === "/nf" ||
     pathname === "/newtab" ||
     pathname === "/mdeditor" ||
+    pathname === "/l2d" ||
     pathname === "/nt" ||
     pathname === "/redirect" ||
     pathname.startsWith("/redirect/") ||
