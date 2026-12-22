@@ -3,7 +3,7 @@ import type {
   CubismInternalModel,
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
-import { CUBISM_CORE_URL, toggleTargets } from "./model";
+import { ALWAYS_ON, CUBISM_CORE_URL, toggleTargets } from "./model";
 
 export type Framing = "portrait" | "full";
 
@@ -80,6 +80,8 @@ function animate(internal: CubismInternalModel, still: boolean) {
   let last = performance.now();
   let nextBlink = last + 2000;
 
+  let held: Record<string, number> = {};
+
   internal.updateNaturalMovements = () => {};
   internal.updateFocus = () => {
     const now = performance.now();
@@ -113,10 +115,17 @@ function animate(internal: CubismInternalModel, still: boolean) {
       amounts[param] += (target - amounts[param]) * ease;
       add(ids.getId(param), amounts[param]);
     }
+    for (const [param, value] of Object.entries(held))
+      set(ids.getId(param), value);
   };
 
-  return (active: readonly string[]) => {
-    targets = toggleTargets(active);
+  return {
+    setToggles(active: readonly string[]) {
+      targets = toggleTargets(active);
+    },
+    hold(params: Record<string, number>) {
+      held = params;
+    },
   };
 }
 
@@ -169,11 +178,13 @@ export async function createStage(
   }
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const setToggles = animate(model.internalModel, reducedMotion);
+  const { setToggles, hold } = animate(model.internalModel, reducedMotion);
   app.stage.addChild(model);
   // One update settles which parts are visible before they are measured.
   model.internalModel.update(16, performance.now());
   const body = visibleBounds(model.internalModel);
+  // Held only now: the mark below the feet would stretch the bounds.
+  hold(ALWAYS_ON);
 
   let framing: Framing = "full";
   let zoom = 1;

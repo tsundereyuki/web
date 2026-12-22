@@ -5,6 +5,13 @@ export const MODEL_URL = "/l2d/model/model.model3.json";
 export const CUBISM_CORE_URL =
   "https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js";
 
+/**
+ * Parameters held for as long as the model is shown. This is the model's own
+ * watermark expression (水印.exp3.json), which swaps the mark across the body
+ * for a small one below the feet. It is black, so it only shows on light pages.
+ */
+export const ALWAYS_ON: Record<string, number> = { Paramwatermark: 1 };
+
 export type Toggle = {
   id: string;
   label: string;
