@@ -1,6 +1,6 @@
 /** Content API client for the CMS (docs: tsundereyuki/cms docs/API.md). Server-side only. */
 
-const CMS_URL = (process.env.CMS_URL || "https://cms.yuki.in.th").replace(
+const CMS_URL = (process.env.CMS_URL || "https://sys.yktn.moe/-/cms").replace(
   /\/+$/,
   "",
 );
