@@ -17,7 +17,7 @@
     "node": "^22.15.0 || >=23.5.0"
   },
   "dependencies": {
-    "@animate-ui/react": "^2.5.1",
+    "@animate-ui/react": "^2.5.2",
     "@curet/icons": "^0.2.0",
     "@floating-ui/react-dom": "^2.1.10",
     "@fumadocs/language": "^0.2.22",
@@ -34,7 +34,7 @@
     "fumadocs-ui": "^17.0.3",
     "geist": "^1.10.0",
     "motion": "^15.0.3",
-    "next": "16.6.0-canary.27",
+    "next": "16.6.0-canary.28",
     "radix-ui": "^1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -50,7 +50,7 @@
     "@types/turndown": "^5.0.6",
     "@typescript/native": "npm:typescript@^7.1.2",
     "eslint": "^10.17.0",
-    "eslint-config-next": "16.6.0-canary.27",
+    "eslint-config-next": "16.6.0-canary.28",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
