@@ -1,5 +1,12 @@
-/** Written by `bun run l2d:import`; gitignored, so it can be missing. */
-export const MODEL_URL = "/l2d/model/model.model3.json";
+/**
+ * The model's .model3.json. Set NEXT_PUBLIC_L2D_MODEL_URL to load it from
+ * elsewhere, such as an R2 bucket that allows this site through CORS; it's read
+ * at build time. Otherwise it's the local, gitignored copy that
+ * `bun run l2d:import` writes, which can be missing.
+ */
+export const MODEL_URL =
+  process.env.NEXT_PUBLIC_L2D_MODEL_URL?.trim() ||
+  "/l2d/model/model.model3.json";
 
 /** Live2D's own copy of the Cubism Core, which its licence keeps off npm. */
 export const CUBISM_CORE_URL =

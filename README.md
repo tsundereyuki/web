@@ -71,14 +71,15 @@ bun run build
 
 All variables are optional. Set them in `.env.local` or on the host, and restart after a change. Keep secrets out of client code and Git.
 
-| Variable                               | Purpose                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_ORIGIN`               | Where the API lives (default `https://api.yktn.moe`). Read at build time. |
-| `GITHUB_TOKEN`                         | A read-only token, for higher GitHub API limits.                          |
-| `ASK_DISCORD_WEBHOOK_URL`              | The webhook anonymous questions are sent to.                              |
-| `BIRTHDAY_DISCORD_WEBHOOK_URL`         | The webhook birthday wishes are sent to.                                  |
-| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | A Twitch app (dev.twitch.tv), adding IGDB to the `<Game>` tag.            |
-| `RAWG_API_KEY`                         | A RAWG key (rawg.io/apidocs), adding RAWG to the `<Game>` tag.            |
+| Variable                               | Purpose                                                                                              |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_ORIGIN`               | Where the API lives (default `https://api.yktn.moe`). Read at build time.                            |
+| `NEXT_PUBLIC_L2D_MODEL_URL`            | The `/l2d` model's `.model3.json`, on a host that allows this site through CORS. Read at build time. |
+| `GITHUB_TOKEN`                         | A read-only token, for higher GitHub API limits.                                                     |
+| `ASK_DISCORD_WEBHOOK_URL`              | The webhook anonymous questions are sent to.                                                         |
+| `BIRTHDAY_DISCORD_WEBHOOK_URL`         | The webhook birthday wishes are sent to.                                                             |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | A Twitch app (dev.twitch.tv), adding IGDB to the `<Game>` tag.                                       |
+| `RAWG_API_KEY`                         | A RAWG key (rawg.io/apidocs), adding RAWG to the `<Game>` tag.                                       |
 
 Set your own webhooks when deploying a copy: the built-in defaults are only Base64-encoded, not encrypted.
 
