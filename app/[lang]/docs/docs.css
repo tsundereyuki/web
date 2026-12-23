@@ -23,7 +23,7 @@
   border-radius: 0.5rem;
   color: var(--color-fd-muted-foreground);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1.25;
   text-decoration: none;
   transition:
@@ -40,4 +40,12 @@
 .prose pre,
 .prose pre code {
   font-size: var(--text-xs);
+}
+
+/* Fumadocs sets its own lighter weights; keep these above the body text. */
+.prose
+  :is(h2, h3, h4, strong, dt, thead th, a:not([data-card])):not(
+    :where(.not-prose, .not-prose *)
+  ) {
+  font-weight: var(--font-weight-medium);
 }

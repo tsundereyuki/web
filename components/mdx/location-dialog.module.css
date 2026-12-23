@@ -14,7 +14,7 @@
   background: var(--popover-foreground);
   color: var(--popover);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   transition: opacity 160ms ease;
 }
