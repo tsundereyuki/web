@@ -182,7 +182,7 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   opacity: 0.8;
   transition: opacity 180ms ease;
 }
@@ -277,7 +277,7 @@
 .creditsTitle {
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1;
 }
 .creditsIntro {
@@ -324,7 +324,7 @@
   margin: 0 0 8px;
   color: var(--text);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .creditsBody ul {
   display: grid;
@@ -345,7 +345,7 @@
 }
 .creditName a {
   color: var(--text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
 }
 .creditName a:hover {

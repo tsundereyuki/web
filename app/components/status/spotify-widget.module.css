@@ -57,7 +57,7 @@
   color: var(--text-muted);
   font-size: var(--text-xs);
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   text-align: right;
   animation: title-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -89,7 +89,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .artist {
   flex: 0 1 auto;
@@ -133,7 +133,7 @@
 }
 .preview p[aria-current="true"] {
   color: #fff;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   text-shadow: 0 0 8px rgb(255 255 255 / 0.3);
 }
 /* Word-synced text is drawn through background-clip, so it glows by filter. */
