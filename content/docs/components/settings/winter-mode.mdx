@@ -5,12 +5,13 @@ description: Snow that falls in the frame and builds up on the navbar.
 
 ## Purpose
 
-Snow falls inside the main frame and builds up on the navbar and the frame's bottom edge. Hovering over a drift, or touching it on a phone, breaks it, and it builds up again.
+Snow falls inside the main frame and builds up on the navbar and the frame's bottom edge. Hovering over a drift, or touching it on a phone, breaks it, and it builds up again. Flakes and broken clumps add to the snow where they land, and snow that gets too steep slides down.
 
 ## Source
 
 - `app/components/layout/winter-snow.tsx` decides whether it snows.
 - `app/components/effects/snow-canvas.tsx` draws the snow.
+- `app/lib/snowdrift.ts` simulates the settled snow.
 - `app/lib/winter.ts` has the modes and the month check.
 
 ## Usage
