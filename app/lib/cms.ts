@@ -55,12 +55,16 @@ export type CmsPagination = {
 
 export class CmsNotFoundError extends Error {}
 
+const CMS_TIMEOUT_MS = 8_000;
+
 async function cms<T>(path: string): Promise<T> {
   const secret = process.env.CMS_API_SECRET;
   if (!secret) throw new Error("CMS_API_SECRET is not set");
   const res = await fetch(`${CMS_URL}/api/v1/${path}`, {
     headers: { Authorization: `Bearer ${secret}` },
     next: { revalidate: REVALIDATE_SECONDS, tags: ["cms"] },
+    // A stalled CMS must not hold a page render open indefinitely.
+    signal: AbortSignal.timeout(CMS_TIMEOUT_MS),
   });
   if (res.status === 404) throw new CmsNotFoundError(path);
   const body = await res.json().catch(() => null);

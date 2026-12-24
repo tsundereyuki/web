@@ -8,6 +8,7 @@ import type {
 
 export const DISCORD_PROFILE_URL = `${API_ORIGIN}/v2/discord/user/1`;
 export const DISCORD_PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
+const DISCORD_PROFILE_TIMEOUT_MS = 2_500;
 
 export function isDiscordProfileFresh(savedAt: number, now = Date.now()) {
   return (
@@ -153,6 +154,9 @@ export async function loadDiscordProfile(now = Date.now()) {
   try {
     const response = await fetch(DISCORD_PROFILE_URL, {
       next: { revalidate: DISCORD_PROFILE_TTL_MS / 1000 },
+      // The home page streams this in; a slow API must not hold the stream
+      // open. The client fills the profile in from its cache or /api/status.
+      signal: AbortSignal.timeout(DISCORD_PROFILE_TIMEOUT_MS),
     });
     if (!response.ok) return null;
     const profile = normalizeDiscord(await response.json());

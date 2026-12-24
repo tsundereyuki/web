@@ -2,13 +2,54 @@
 
 import { Suspense, useEffect, useRef, type RefObject } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { playSound, preloadSound } from "@/components/sounds/react-bits-sound";
-import nib from "@/components/sounds/nib";
-import notch from "@/components/sounds/notch";
-import swish from "@/components/sounds/swish";
-import keycap from "@/components/sounds/keycap";
-import enter from "@/components/sounds/enter";
-import erase from "@/components/sounds/erase";
+
+type SoundBank = typeof import("./sound-bank");
+type SoundName = "nib" | "notch" | "swish" | "keycap" | "enter" | "erase";
+
+let bank: SoundBank | null = null;
+let loading: Promise<SoundBank> | null = null;
+
+/**
+ * The sound engine and its samples (~140 KB) load apart from the page, when
+ * the browser is idle or on the first press, so they never hold up first paint.
+ */
+function loadBank() {
+  loading ??= import("./sound-bank").then(
+    (loaded) => (bank = loaded),
+    (error) => {
+      loading = null;
+      throw error;
+    },
+  );
+  return loading;
+}
+
+/** Sounds still loading after this long are dropped, so none land late. */
+const LATE_MS = 300;
+
+function play(name: SoundName, tune?: { pitch: number }) {
+  const start = performance.now();
+  const go = (loaded: SoundBank) => {
+    if (performance.now() - start > LATE_MS) return;
+    loaded.playSound(loaded[name], tune).catch(quiet);
+  };
+  if (bank) go(bank);
+  else loadBank().then(go, quiet);
+}
+
+type NetworkInformation = { saveData?: boolean; effectiveType?: string };
+
+/** Data Saver or a 2G/3G-class link: wait for the first press instead. */
+function onSlowConnection() {
+  const connection = (
+    navigator as Navigator & { connection?: NetworkInformation }
+  ).connection;
+  return Boolean(
+    connection?.saveData ||
+    (connection?.effectiveType &&
+      /(?:^|-)(?:2g|3g)$/.test(connection.effectiveType)),
+  );
+}
 
 /** Things that do something when clicked. */
 const CLICKABLE = [
@@ -56,12 +97,12 @@ function isTyping(target: EventTarget | null) {
 }
 
 /** The typing sound for a key: Erase, Enter, Keycap, or none (Shift, arrows…). */
-function typingSound(event: KeyboardEvent) {
+function typingSound(event: KeyboardEvent): SoundName | null {
   if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey)
     return null;
-  if (event.key === "Backspace" || event.key === "Delete") return erase;
-  if (event.key === "Enter") return enter;
-  return event.key.length === 1 ? keycap : null;
+  if (event.key === "Backspace" || event.key === "Delete") return "erase";
+  if (event.key === "Enter") return "enter";
+  return event.key.length === 1 ? "keycap" : null;
 }
 
 /**
@@ -78,23 +119,41 @@ export default function SoundEffects() {
     const warm = () => {
       if (ready.current) return;
       ready.current = true;
-      for (const sound of [nib, notch, swish]) preloadSound(sound);
-      for (const sound of [keycap, enter, erase])
-        preloadSound(sound, TYPING_TUNE);
+      loadBank().then((loaded) => {
+        for (const sound of [loaded.nib, loaded.notch, loaded.swish])
+          loaded.preloadSound(sound);
+        for (const sound of [loaded.keycap, loaded.enter, loaded.erase])
+          loaded.preloadSound(sound, TYPING_TUNE);
+      }, quiet);
     };
     const onClick = (event: MouseEvent) => {
       warm();
-      playSound(isClickable(event.target) ? notch : nib).catch(quiet);
+      play(isClickable(event.target) ? "notch" : "nib");
     };
     const onKey = (event: KeyboardEvent) => {
       warm();
       const sound = isTyping(event.target) && typingSound(event);
-      if (sound) playSound(sound, TYPING_TUNE).catch(quiet);
+      if (sound) play(sound, TYPING_TUNE);
     };
+    // Fetch the bank once the page is idle, so the first click already has
+    // its sound; on slow links the first press fetches it instead.
+    let idle: ReturnType<typeof setTimeout> | number | undefined;
+    if (!onSlowConnection()) {
+      const prefetch = () => void loadBank().catch(quiet);
+      idle =
+        "requestIdleCallback" in window
+          ? window.requestIdleCallback(prefetch, { timeout: 5000 })
+          : setTimeout(prefetch, 3000);
+    }
     window.addEventListener("pointerdown", warm, { capture: true });
     window.addEventListener("keydown", onKey, { capture: true });
     window.addEventListener("click", onClick, { capture: true });
     return () => {
+      if (idle !== undefined) {
+        if ("cancelIdleCallback" in window)
+          window.cancelIdleCallback(idle as number);
+        else clearTimeout(idle);
+      }
       window.removeEventListener("pointerdown", warm, { capture: true });
       window.removeEventListener("keydown", onKey, { capture: true });
       window.removeEventListener("click", onClick, { capture: true });
@@ -120,7 +179,7 @@ function PageChangeSound({ ready }: { ready: RefObject<boolean> }) {
     if (page === last.current) return;
     last.current = page;
     // No sound before the visitor has interacted (browsers would block it).
-    if (ready.current) playSound(swish).catch(quiet);
+    if (ready.current) play("swish");
   }, [page, ready]);
   return null;
 }

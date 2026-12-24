@@ -46,6 +46,29 @@ const nextConfig: NextConfig = {
     "100.119.174.10",
     "*.trycloudflare.com",
   ],
+  // public/ is served with max-age=0 by default, so every visit revalidates
+  // each still, avatar and cursor: a round trip apiece on a slow link. Their
+  // names aren't hashed, so cache for a week (not immutable) and refresh in
+  // the background after that.
+  async headers() {
+    const week = 7 * 24 * 60 * 60;
+    const cache = [
+      {
+        key: "Cache-Control",
+        value: `public, max-age=${week}, stale-while-revalidate=${4 * week}`,
+      },
+    ];
+    return [
+      ...["bg", "pfp", "pfp-thumb", "cursors", "logos"].map((folder) => ({
+        source: `/${folder}/:path*`,
+        headers: cache,
+      })),
+      ...["/og.png", "/newtab.svg"].map((source) => ({
+        source,
+        headers: cache,
+      })),
+    ];
+  },
   async rewrites() {
     return [
       { source: "/_nf", destination: "/nf" },
@@ -90,8 +113,11 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    // Inline Tailwind CSS in <head> so it does not block first render.
-    inlineCss: true,
+    // CSS stays in files rather than inlined: with inlineCss the root
+    // stylesheet (~98 KB) went out three times in every HTML response (the
+    // <style> tag plus two copies in the RSC payload), 74 KB gzipped against
+    // 12 KB now, and it could never be cached between visits.
+    inlineCss: false,
     agentUpgrade: "security",
     agentFeedback: true,
   },

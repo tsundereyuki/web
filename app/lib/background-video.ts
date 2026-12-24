@@ -132,11 +132,19 @@ export function backgroundVideoUrl(
   return `${API_ORIGIN}/v3/background?${query}`;
 }
 
+/** A slow API falls back to the still background instead of waiting forever. */
+const LOOKUP_TIMEOUT_MS = 5000;
+
+function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal {
+  const timeout = AbortSignal.timeout(ms);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 type Selection = BackgroundConfig | null | "invalid";
 
 async function fetchSelection(signal?: AbortSignal): Promise<Selection> {
   const res = await fetch(`${API_ORIGIN}/v3/usebg`, {
-    signal,
+    signal: withTimeout(signal, LOOKUP_TIMEOUT_MS),
     cache: "no-store",
   });
   if (!res.ok) return "invalid";
@@ -187,10 +195,15 @@ export async function resolveBackgroundVideo(
     };
   // No MV type chosen: a 3DMV if one exists, then a 2DMV, then the plain video.
   // Project SEKAI backgrounds are stored under the title without "(feat. …)".
-  for (const type of ["3dmv", "2dmv"] as const) {
-    const src = backgroundVideoUrl(stripFeat(title), artist, type);
-    if (await backgroundExists(src, signal)) return { src, offset };
-  }
+  // Both are checked at once, so a slow link pays one round trip, not two.
+  const candidates = (["3dmv", "2dmv"] as const).map((type) =>
+    backgroundVideoUrl(stripFeat(title), artist, type),
+  );
+  const found = await Promise.all(
+    candidates.map((src) => backgroundExists(src, signal)),
+  );
+  const index = found.indexOf(true);
+  if (index !== -1) return { src: candidates[index], offset };
   const songName = isPjskArtist(artist) ? stripFeat(title) : title;
   return { src: backgroundVideoUrl(songName, artist, ""), offset };
 }
@@ -217,7 +230,11 @@ async function backgroundExists(
   signal: AbortSignal,
 ): Promise<boolean> {
   try {
-    const res = await fetch(src, { method: "HEAD", signal, cache: "no-store" });
+    const res = await fetch(src, {
+      method: "HEAD",
+      signal: withTimeout(signal, LOOKUP_TIMEOUT_MS),
+      cache: "no-store",
+    });
     return res.ok;
   } catch (error) {
     if (signal.aborted) throw error;

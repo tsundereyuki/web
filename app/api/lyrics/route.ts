@@ -64,7 +64,9 @@ export async function GET(request: Request) {
       const response = await fetch(LYRICS_URL, {
         headers: { Accept: "application/json" },
         cache: "no-store",
-        signal: AbortSignal.timeout(15_000),
+        // Three tries plus their pauses stay under the browser's 25 s limit
+        // (lyrics-request.ts), so a slow upstream answers instead of timing out.
+        signal: AbortSignal.timeout(7_000),
       });
       if (response.status === 429 || response.status === 503) {
         const raw = response.headers.get("Retry-After");

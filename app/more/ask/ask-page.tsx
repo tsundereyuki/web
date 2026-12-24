@@ -1,6 +1,6 @@
 import FitToHeight from "../../components/layout/fit-to-height";
 import LocalizedText from "../../components/settings/localized-text";
-import AskForm from "./ask-form";
+import { AskForm } from "../more-client";
 import MoreBackLink from "../back-link";
 
 /** /?tab=more&page=ask */

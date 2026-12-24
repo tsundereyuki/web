@@ -1,7 +1,8 @@
-import Developing from "./developing/developing";
+import Developing from "./developing/developing-tab";
 import Home from "./home";
-import Profile from "./profile/profile";
-import MoreView, { generateMoreMetadata } from "./more/more-view";
+import Profile from "./profile/profile-tab";
+import MoreView from "./more/more-view";
+import { generateMoreMetadata } from "./more/more-metadata";
 import { loadDiscordProfile } from "./lib/discord-profile";
 import { generatePageMetadata } from "./lib/og/metadata";
 import { findTab } from "./lib/tabs";

@@ -191,10 +191,10 @@ describe("resolveBackgroundVideo without a chosen MV type", () => {
     return { pjsk: new URL(result!.src).searchParams.get("pjsk"), heads };
   };
 
-  test("prefers the 3DMV", async (t) => {
+  test("prefers the 3DMV, checking both at once", async (t) => {
     assert.deepEqual(await run(t, ["3dmv", "2dmv"]), {
       pjsk: "3dmv",
-      heads: ["3dmv"],
+      heads: ["3dmv", "2dmv"],
     });
   });
   test("falls back to the 2DMV", async (t) => {
