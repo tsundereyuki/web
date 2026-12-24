@@ -158,6 +158,26 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
   });
   assert.equal(browser.document.documentElement.lang, "th");
   assert.equal(JSON.parse(entries.get(SETTINGS_KEY)!).language, "th");
+  const winter = (mode: string) =>
+    browser.document.querySelector<HTMLButtonElement>(
+      `button[data-winter-mode="${mode}"]`,
+    )!;
+  assert.equal(winter("auto").getAttribute("aria-checked"), "true");
+  await act(async () => winter("off").click());
+  assert.equal(winter("off").getAttribute("aria-checked"), "true");
+  assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)!), {
+    language: "th",
+    winter: "off",
+  });
+  await act(async () => winter("auto").click());
+  assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)!), { language: "th" });
+  entries.clear();
+  await act(async () => winter("on").click());
+  assert.deepEqual(
+    JSON.parse(entries.get(SETTINGS_KEY)!),
+    { winter: "on" },
+    "choosing winter mode does not save the language",
+  );
   entries.clear();
   url.hash = "#work";
   await act(async () => {

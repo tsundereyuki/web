@@ -17,33 +17,37 @@ import {
   type Language,
   type SiteSettings,
 } from "../../lib/site-settings";
+import type { WinterMode } from "../../lib/winter";
 import { withViewTransition } from "../../lib/view-transition";
 
 const CHANGE_EVENT = "rynnie-settings-change";
 let snapshot: SiteSettings | undefined;
+function readSaved() {
+  try {
+    return window.localStorage.getItem(SETTINGS_KEY);
+  } catch {
+    // The defaults still work when storage is unavailable.
+    return null;
+  }
+}
 function getSnapshot() {
   if (!snapshot) {
+    const saved = readSaved();
     // A language in the address (/#th, or /th/… redirected there) wins for
     // this visit, without becoming a saved preference.
     const chosen = languageFromHash(window.location.hash);
     if (chosen) {
-      snapshot = { ...DEFAULT_SETTINGS, language: chosen };
+      snapshot = { ...parseSettings(saved), language: chosen };
       return snapshot;
     }
     // Thai IDN hosts always open in Thai, ahead of saved prefs and browser locale.
     if (isThaiIdnHost(window.location.hostname)) {
-      snapshot = { language: "th" };
+      snapshot = { ...parseSettings(saved), language: "th" };
       return snapshot;
     }
     const fallback = detectLanguage(
       navigator.languages.length ? navigator.languages : [navigator.language],
     );
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(SETTINGS_KEY);
-    } catch {
-      /* Browser locale still works when storage is unavailable. */
-    }
     snapshot = parseSettings(saved, fallback);
   }
   return snapshot;
@@ -71,10 +75,24 @@ function subscribe(listener: () => void) {
     window.removeEventListener("languagechange", onLocaleChange);
   };
 }
+function savedChoices(): object {
+  try {
+    const saved: unknown = JSON.parse(readSaved() ?? "null");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
 function updateSettings(patch: Partial<SiteSettings>) {
   snapshot = { ...getSnapshot(), ...patch };
   try {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(snapshot));
+    // Save only what was chosen: changing winter mode must not turn a detected
+    // language into a saved one.
+    const saved = savedChoices();
+    window.localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ ...saved, ...patch }),
+    );
   } catch {
     /* Keep the explicit choice in memory when storage is unavailable. */
   }
@@ -91,6 +109,8 @@ export function rememberLanguage(language: Language) {
 const SettingsContext = createContext<{
   language: Language;
   setLanguage: (language: Language) => void;
+  winter: WinterMode;
+  setWinter: (winter: WinterMode) => void;
   t: (english: string, thai: string) => string;
 } | null>(null);
 
@@ -120,6 +140,9 @@ export default function SiteSettingsProvider({
     <SettingsContext.Provider
       value={{
         ...settings,
+        winter: settings.winter ?? "auto",
+        setWinter: (winter) =>
+          updateSettings({ winter: winter === "auto" ? undefined : winter }),
         // Every piece of text changes at once; animate it rather than jump.
         setLanguage: (language) =>
           withViewTransition(() => updateSettings({ language })),
@@ -159,6 +182,8 @@ export function LanguageOverride({
       value={{
         language,
         setLanguage: () => {},
+        winter: "auto",
+        setWinter: () => {},
         t: (english, thai) => (language === "th" ? thai : english),
       }}
     >

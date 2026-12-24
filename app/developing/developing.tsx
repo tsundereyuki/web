@@ -88,9 +88,11 @@ export default function Developing() {
           Two columns on desktop: a compact contribution graph with the stack
           under it, and the projects beside them. The graph's squares follow its
           width, so half the page keeps it from towering over everything.
+          grid-cols-1 keeps the phone column at the page's width: long project
+          descriptions are cut short instead of pushing the cards off screen.
         */}
-        <div className="grid gap-6 md:grid-cols-2 md:items-start">
-          <div className="grid min-w-0 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-start">
+          <div className="grid min-w-0 grid-cols-1 gap-6">
             <ContributionGraph
               contributions={github.contributions}
               loading={githubLoading}

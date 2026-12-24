@@ -1,5 +1,11 @@
+import { isWinterMode, type WinterMode } from "./winter";
+
 export type Language = "en" | "th";
-export type SiteSettings = { language: Language };
+export type SiteSettings = {
+  language: Language;
+  /** Left out while automatic. */
+  winter?: WinterMode;
+};
 // Earlier settings saved automatic defaults; only explicit choices belong here.
 export const SETTINGS_KEY = "rynnie.site-settings.v2";
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -49,6 +55,9 @@ export function parseSettings(
         settings.language === "en" || settings.language === "th"
           ? settings.language
           : fallback,
+      ...(isWinterMode(settings.winter) && settings.winter !== "auto"
+        ? { winter: settings.winter }
+        : {}),
     };
   } catch {
     return { language: fallback };

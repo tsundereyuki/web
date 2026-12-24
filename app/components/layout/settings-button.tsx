@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { profileImages } from "@/app/generated/pfp-images";
+import { WINTER_MODES, type WinterMode } from "@/app/lib/winter";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import styles from "./portfolio-navbar.module.css";
 
@@ -9,6 +10,11 @@ const LANGUAGES = [
   { value: "en", label: "English" },
   { value: "th", label: "ไทย" },
 ] as const;
+const WINTER_LABELS: Record<WinterMode, [english: string, thai: string]> = {
+  auto: ["Auto", "อัตโนมัติ"],
+  on: ["On", "เปิด"],
+  off: ["Off", "ปิด"],
+};
 
 /**
  * The round profile picture at the start of the navbar (as on cosmin.gg),
@@ -56,9 +62,9 @@ export function SettingsButton({
   );
 }
 
-/** The site's settings, shown in the notch above the navigation: language, for now. */
+/** The site's settings, shown in the notch above the navigation: language and winter mode. */
 export function SettingsPanel({ id }: { id: string }) {
-  const { language, setLanguage, t } = useSiteSettings();
+  const { language, setLanguage, winter, setWinter, t } = useSiteSettings();
   return (
     <div
       id={id}
@@ -84,6 +90,28 @@ export function SettingsPanel({ id }: { id: string }) {
               onClick={() => setLanguage(value)}
             >
               {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={styles.settingsRow}>
+        <span>{t("Winter", "ฤดูหนาว")}</span>
+        <div
+          role="radiogroup"
+          aria-label={t("Winter mode", "โหมดฤดูหนาว")}
+          title={t("Auto snows in December", "อัตโนมัติ: หิมะตกในเดือนธันวาคม")}
+          className={styles.segmented}
+        >
+          {WINTER_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              role="radio"
+              aria-checked={winter === mode}
+              data-winter-mode={mode}
+              onClick={() => setWinter(mode)}
+            >
+              {t(...WINTER_LABELS[mode])}
             </button>
           ))}
         </div>
