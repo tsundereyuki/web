@@ -38,8 +38,8 @@
     "M PLUS Rounded 1c", "Noto Sans JP Variable", "LINE Seed Sans KR",
     "Noto Sans SC Variable", "Noto Sans TC Variable", "Noto Sans KR Variable";
   --font-app-ui:
-    "Poppins", "Poppins Fallback", "Prompt", var(--font-app-cjk),
-    system-ui, sans-serif;
+    "Poppins", "Poppins Fallback", "Prompt", var(--font-app-cjk), system-ui,
+    sans-serif;
   font-family: var(--font-app-ui);
 }
 

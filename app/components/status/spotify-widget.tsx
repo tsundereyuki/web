@@ -182,6 +182,7 @@ function SpotifyArtwork({ src }: { src: string }) {
       src={src}
       alt=""
       referrerPolicy="no-referrer"
+      decoding="async"
       onError={() => setFailedSrc(src)}
     />
   );

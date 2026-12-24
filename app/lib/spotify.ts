@@ -25,6 +25,17 @@ export function spotifyPageUrl(
   return `https://open.spotify.com/search/${encodeURIComponent(search)}`;
 }
 
+// Spotify serves each album cover at 640, 300 and 64 px under the same id,
+// marked by these prefixes. The widget shows it at 32 px and the song colours
+// sample a few pixels, so the 64 px copy (~3 KB, not ~100 KB) is plenty.
+const SPOTIFY_COVER =
+  /^(https:\/\/i\.scdn\.co\/image\/ab67616d0000)(?:b273|1e02)([0-9a-f]+)$/i;
+
+/** The 64 px copy of a Spotify album cover; other URLs are left alone. */
+export function spotifyThumbnail(url: string): string {
+  return url.replace(SPOTIFY_COVER, "$14851$2");
+}
+
 export function normalizeSpotify(value: unknown): SpotifyView {
   const envelope = isRecord(value) ? value : {};
   const root = isRecord(envelope.data) ? envelope.data : envelope;
@@ -93,19 +104,27 @@ export function normalizeSpotify(value: unknown): SpotifyView {
       readString(album, "name", "title") ||
       readString(track, "album") ||
       readString(root, "album"),
-    artwork:
+    artwork: spotifyThumbnail(
       readString(root, "albumImageUrl") ||
-      readString(firstImage, "url") ||
-      readString(root, "albumArt", "albumImage", "artwork", "image", "cover") ||
-      readString(
-        track,
-        "albumImageUrl",
-        "albumArt",
-        "artwork",
-        "image",
-        "cover",
-      ) ||
-      readString(trackImages, "large", "medium", "small"),
+        readString(firstImage, "url") ||
+        readString(
+          root,
+          "albumArt",
+          "albumImage",
+          "artwork",
+          "image",
+          "cover",
+        ) ||
+        readString(
+          track,
+          "albumImageUrl",
+          "albumArt",
+          "artwork",
+          "image",
+          "cover",
+        ) ||
+        readString(trackImages, "large", "medium", "small"),
+    ),
     progress: readNumber(root, "progressMs", "progress_ms", "progress"),
     duration:
       readNumber(track, "durationMs", "duration_ms", "duration") ||

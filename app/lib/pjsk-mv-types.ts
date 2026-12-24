@@ -14,5 +14,5 @@ export const PJSK_MV_TYPES: {
   mvType: Exclude<MvType, "">;
 }[] = [
   { song: "DAYBREAK FRONTLINE", mvType: "2dmv" },
-  { song: "ペンタトニック", mvType: "2dmv" }
+  { song: "ペンタトニック", mvType: "2dmv" },
 ];

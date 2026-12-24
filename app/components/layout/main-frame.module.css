@@ -110,6 +110,36 @@
 .video[data-visible] {
   opacity: var(--background-strength);
 }
+/*
+ * Never a play button: WebKit (iOS/iPadOS Safari) draws its own start-playback
+ * button over a video it won't autoplay (Low Power Mode, a reload), even
+ * without `controls`. The video is decorative, so all native controls go.
+ */
+/* One rule each: an unknown pseudo-element would drop a whole selector list. */
+.video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-enclosure {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls {
+  display: none !important;
+  -webkit-appearance: none;
+}
 /* The random still (public/bg) shown while no video plays, under the video. */
 .still {
   position: absolute;

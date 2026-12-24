@@ -1,14 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { isWinter } from "../../lib/winter";
 import { useSiteSettings } from "../settings/site-settings-provider";
+import { lazyPanel } from "./lazy-panel";
 
-// Only fetched when it snows.
-const SnowCanvas = dynamic(() => import("../effects/snow-canvas"), {
-  ssr: false,
-});
+// Only fetched when it snows, once the page is up.
+const { Panel: SnowCanvas } = lazyPanel(() =>
+  import("../effects/snow-canvas").then((mod) => mod.default),
+);
 const subscribe = () => () => {};
 
 /** Winter mode: snow in the main frame, in December or when switched on. */

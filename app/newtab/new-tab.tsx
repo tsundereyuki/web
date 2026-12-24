@@ -113,8 +113,7 @@ function Clock() {
             // Line the blink up with the real second: on for the first half of
             // each second, off for the second.
             ref={(colon) => {
-              if (colon)
-                colon.style.animationDelay = `-${Date.now() % 1000}ms`;
+              if (colon) colon.style.animationDelay = `-${Date.now() % 1000}ms`;
             }}
           >
             :

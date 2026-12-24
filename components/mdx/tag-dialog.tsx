@@ -3,7 +3,6 @@
 import {
   useLayoutEffect,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
   type RefObject,
@@ -21,27 +20,6 @@ import {
 import { GROW_SPRING } from "@/app/lib/dialog-origin";
 import borderStyles from "./dialog-border.module.css";
 import styles from "./tag-dialog.module.css";
-
-const DESKTOP = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
-
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(DESKTOP);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-/**
- * True with a mouse on a wide screen: tag dialogs open there as a popup
- * above the tag instead of a centred modal. Pass `modal={!popover}` to
- * Dialog.Root so the page stays usable around it.
- */
-export function useTagPopover() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(DESKTOP).matches,
-    () => false,
-  );
-}
 
 /**
  * The open part of a markdown tag's dialog (<Flag>, <Location>, <game>,

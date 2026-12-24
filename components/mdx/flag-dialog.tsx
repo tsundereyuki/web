@@ -6,7 +6,8 @@ import { Dialog } from "radix-ui";
 import { XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
 import { originAt } from "@/app/lib/dialog-origin";
-import { TagDialogContent, useTagPopover } from "./tag-dialog";
+import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
+import { useTagPopover } from "./tag-popover";
 import styles from "./flag-dialog.module.css";
 import { gradientFor, IDENTITIES, type Identity } from "./identities";
 import { borderStyle } from "./dialog-border";
@@ -46,6 +47,7 @@ export default function FlagDialog({
   return (
     <Dialog.Root open={open} onOpenChange={toggle} modal={!popover}>
       <Dialog.Trigger
+        {...tagDialogWarmers}
         ref={trigger}
         className={styles.trigger}
         data-flag-link={identity}

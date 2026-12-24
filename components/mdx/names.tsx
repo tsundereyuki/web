@@ -7,7 +7,8 @@ import { XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
 import { originAt } from "@/app/lib/dialog-origin";
 import { NAME_LISTS, type NameList } from "@/content/names";
-import { TagDialogContent, useTagPopover } from "./tag-dialog";
+import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
+import { useTagPopover } from "./tag-popover";
 import styles from "./flag-dialog.module.css";
 import namesStyles from "./names.module.css";
 import { borderStyle } from "./dialog-border";
@@ -44,6 +45,7 @@ export default function Names({
   return (
     <Dialog.Root open={open} onOpenChange={toggle} modal={!popover}>
       <Dialog.Trigger
+        {...tagDialogWarmers}
         ref={trigger}
         className={styles.trigger}
         data-names-link={list}

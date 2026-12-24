@@ -12,6 +12,7 @@ import {
   randomBackground,
   takeFirstBackground,
 } from "@/app/lib/backgrounds";
+import { onSlowConnection } from "@/app/lib/network";
 import styles from "./main-frame.module.css";
 
 /** How long after the page's load event before any background work starts. */
@@ -53,6 +54,9 @@ const empty = () => "";
 export default function FrameVideoBackground() {
   const [started, setStarted] = useState(false);
   useEffect(() => {
+    // On Data Saver or a slow link the music video, the page's largest
+    // download, is skipped and the still background stays.
+    if (onSlowConnection()) return;
     // The background selection (MV type, intro offset) first, right away, so
     // it's ready when the song is known.
     preloadBackgroundSelection();
@@ -180,6 +184,9 @@ export default function FrameVideoBackground() {
           key={shown}
           src={shown}
           onPlaying={() => setPlaying(shown)}
+          onStopped={() =>
+            setPlaying((current) => (current === shown ? "" : current))
+          }
           onFail={() => setFailed(`${shown}${SEP}${key}`)}
         />
       )}
@@ -195,6 +202,8 @@ export default function FrameVideoBackground() {
 function StillBackground({ videoOn }: { videoOn: boolean }) {
   const [src, setSrc] = useState("");
   const [loaded, setLoaded] = useState("");
+  // Decided once, so a changing connection doesn't swap the image.
+  const [slow] = useState(onSlowConnection);
   const wasOn = useRef(false);
   useEffect(() => {
     // First run (the visit), or a video just stopped: a new random still.
@@ -216,8 +225,8 @@ function StillBackground({ videoOn }: { videoOn: boolean }) {
       src={src}
       // The browser picks the copy for the screen's width and pixel density:
       // public/bg/sm (900px, phones), bg/md (1280px, tablets and small
-      // laptops) or the full 1920px one. backgrounds.ts lists them.
-      srcSet={backgroundSrcSet(src)}
+      // laptops) or the full 1920px one; on a slow link, always the 900px one.
+      srcSet={backgroundSrcSet(src, slow)}
       sizes="100vw"
       // The visit's first still is already preloaded by the <head> script.
       alt=""
@@ -280,17 +289,20 @@ function MusicVideo({
   onFail,
   onGone,
   onPlaying,
+  onStopped,
 }: {
   src: string;
   leaving?: boolean;
   onFail: () => void;
   onGone?: () => void;
   onPlaying?: () => void;
+  onStopped?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
   const fail = useRef(onFail);
   const gone = useRef(onGone);
+  const stopped = useRef(onStopped);
   const errorHandler = useRef(() => fail.current());
   useEffect(() => {
     // Browsers pause or interrupt media in hidden tabs; that is not a failure.
@@ -298,6 +310,7 @@ function MusicVideo({
       if (!document.hidden) onFail();
     };
     gone.current = onGone;
+    stopped.current = onStopped;
   });
   // Never shown: nothing to fade out.
   useEffect(() => {
@@ -306,6 +319,23 @@ function MusicVideo({
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
+    // A decorative layer: it must autoplay silently or not show at all, never
+    // with a play button. iOS Safari only autoplays a video that is muted and
+    // inline, and React sets `muted` only as a property (never the attribute),
+    // so set both, as property and attribute, before any play().
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.controls = false;
+    video.disablePictureInPicture = true;
+    video.disableRemotePlayback = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.setAttribute("disablepictureinpicture", "");
+    video.setAttribute("disableremoteplayback", "");
+    video.setAttribute("x-webkit-airplay", "deny");
+    video.removeAttribute("controls");
     // Set here, not as a prop, so a cleanup + re-run (Strict Mode) restores it.
     // The #t= media fragment starts playback after the intro.
     const [url, offset] = splitOffset(src);
@@ -322,10 +352,25 @@ function MusicVideo({
       if (video.readyState >= HTMLMediaElement.HAVE_METADATA) skipIntro();
       else video.addEventListener("loadedmetadata", skipIntro, { once: true });
     }
+    // A paused or emptied video is hidden again (iOS Safari draws its own
+    // play button over a paused one, e.g. after a blocked play() or a reload),
+    // until 'playing' shows it once more. A leaving video just fades out.
+    const hide = () => {
+      if (leaving || (video.ended && offset)) return;
+      setVisible(false);
+      stopped.current?.();
+    };
+    video.addEventListener("pause", hide);
+    video.addEventListener("emptied", hide);
     // Loop back to the offset, not to the intro.
     const replay = () => {
       video.currentTime = offset;
-      video.play().catch(() => {});
+      video.play().catch(() => {
+        if (!leaving) {
+          setVisible(false);
+          stopped.current?.();
+        }
+      });
     };
     if (offset) video.addEventListener("ended", replay);
 
@@ -336,10 +381,27 @@ function MusicVideo({
     // Not on first load: a video that fails then (missing, 404) fails at once
     // instead of being reloaded as if the page had just come back.
     let returnedAt = -Infinity;
+    // Some browsers (iOS in Low Power Mode) block even a muted autoplay until
+    // the visitor interacts; the video stays hidden until then and is tried
+    // again on the first tap, click or key press.
+    const GESTURES = ["pointerup", "touchend", "click", "keydown"] as const;
+    const waitForGesture = () => {
+      for (const type of GESTURES)
+        document.addEventListener(type, onGesture, { passive: true });
+    };
+    const stopWaiting = () => {
+      for (const type of GESTURES)
+        document.removeEventListener(type, onGesture);
+    };
+    function onGesture() {
+      stopWaiting();
+      if (video && video.paused && video.getAttribute("src")) play();
+    }
     const play = () => {
-      video.play().catch(() => {
-        // Some browsers (iOS in Low Power Mode) want a tap first.
-        document.addEventListener("pointerdown", play, { once: true });
+      video.muted = true;
+      video.play().then(stopWaiting, (error: unknown) => {
+        if ((error as Error)?.name === "AbortError") return;
+        waitForGesture();
       });
     };
     const reload = () => {
@@ -398,20 +460,21 @@ function MusicVideo({
       if (performance.now() - returnedAt < RETURN_GRACE_MS && reload()) return;
       fail.current();
     };
-    video.play().catch((error: unknown) => {
+    video.play().then(stopWaiting, (error: unknown) => {
       if (!video.isConnected || (error as Error)?.name === "AbortError") return;
-      if ((error as Error)?.name === "NotAllowedError")
-        document.addEventListener("pointerdown", play, { once: true });
+      if ((error as Error)?.name === "NotAllowedError") waitForGesture();
       else fail.current();
     });
     return () => {
       video.removeEventListener("ended", replay);
       video.removeEventListener("loadedmetadata", skipIntro);
       video.removeEventListener("playing", recovered);
+      video.removeEventListener("pause", hide);
+      video.removeEventListener("emptied", hide);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
       window.removeEventListener("focus", resume);
-      document.removeEventListener("pointerdown", play);
+      stopWaiting();
       window.clearInterval(watch);
       errorHandler.current = () => fail.current();
       if (!leaving) savePosition(src, video);
@@ -429,10 +492,17 @@ function MusicVideo({
       autoPlay
       muted
       playsInline
+      controls={false}
+      controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
+      disablePictureInPicture
+      disableRemotePlayback
       preload="none"
       aria-hidden="true"
       tabIndex={-1}
-      onPlaying={() => {
+      // Shown only once frames are really moving, never on canplay/loadeddata,
+      // so a video the browser won't start never appears (nor its play button).
+      onPlaying={(event) => {
+        if (event.currentTarget.paused) return;
         setVisible(true);
         onPlaying?.();
       }}

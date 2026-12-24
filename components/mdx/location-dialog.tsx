@@ -8,7 +8,8 @@ import { useOptionalSiteSettings } from "@/app/components/settings/site-settings
 import { originAt } from "@/app/lib/dialog-origin";
 import type { Place } from "./places";
 import flagStyles from "./flag-dialog.module.css";
-import { TagDialogContent, useTagPopover } from "./tag-dialog";
+import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
+import { useTagPopover } from "./tag-popover";
 import styles from "./location-dialog.module.css";
 import { borderStyle, colorsAround } from "./dialog-border";
 import borderStyles from "./dialog-border.module.css";
@@ -67,6 +68,7 @@ export default function LocationDialog({
   return (
     <Dialog.Root open={open} onOpenChange={toggle} modal={!popover}>
       <a
+        {...tagDialogWarmers}
         ref={trigger}
         href={href}
         target="_blank"

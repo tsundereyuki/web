@@ -1,6 +1,5 @@
 import FitToHeight from "../../components/layout/fit-to-height";
-import BirthdayCountdown from "./birthday-countdown";
-import BirthdayWishForm from "./birthday-wish-form";
+import { BirthdayCountdown, BirthdayWishForm } from "../more-client";
 import MoreBackLink from "../back-link";
 
 /** /?tab=more&page=birthday */

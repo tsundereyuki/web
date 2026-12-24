@@ -14,10 +14,7 @@
   border: 1.5px solid transparent;
   background:
     linear-gradient(var(--popover), var(--popover)) padding-box,
-    conic-gradient(
-        from var(--border-angle),
-        var(--border-colors, currentColor)
-      )
+    conic-gradient(from var(--border-angle), var(--border-colors, currentColor))
       border-box;
   box-shadow: none;
   animation: border-turn 4s linear infinite;

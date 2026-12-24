@@ -40,6 +40,7 @@ export const openapi = createOpenAPI({
     fumi: async () => {
       const res = await fetch(`${API_ORIGIN}/openapi.json`, {
         next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`OpenAPI spec fetch failed: ${res.status}`);
       const spec = await res.json();
