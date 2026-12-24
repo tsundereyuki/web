@@ -12,6 +12,7 @@ import {
   randomBackground,
   takeFirstBackground,
 } from "@/app/lib/backgrounds";
+import { onSlowConnection } from "@/app/lib/network";
 import styles from "./main-frame.module.css";
 
 /** How long after the page's load event before any background work starts. */
@@ -50,28 +51,14 @@ const empty = () => "";
  * selection (/v3/usebg) is fetched at once; the rest waits until 0.1s after load; until a video is actually playing, the frame's own
  * gradient stays as it is.
  */
-type NetworkInformationLike = { saveData?: boolean; effectiveType?: string };
-
-/** Data Saver on, or a 2g/3g connection, where the browser reports it. */
-function isConstrainedConnection(): boolean {
-  const connection = (
-    navigator as Navigator & { connection?: NetworkInformationLike }
-  ).connection;
-  if (!connection) return false;
-  return (
-    connection.saveData === true ||
-    ["slow-2g", "2g", "3g"].includes(connection.effectiveType ?? "")
-  );
-}
-
 export default function FrameVideoBackground() {
   const [started, setStarted] = useState(false);
   useEffect(() => {
-    // The background selection (MV type, intro offset) first, right away, so
-    // it's ready when the song is known.
     // On Data Saver or a slow link the music video, the page's largest
     // download, is skipped and the still background stays.
-    if (isConstrainedConnection()) return;
+    if (onSlowConnection()) return;
+    // The background selection (MV type, intro offset) first, right away, so
+    // it's ready when the song is known.
     preloadBackgroundSelection();
     let timer: number | undefined;
     const arm = () => {
@@ -215,6 +202,8 @@ export default function FrameVideoBackground() {
 function StillBackground({ videoOn }: { videoOn: boolean }) {
   const [src, setSrc] = useState("");
   const [loaded, setLoaded] = useState("");
+  // Decided once, so a changing connection doesn't swap the image.
+  const [slow] = useState(onSlowConnection);
   const wasOn = useRef(false);
   useEffect(() => {
     // First run (the visit), or a video just stopped: a new random still.
@@ -236,8 +225,8 @@ function StillBackground({ videoOn }: { videoOn: boolean }) {
       src={src}
       // The browser picks the copy for the screen's width and pixel density:
       // public/bg/sm (900px, phones), bg/md (1280px, tablets and small
-      // laptops) or the full 1920px one. backgrounds.ts lists them.
-      srcSet={backgroundSrcSet(src)}
+      // laptops) or the full 1920px one; on a slow link, always the 900px one.
+      srcSet={backgroundSrcSet(src, slow)}
       sizes="100vw"
       // The visit's first still is already preloaded by the <head> script.
       alt=""

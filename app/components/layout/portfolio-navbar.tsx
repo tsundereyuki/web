@@ -1,6 +1,5 @@
 "use client";
 
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { usePageReady } from "../../page-transition";
 import BottomNavigation from "./bottom-navigation";
 import styles from "./portfolio-navbar.module.css";
@@ -12,14 +11,12 @@ import styles from "./portfolio-navbar.module.css";
 export default function PortfolioNavbar() {
   const pageReady = usePageReady();
   return (
-    <TooltipProvider delayDuration={250}>
-      <header
-        className={`portfolio-navbar-root ${styles.position}`}
-        inert={!pageReady || undefined}
-        aria-hidden={!pageReady || undefined}
-      >
-        <BottomNavigation />
-      </header>
-    </TooltipProvider>
+    <header
+      className={`portfolio-navbar-root ${styles.position}`}
+      inert={!pageReady || undefined}
+      aria-hidden={!pageReady || undefined}
+    >
+      <BottomNavigation />
+    </header>
   );
 }

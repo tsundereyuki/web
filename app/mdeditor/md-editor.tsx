@@ -11,7 +11,6 @@ import {
   type ReactNode,
 } from "react";
 import * as runtime from "react/jsx-runtime";
-import { evaluate } from "@mdx-js/mdx";
 import { remarkColorTag } from "../lib/mdx/remark-color-tag";
 import { profileMdxComponents } from "../profile/mdx-components";
 import { motion, useReducedMotion } from "motion/react";
@@ -27,6 +26,9 @@ import {
 import SuggestWidget, { caretPoint } from "./suggest-widget";
 
 const DRAFT_KEY = "ryn:mdeditor";
+
+/** The MDX compiler, by far the page's largest part, loads after the editor. */
+const loadCompiler = () => import("@mdx-js/mdx");
 
 type Compiled = ComponentType<{ components?: Record<string, unknown> }>;
 
@@ -172,22 +174,26 @@ export default function MdEditor() {
   // newer one.
   useEffect(() => {
     let current = true;
-    evaluate(source, {
-      ...runtime,
-      baseUrl: window.location.href,
-      remarkPlugins: [remarkColorTag],
-    }).then(
-      ({ default: compiled }) => {
-        if (!current) return;
-        setContent(() => compiled as Compiled);
-        setError(null);
-      },
-      (cause) => {
-        // Keep the last preview that worked, and say what's wrong.
-        if (current)
-          setError(cause instanceof Error ? cause.message : String(cause));
-      },
-    );
+    loadCompiler()
+      .then(({ evaluate }) =>
+        evaluate(source, {
+          ...runtime,
+          baseUrl: window.location.href,
+          remarkPlugins: [remarkColorTag],
+        }),
+      )
+      .then(
+        ({ default: compiled }) => {
+          if (!current) return;
+          setContent(() => compiled as Compiled);
+          setError(null);
+        },
+        (cause) => {
+          // Keep the last preview that worked, and say what's wrong.
+          if (current)
+            setError(cause instanceof Error ? cause.message : String(cause));
+        },
+      );
     return () => {
       current = false;
     };

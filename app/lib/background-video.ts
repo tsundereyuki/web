@@ -136,8 +136,17 @@ export function backgroundVideoUrl(
 const LOOKUP_TIMEOUT_MS = 5000;
 
 function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal {
-  const timeout = AbortSignal.timeout(ms);
-  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+  // By hand rather than AbortSignal.any(), which Safari only has from 17.4.
+  const controller = new AbortController();
+  const abort = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(
+    () => controller.abort(new DOMException("Timed out", "TimeoutError")),
+    ms,
+  );
+  controller.signal.addEventListener("abort", () => clearTimeout(timer));
+  return controller.signal;
 }
 
 type Selection = BackgroundConfig | null | "invalid";

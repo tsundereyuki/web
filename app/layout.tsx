@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import RouteShell from "./components/layout/route-shell";
 import favicon from "./icon.png";
 import DeferredFonts from "./components/layout/deferred-fonts";
-import { AnimateUIProvider } from "@animate-ui/react/provider";
 import DeferredAnalytics from "./components/layout/deferred-analytics";
 import "./fonts/index.css";
 import "./globals.css";
@@ -19,9 +17,10 @@ import Scrollbar from "./components/layout/scrollbar";
 import SoundEffects from "./components/layout/sound-effects";
 import InlineScript from "./components/layout/inline-script";
 import { backgroundPreloadScript } from "./lib/backgrounds";
+import { thaiFontPreloadScript } from "./lib/thai-font";
 
-// Geist, as geist/font/sans sets it up, but not preloaded: the site's text is
-// Poppins (app/fonts), and Geist is only the docs' face and a fallback, so
+// Geist, as geist/font/sans sets it up, but not preloaded: the site and the
+// docs are set in Poppins (app/fonts), and only /mdeditor shows Geist, so
 // preloading its 70 KB with every page held up the fonts actually shown.
 const GeistSans = localFont({
   src: "../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
@@ -43,6 +42,19 @@ const POPPINS_PRELOADS = [
     import.meta.url,
   ),
 ];
+// The same weights of Prompt, preloaded only for visitors who will see Thai.
+const thaiFontScript = thaiFontPreloadScript(
+  [
+    new URL(
+      "./fonts/files/prompt/prompt-thai-600-normal.woff2",
+      import.meta.url,
+    ),
+    new URL(
+      "./fonts/files/prompt/prompt-thai-700-normal.woff2",
+      import.meta.url,
+    ),
+  ].map((font) => font.pathname),
+);
 export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
@@ -105,19 +117,16 @@ export default function RootLayout({
     >
       <head>
         <InlineScript html={bootScript} />
+        <InlineScript html={thaiFontScript} />
         <InlineScript html={backgroundPreloadScript} />
       </head>
       <body className="font-app-ui has-[[data-loading-overlay]]:overflow-hidden [margin:0] [overflow-x:hidden] [background:var(--page-background)] [color:var(--text)] [font-family:var(--font-site)] [min-height:100svh]">
-        <AnimateUIProvider>
-          <DeferredFonts />
-          <TooltipProvider>
-            <RouteShell>{children}</RouteShell>
-          </TooltipProvider>
-          {/* The page's own scrollbar; the browser's is hidden (globals.css). */}
-          <Scrollbar />
-          {/* Click and page-change sounds (React Bits' Sound Lab). */}
-          <SoundEffects />
-        </AnimateUIProvider>
+        <DeferredFonts />
+        <RouteShell>{children}</RouteShell>
+        {/* The page's own scrollbar; the browser's is hidden (globals.css). */}
+        <Scrollbar />
+        {/* Click and page-change sounds (React Bits' Sound Lab). */}
+        <SoundEffects />
         <DeferredAnalytics />
         {/* Analytics per live domain, served through this origin's /hub rewrite. */}
         <Script id="hub-analytics" strategy="lazyOnload">

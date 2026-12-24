@@ -1,46 +1,34 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
+import { whenIdle } from "../../lib/network";
 
-// Vercel Analytics and Speed Insights: their code (and the scripts they add)
-// loads once the page has finished loading and gone idle, so it never takes
-// bandwidth from the page itself. Speed Insights still reads the page's
-// earlier timings, which the browser buffers.
-const Analytics = dynamic(
-  () => import("@vercel/analytics/next").then((mod) => mod.Analytics),
-  { ssr: false },
-);
-const SpeedInsights = dynamic(
-  () => import("@vercel/speed-insights/next").then((mod) => mod.SpeedInsights),
-  { ssr: false },
-);
-
+/**
+ * Vercel Analytics and Speed Insights. Their code (and the scripts they add)
+ * loads once the page has finished loading and gone idle, so it never takes
+ * bandwidth from the page itself. Speed Insights still reads the page's
+ * earlier timings, which the browser buffers.
+ */
 export default function DeferredAnalytics() {
-  const [ready, setReady] = useState(false);
+  const [parts, setParts] = useState<ComponentType[]>([]);
   useEffect(() => {
-    let idle: ReturnType<typeof setTimeout> | number | undefined;
-    const start = () => {
-      idle =
-        "requestIdleCallback" in window
-          ? window.requestIdleCallback(() => setReady(true), { timeout: 5000 })
-          : setTimeout(() => setReady(true), 1000);
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
+    let mounted = true;
+    const cancel = whenIdle(() => {
+      Promise.all([
+        import("@vercel/analytics/next").then((mod) => mod.Analytics),
+        import("@vercel/speed-insights/next").then((mod) => mod.SpeedInsights),
+      ]).then(
+        (loaded) => {
+          if (mounted) setParts(loaded as ComponentType[]);
+        },
+        // Blocked or offline: the page works the same without them.
+        () => undefined,
+      );
+    });
     return () => {
-      window.removeEventListener("load", start);
-      if (idle === undefined) return;
-      if ("cancelIdleCallback" in window)
-        window.cancelIdleCallback(idle as number);
-      else clearTimeout(idle);
+      mounted = false;
+      cancel();
     };
   }, []);
-  if (!ready) return null;
-  return (
-    <>
-      <Analytics />
-      <SpeedInsights />
-    </>
-  );
+  return parts.map((Part, index) => <Part key={index} />);
 }

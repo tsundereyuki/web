@@ -6,7 +6,10 @@ import { NAME_LISTS } from "../content/names";
 
 test("<names> opens the default list, labelled by its title", () => {
   const html = renderToStaticMarkup(<Names />);
-  assert.match(html, /^<button [^>]*data-names-link="default"[^>]*>other names<\/button>$/);
+  assert.match(
+    html,
+    /^<button [^>]*data-names-link="default"[^>]*>other names<\/button>$/,
+  );
 });
 
 test("<names> text replaces the label; unknown lists render nothing", () => {

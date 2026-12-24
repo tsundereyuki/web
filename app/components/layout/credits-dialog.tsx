@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { useSiteSettings } from "../settings/site-settings-provider";
+import { lazyPanel } from "./lazy-panel";
 import styles from "./main-frame.module.css";
 
 // The panel and its list load when first wanted: on hover, focus or press of
 // the link, so they are usually in by the time it opens.
-const loadPanel = () => import("./credits-panel");
-const CreditsPanel = dynamic(loadPanel, { loading: () => null });
-const warm = () => void loadPanel().catch(() => undefined);
+const { Panel: CreditsPanel, warmers } = lazyPanel(() =>
+  import("./credits-panel").then((mod) => mod.default),
+);
 
 /**
  * "Credits", in the gap under the frame's bottom-right corner. It opens a
@@ -26,9 +26,7 @@ export default function CreditsDialog() {
     <Dialog.Root open={open} onOpenChange={setOpen} modal={false}>
       <Dialog.Trigger
         className={`${styles.frameLink} ${styles.credits}`}
-        onPointerEnter={warm}
-        onFocus={warm}
-        onPointerDown={warm}
+        {...warmers}
       >
         {t("credits", "เครดิต")}
       </Dialog.Trigger>

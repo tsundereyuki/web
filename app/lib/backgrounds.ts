@@ -22,11 +22,16 @@ export const BACKGROUND_WIDTHS = [
   ["/bg/", 1920],
 ] as const;
 
-export function backgroundSrcSet(src: string): string {
-  return BACKGROUND_WIDTHS.map(
-    ([folder, width]) => `${src.replace("/bg/", folder)} ${width}w`,
-  ).join(", ");
+/** On a slow link only the smallest copy is offered, whatever the screen. */
+export function backgroundSrcSet(src: string, slow = false): string {
+  return (slow ? BACKGROUND_WIDTHS.slice(0, 1) : BACKGROUND_WIDTHS)
+    .map(([folder, width]) => `${src.replace("/bg/", folder)} ${width}w`)
+    .join(", ");
 }
+
+/** Pages without the frame (route-shell.tsx), which never show a still. */
+const NO_FRAME =
+  /^\/(?:(?:[a-z]{2}\/)?docs|newtab|nt|mdeditor|nf|_nf|r|redirect)(?:\/|$)/;
 
 /**
  * Runs in <head> before the page renders: picks the visit's still and starts
@@ -36,17 +41,17 @@ export function backgroundSrcSet(src: string): string {
  * window.__firstBackground for StillBackground to use.
  */
 export const backgroundPreloadScript = `(()=>{try{
+if(${NO_FRAME}.test(location.pathname))return;
 var b=${JSON.stringify(BACKGROUNDS)},s=b[Math.floor(Math.random()*b.length)];
 window.__firstBackground=s;
+var w=${JSON.stringify(BACKGROUND_WIDTHS)},c=navigator.connection||{};
+// As onSlowConnection() in network.ts.
+if(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType))w=w.slice(0,1);
 var l=document.createElement("link");l.rel="preload";l.as="image";
-l.setAttribute("imagesrcset",${JSON.stringify(
-  BACKGROUND_WIDTHS.map(([folder, width]) => `__F__${folder} ${width}w`).join(
-    ", ",
-  ),
-)}.replace(/__F__(\\S+)/g,function(_,f){return s.replace("/bg/",f)}));
+l.setAttribute("imagesrcset",w.map(function(x){return s.replace("/bg/",x[0])+" "+x[1]+"w"}).join(", "));
 l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");
 document.head.appendChild(l);
-var need=innerWidth*(devicePixelRatio||1),w=${JSON.stringify(BACKGROUND_WIDTHS)},f=w[w.length-1][0];
+var need=innerWidth*(devicePixelRatio||1),f=w[w.length-1][0];
 for(var i=0;i<w.length;i++)if(w[i][1]>=need){f=w[i][0];break}
 document.documentElement.style.setProperty("--first-still","url("+s.replace("/bg/",f)+")")}catch(e){}})()`;
 

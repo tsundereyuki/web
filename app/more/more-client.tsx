@@ -2,14 +2,16 @@
 
 import dynamic from "next/dynamic";
 
+// Small, and what the More tab opens on: worth having ready.
+export { default as MoreHub } from "./hub";
+export { default as MoreTransition } from "./more-transition";
+
 /*
- * The More tab's client components, each split into its own chunk. The root
- * page renders every tab, so without these client-side dynamic imports their
- * code would ship with Home. They still render on the server.
+ * The views inside More, each split into its own chunk. The root page renders
+ * every tab, so without these client-side dynamic imports their code would
+ * ship with Home. They still render on the server.
  */
-export const MoreHub = dynamic(() => import("./hub"));
 export const SocialsView = dynamic(() => import("./socials-page"));
-export const MoreTransition = dynamic(() => import("./more-transition"));
 export const AskForm = dynamic(() => import("./ask/ask-form"));
 export const BirthdayCountdown = dynamic(
   () => import("./birthday/birthday-countdown"),

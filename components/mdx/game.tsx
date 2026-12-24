@@ -8,7 +8,7 @@ import { useOptionalSiteSettings } from "@/app/components/settings/site-settings
 import { originAt } from "@/app/lib/dialog-origin";
 import type { GameInfo } from "@/app/lib/games";
 import { readWidgetSnapshot, requestWidget } from "@/app/lib/widget-request";
-import { TagDialogContent } from "./tag-dialog-lazy";
+import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
 import { useTagPopover } from "./tag-popover";
 import styles from "./game.module.css";
 import { borderStyle, colorsAround } from "./dialog-border";
@@ -174,6 +174,7 @@ export default function Game({
   return (
     <Dialog.Root open={open} onOpenChange={toggle} modal={!popover}>
       <Dialog.Trigger
+        {...tagDialogWarmers}
         ref={trigger}
         className={styles.trigger}
         data-game={game?.name ?? name ?? ""}

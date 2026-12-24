@@ -21,8 +21,6 @@ import { GROW_SPRING } from "@/app/lib/dialog-origin";
 import borderStyles from "./dialog-border.module.css";
 import styles from "./tag-dialog.module.css";
 
-export { useTagPopover } from "./tag-popover";
-
 /**
  * The open part of a markdown tag's dialog (<Flag>, <Location>, <game>,
  * <names>). On a phone it's a centred modal that grows out of the tag; with
