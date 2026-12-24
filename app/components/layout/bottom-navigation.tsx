@@ -165,6 +165,8 @@ function Navigation({
       ref={group}
       // The settle bounce plays when the pointer leaves, not on first paint.
       data-settle={settle || undefined}
+      // Snow builds up on it in winter mode (effects/snow-canvas.tsx).
+      data-snow-ledge
       data-settings={settingsOpen || settingsLeaving || undefined}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setSettle(true);

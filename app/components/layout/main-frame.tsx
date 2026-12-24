@@ -1,5 +1,6 @@
 import FrameVideoBackground from "./frame-video-background";
 import SongAccent from "./song-accent";
+import WinterSnow from "./winter-snow";
 import CreditsDialog from "./credits-dialog";
 import styles from "./main-frame.module.css";
 
@@ -18,6 +19,7 @@ export default function MainFrame() {
       <div className={styles.frame} data-main-frame aria-hidden="true">
         <FrameVideoBackground />
         <SongAccent />
+        <WinterSnow />
       </div>
       {/* In the gap under the frame: the GitHub name at its bottom-left
           corner, the credits at its bottom-right. */}

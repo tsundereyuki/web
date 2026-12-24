@@ -4,6 +4,7 @@
     "index",
     "language-switcher",
     "localized-text",
-    "site-settings-provider"
+    "site-settings-provider",
+    "winter-mode"
   ]
 }

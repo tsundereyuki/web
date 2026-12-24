@@ -126,6 +126,15 @@
   opacity: var(--background-strength);
 }
 
+/* Winter mode's falling and settled snow (effects/snow-canvas.tsx). */
+.snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* Invisible strips at the screen edges for iOS 26 Safari's bar tint (song-accent.tsx). */
 .safariTint {
   position: fixed;

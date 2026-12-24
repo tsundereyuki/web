@@ -1,0 +1,29 @@
+---
+title: Winter Mode
+description: Snow that falls in the frame and builds up on the navbar.
+---
+
+## Purpose
+
+Snow falls inside the main frame and builds up on the navbar and the frame's bottom edge. Hovering over a drift, or touching it on a phone, breaks it, and it builds up again.
+
+## Source
+
+- `app/components/layout/winter-snow.tsx` decides whether it snows.
+- `app/components/effects/snow-canvas.tsx` draws the snow.
+- `app/lib/winter.ts` has the modes and the month check.
+
+## Usage
+
+Open the settings from the profile picture in the navbar:
+
+- **Auto** (the default) snows in December, by the visitor's own calendar.
+- **On** and **Off** override it, and are remembered.
+
+## Group
+
+Settings
+
+## Notes
+
+The snow lands on the element marked `data-snow-ledge`. Visitors who prefer reduced motion see settled snow that doesn't move.
