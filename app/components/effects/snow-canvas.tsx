@@ -7,8 +7,6 @@ import styles from "../layout/main-frame.module.css";
 /** How fast a break runs along the snow, in px per second, and how far. */
 const BREAK_SPEED = 1100;
 const BREAK_REACH = 260;
-/** The longest a click on the navbar takes to clear all the snow, in seconds. */
-const SWEEP_SECONDS = 0.6;
 /** The stretch at the end of a break where it peters out. */
 const BREAK_FADE = 70;
 /** How far snow slips back behind a break within a frame. */
@@ -31,7 +29,7 @@ type Flake = {
 };
 type Chunk = { x: number; y: number; vx: number; vy: number; radius: number };
 /** One end of a break, running outward from where the snow was touched. */
-type Front = { x: number; direction: 1 | -1; left: number; speed: number };
+type Front = { x: number; direction: 1 | -1; left: number };
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -60,8 +58,8 @@ function snowPattern(context: CanvasRenderingContext2D) {
  * bottom edge and the navbar's notch (lib/snowdrift.ts). Flakes land where
  * they fall and add to it, and snow that gets too steep slides down. A pointer
  * or finger that touches it breaks it: the break runs outward, throwing up
- * clumps that fall back onto the snow, and then it builds up again. Clicking the
- * navbar clears all of it.
+ * clumps that fall back onto the snow, and then it builds up again. Using
+ * the navbar leaves it alone.
  *
  * The notch is the element marked data-snow-ledge (bottom-navigation.tsx). It
  * is measured every frame, as it moves while the names and settings open.
@@ -152,8 +150,8 @@ export default function SnowCanvas() {
 
     /** Runs the breaks outward, ploughing the snow they pass. */
     const spreadBreaks = (seconds: number) => {
+      const cells = Math.max(1, Math.round((BREAK_SPEED * seconds) / CELL));
       for (const front of fronts) {
-        const cells = Math.max(1, Math.round((front.speed * seconds) / CELL));
         // Clear what slid back into the gap since the last frame.
         if (front.left > BREAK_FADE)
           for (let behind = CELL; behind <= SLIP; behind += CELL)
@@ -270,34 +268,15 @@ export default function SnowCanvas() {
       const fromY = event.type === "pointerdown" ? y : (previousY ?? y);
       previousY = y;
       if (motion.matches || x < 0 || x > width) return;
-      // Clicking the navbar shakes off all the snow, wherever it lies: hovering
-      // on the way there has usually cleared the snow under the pointer.
-      if (
-        event.type === "pointerdown" &&
-        ledge &&
-        event.target instanceof Node &&
-        ledge.contains(event.target)
-      ) {
-        const speed = Math.max(
-          BREAK_SPEED,
-          Math.max(x, width - x) / SWEEP_SECONDS,
-        );
-        // Far enough to run off both sides without petering out.
-        const left = width + BREAK_FADE;
-        fronts = [
-          { x, direction: -1, left, speed },
-          { x: x + CELL, direction: 1, left, speed },
-        ];
-        return;
-      }
+      // The navbar is for navigating: using it leaves the snow alone.
+      if (event.target instanceof Node && ledge?.contains(event.target)) return;
       if (fronts.length > 6) return;
       if (drift.depthAt(x) < DUSTING) return;
       const top = drift.surfaceAt(x) - reach;
-      if (Math.max(y, fromY) < top || Math.min(y, fromY) > height + reach)
-        return;
+      if (Math.max(y, fromY) < top || Math.min(y, fromY) > height) return;
       fronts.push(
-        { x, direction: -1, left: BREAK_REACH, speed: BREAK_SPEED },
-        { x: x + CELL, direction: 1, left: BREAK_REACH, speed: BREAK_SPEED },
+        { x, direction: -1, left: BREAK_REACH },
+        { x: x + CELL, direction: 1, left: BREAK_REACH },
       );
     };
     const forget = () => {
