@@ -286,7 +286,7 @@ export default function NewTab() {
             >
               <SelectTrigger
                 id="newtab-engine"
-                className="h-11 w-[7.4rem] rounded-none border-0 border-l border-white/12 bg-transparent px-2 text-xs text-[#bcb6c9] shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent max-[601px]:w-[6.2rem]"
+                className="h-11 w-[7.4rem] rounded-none border-0 border-l border-white/12 bg-transparent px-2 text-xs text-[#bcb6c9] shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent max-[601px]:w-[4.8rem]"
               >
                 <SelectValue />
               </SelectTrigger>

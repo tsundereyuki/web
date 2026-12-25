@@ -8,16 +8,8 @@
  * --text-* values. Its stylesheet stays loaded after leaving the docs, so those
  * defaults used to override the site's sizes and change the text size on both.
  * Importing this file in both keeps the values identical.
- *
- * Weights run bolder than Tailwind's names suggest, so text reads easily on the
- * dark background: body copy is semibold, and emphasis and headings go up from
- * there. app/layout.tsx preloads the first two weights of Poppins.
  */
 @theme static {
-  --font-weight-normal: 600;
-  --font-weight-medium: 700;
-  --font-weight-semibold: 700;
-  --font-weight-bold: 800;
   --text-2xs: 11.5px;
   --text-2xs--line-height: 17px;
   --text-xs: 12.5px;

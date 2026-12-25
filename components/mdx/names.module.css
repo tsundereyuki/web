@@ -17,7 +17,7 @@
 }
 
 .name {
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
 }
 
 .reading {

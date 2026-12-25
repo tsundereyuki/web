@@ -189,7 +189,6 @@
     /* All site text is shown in lowercase. */
     text-transform: lowercase;
     font-size: var(--text-base);
-    font-weight: var(--font-weight-normal);
     line-height: var(--text-base--line-height);
   }
   /* Selected text: the text colour inverted, so it stays readable in both themes. */
