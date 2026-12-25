@@ -8,16 +8,16 @@
 .prose h2 {
   margin-top: 2em;
   font-size: 1.5rem;
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
 }
 .prose h3 {
   margin-top: 1.6em;
   font-size: 1.25rem;
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
 }
 .prose h4 {
   margin-top: 1.4em;
-  font-weight: var(--font-weight-semibold);
+  font-weight: 600;
 }
 .prose a {
   text-decoration: underline;

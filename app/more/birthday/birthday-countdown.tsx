@@ -206,7 +206,7 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
                     stagger={0.025}
                     intro={animateEntrance}
                     fontSize="1em"
-                    fontWeight="var(--font-weight-semibold)"
+                    fontWeight={600}
                     // Poppins has no tabular figures ("1" is half as wide as
                     // "4"), so give every digit the widest digit's width and
                     // the numbers stop shifting as they change.
@@ -230,7 +230,7 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
               <span
                 // Centred on its number; on narrow phones a long label spills evenly
                 // into the colon columns either side instead of off to the right.
-                className="justify-self-center text-2xs whitespace-nowrap max-sm:tracking-tighter sm:text-xs text-muted-foreground"
+                className="justify-self-center text-2xs whitespace-nowrap sm:text-xs text-muted-foreground"
                 style={{ gridRow: 2, gridColumn: index * 2 + 1 }}
               >
                 {unitLabels[unit]}

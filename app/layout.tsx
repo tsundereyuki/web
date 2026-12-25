@@ -30,15 +30,15 @@ const GeistSans = localFont({
   preload: false,
 });
 
-// Fetch the main weights of Poppins (type-scale.css) with the HTML, so they are in before
+// Fetch the body weights of Poppins with the HTML, so they are in before
 // first paint and swapping them in does not reflow the text.
 const POPPINS_PRELOADS = [
   new URL(
-    "./fonts/files/poppins/poppins-latin-600-normal.woff2",
+    "./fonts/files/poppins/poppins-latin-400-normal.woff2",
     import.meta.url,
   ),
   new URL(
-    "./fonts/files/poppins/poppins-latin-700-normal.woff2",
+    "./fonts/files/poppins/poppins-latin-500-normal.woff2",
     import.meta.url,
   ),
 ];
@@ -46,11 +46,11 @@ const POPPINS_PRELOADS = [
 const thaiFontScript = thaiFontPreloadScript(
   [
     new URL(
-      "./fonts/files/prompt/prompt-thai-600-normal.woff2",
+      "./fonts/files/prompt/prompt-thai-400-normal.woff2",
       import.meta.url,
     ),
     new URL(
-      "./fonts/files/prompt/prompt-thai-700-normal.woff2",
+      "./fonts/files/prompt/prompt-thai-500-normal.woff2",
       import.meta.url,
     ),
   ].map((font) => font.pathname),
