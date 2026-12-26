@@ -176,13 +176,6 @@
   bottom: 0;
   display: flex;
   align-items: flex-end;
-  max-width: calc(50% - 100px);
-}
-/* Clear of the navbar even with its names open, when a row is this long. */
-@media (min-width: 1024px) {
-  .chibis {
-    max-width: calc(50% - 200px);
-  }
 }
 .chibis[data-side="left"] {
   left: calc(var(--frame-radius) * 0.5);
@@ -195,35 +188,28 @@
   right: 0;
   left: 0;
   justify-content: center;
-  max-width: none;
 }
 .chibi {
-  /* One scale for everyone (most are 278px tall), so tall hats and hair
-     don't make their wearer smaller. */
-  --chibi-scale: calc(clamp(56px, 5vw + 40px, 128px) / 278);
-  /* Where there's no room (phones), they shrink. */
-  flex: 0 1 auto;
-  min-width: 0;
-  width: calc(var(--chibi-width) * var(--chibi-scale));
-  aspect-ratio: var(--chibi-width) / var(--chibi-height);
-  pointer-events: auto;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-/* Several units, in towers and on the navbar: smaller, and evenly spaced by
-   their feet, however wide their hair is. */
-.chibis:is([data-towers], [data-side="navbar"]) .chibi {
-  --chibi-scale: calc(clamp(48px, 4vw + 32px, 80px) / 278);
+  /* One scale for everyone, wherever they stand (most are 278px tall), so
+     tall hats and hair don't make their wearer smaller either. Two fit beside
+     the navbar on phones, and eight on the screens that have rows of them. */
+  --chibi-scale: calc(min(clamp(48px, 2vw + 40px, 72px), 32vw - 68px) / 278);
   --chibi-side: calc(var(--chibi-width) * var(--chibi-scale));
-  flex-shrink: 0;
+  flex: none;
+  /* Evenly spaced by their feet, however wide their hair is. */
   margin-left: calc(
     108 * var(--chibi-scale) - var(--chibi-feet) * var(--chibi-side)
   );
   margin-right: calc(
     108 * var(--chibi-scale) - (1 - var(--chibi-feet)) * var(--chibi-side)
   );
+  width: var(--chibi-side);
+  aspect-ratio: var(--chibi-width) / var(--chibi-height);
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .chibi[data-stacked] {
   position: absolute;
