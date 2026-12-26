@@ -46,7 +46,10 @@ export default function MoreHub() {
           )}
         </p>
       </header>
-      <nav aria-labelledby="more-title" className="grid w-full max-w-sm gap-3">
+      <nav
+        aria-labelledby="more-title"
+        className="grid w-full max-w-sm grid-cols-1 gap-3"
+      >
         {MORE_PAGES.map((page) => (
           <MoreCard
             key={page.id}

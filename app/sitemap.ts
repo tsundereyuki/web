@@ -6,8 +6,11 @@ import { i18n } from "./lib/i18n";
 import { buildSitemap } from "./lib/sitemap-entries";
 import { listPostSlugs } from "./lib/cms";
 
-/** /blog and each post; left out (not failing the sitemap) if the CMS is unreachable. */
-async function blogEntries(origin: string): Promise<MetadataRoute.Sitemap> {
+/**
+ * /blog, /collections and each post; posts are left out (not failing the
+ * sitemap) if the CMS is unreachable.
+ */
+async function cmsEntries(origin: string): Promise<MetadataRoute.Sitemap> {
   const posts = await listPostSlugs().catch((error) => {
     console.error("sitemap: could not list blog posts", error);
     return [];
@@ -17,6 +20,11 @@ async function blogEntries(origin: string): Promise<MetadataRoute.Sitemap> {
       url: new URL("/blog", origin).href,
       changeFrequency: "weekly",
       priority: 0.6,
+    },
+    {
+      url: new URL("/collections", origin).href,
+      changeFrequency: "weekly",
+      priority: 0.5,
     },
     ...posts.map((post) => ({
       url: new URL(`/blog/${post.slug}`, origin).href,
@@ -51,6 +59,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((page) => page.url),
       origin,
     ),
-    ...(await blogEntries(origin)),
+    ...(await cmsEntries(origin)),
   ];
 }

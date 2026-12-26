@@ -99,7 +99,7 @@ export default function SocialsView() {
       </header>
       <nav
         aria-labelledby="socials-title"
-        className="grid w-full max-w-xl gap-3 sm:grid-cols-2"
+        className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2"
       >
         <div className="sm:col-span-2">
           <MoreCard

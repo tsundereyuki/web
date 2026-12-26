@@ -57,16 +57,28 @@ export class CmsNotFoundError extends Error {}
 
 const CMS_TIMEOUT_MS = 8_000;
 
-async function cms<T>(path: string): Promise<T> {
+function cms<T>(path: string) {
+  return contentApi<T>(`${CMS_URL}/api/v1/${path}`, "cms");
+}
+
+/**
+ * The CMS's sibling apps (/-/books, /-/wishlist): same host, same key, same
+ * response shape.
+ */
+export function siblingApi<T>(app: "books" | "wishlist", path: string) {
+  return contentApi<T>(new URL(`/-/${app}/api/v1/${path}`, CMS_URL).href, app);
+}
+
+async function contentApi<T>(url: string, tag: string): Promise<T> {
   const secret = process.env.CMS_API_SECRET;
   if (!secret) throw new Error("CMS_API_SECRET is not set");
-  const res = await fetch(`${CMS_URL}/api/v1/${path}`, {
+  const res = await fetch(url, {
     headers: { Authorization: `Bearer ${secret}` },
-    next: { revalidate: REVALIDATE_SECONDS, tags: ["cms"] },
+    next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
     // A stalled CMS must not hold a page render open indefinitely.
     signal: AbortSignal.timeout(CMS_TIMEOUT_MS),
   });
-  if (res.status === 404) throw new CmsNotFoundError(path);
+  if (res.status === 404) throw new CmsNotFoundError(url);
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.success) {
     throw new Error(

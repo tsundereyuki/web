@@ -21,8 +21,11 @@ export default function MainFrame() {
       <div className={styles.frame} data-main-frame aria-hidden="true">
         <FrameVideoBackground />
         <SongAccent />
-        <WinterSnow />
         <SongProgress />
+      </div>
+      {/* In front of the pages: the outer border, and the snow lying on it. */}
+      <div className={styles.border} aria-hidden="true">
+        <WinterSnow />
       </div>
       <UnitChibis />
       {/* In the gap under the frame: the GitHub name at its bottom-left
