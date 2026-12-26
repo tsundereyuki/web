@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type Ref,
   type RefObject,
 } from "react";
@@ -75,12 +76,12 @@ function currentCast(): Stage {
 }
 const nobody = () => NOBODY;
 
-// Several units don't fit side by side on smaller screens. Nobody shrinks to
-// make room: they're all one size, and stand in towers instead.
-const NARROW = "(max-width: 1279px)";
-/** The most that fit side by side: on all screens, and on wide ones. */
+// Several units don't fit side by side on phones held upright, so they stand
+// in towers there. Elsewhere a long row stands closer together
+// (--chibi-row in the CSS); nobody shrinks to make room.
+const NARROW = "(max-width: 743px) and (min-height: 480px)";
+/** The most that fit side by side on those. */
 const FEW = 4;
-const MANY = 16;
 /** Who stands together on the floor: units, or halves of a big one. */
 function groupsOf(units: Chibi[][], narrow: boolean): Chibi[][] {
   const [unit] = units;
@@ -162,7 +163,7 @@ export default function UnitChibis() {
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
   const { units, onNavbar } = stage;
   const groups = groupsOf(units, narrow);
-  const towers = groups.length > 1 && (narrow || groups.flat().length > MANY);
+  const towers = narrow && groups.length > 1;
   // Another song's cast starts out at their own places.
   const [placed, setPlaced] = useState<{
     stage: Stage;
@@ -181,12 +182,19 @@ export default function UnitChibis() {
   const [held, setHeld] = useState("");
   // The same, for the loop below to read without starting over.
   const holding = useRef("");
+  // Let go, but not yet in the state: until then the loop would send it back
+  // to where it was picked up.
+  const released = useRef(false);
 
   // Sends everyone to where they belong after each drop, then keeps those
   // standing on the page there while it scrolls, resizes or moves about.
   useEffect(() => {
     const layer = frame.current;
     if (!layer) return;
+    if (released.current) {
+      released.current = false;
+      holding.current = "";
+    }
     const aims = new Map<string, { x: number; y: number }>();
     const spring = reducedMotion
       ? { duration: 0 }
@@ -301,18 +309,22 @@ export default function UnitChibis() {
     grip.current = { x: event.clientX - x, y: event.clientY - y };
   };
   const hold = (id: string) => {
+    released.current = false;
     holding.current = id;
     setHeld(id);
   };
   const letGo = (id: string, event: Event) => {
-    holding.current = "";
     setHeld("");
     const layer = frame.current;
     const boxes = Object.fromEntries(
       [...standing.current].map(([each, chibi]) => [each, boxOf(chibi)]),
     );
     const box = boxes[id];
-    if (!layer || !box) return;
+    if (!layer || !box) {
+      holding.current = "";
+      return;
+    }
+    released.current = true;
     // From where the pointer let go: after a quick flick, what's drawn is
     // still a little behind it.
     if (event instanceof PointerEvent && event.type === "pointerup") {
@@ -358,7 +370,15 @@ export default function UnitChibis() {
     ? groups.slice(0, Math.ceil(groups.length / 2)).flat().length
     : Math.ceil(onFloor.length / 2);
   const side = (name: string, row: Chibi[]) => (
-    <div className={styles.chibis} data-side={name}>
+    <div
+      className={styles.chibis}
+      data-side={name}
+      style={
+        {
+          "--chibi-row": row.filter(({ src }) => !rest[src]).length || 1,
+        } as CSSProperties
+      }
+    >
       <AnimatePresence mode="popLayout">
         {row.map((chibi, index) => (
           <Member

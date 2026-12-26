@@ -176,6 +176,14 @@
   bottom: 0;
   display: flex;
   align-items: flex-end;
+  /* From the middle to clear of the navbar, plus the frame's edge. */
+  --chibi-navbar: 112px;
+}
+/* Also with the navbar's names open. */
+@media (min-width: 1024px) {
+  .chibis {
+    --chibi-navbar: 200px;
+  }
 }
 .chibis[data-side="left"] {
   left: calc(var(--frame-radius) * 0.5);
@@ -188,20 +196,27 @@
   right: 0;
   left: 0;
   justify-content: center;
+  --chibi-navbar: 0px;
 }
 .chibi {
   /* One scale for everyone, wherever they stand (most are 278px tall), so
      tall hats and hair don't make their wearer smaller either. Two fit beside
-     the navbar on phones, and eight on the screens that have rows of them. */
+     the navbar on phones. */
   --chibi-scale: calc(min(clamp(48px, 2vw + 40px, 72px), 32vw - 68px) / 278);
   --chibi-side: calc(var(--chibi-width) * var(--chibi-scale));
   flex: none;
-  /* Evenly spaced by their feet, however wide their hair is. */
-  margin-left: calc(
-    108 * var(--chibi-scale) - var(--chibi-feet) * var(--chibi-side)
+  /* Evenly spaced by their feet, however wide their hair is, and closer when
+     there are many beside the navbar (--chibi-row, from unit-chibis.tsx). */
+  --chibi-half: calc(
+    min(
+        216 * var(--chibi-scale),
+        (50vw - var(--chibi-navbar)) / var(--chibi-row)
+      ) /
+      2
   );
+  margin-left: calc(var(--chibi-half) - var(--chibi-feet) * var(--chibi-side));
   margin-right: calc(
-    108 * var(--chibi-scale) - (1 - var(--chibi-feet)) * var(--chibi-side)
+    var(--chibi-half) - (1 - var(--chibi-feet)) * var(--chibi-side)
   );
   width: var(--chibi-side);
   aspect-ratio: var(--chibi-width) / var(--chibi-height);
