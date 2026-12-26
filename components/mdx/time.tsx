@@ -204,7 +204,7 @@ export default function Time({
   return (
     <button
       type="button"
-      className="time-tag inline [padding:0] [border:0] [background:none] [color:inherit] [font:inherit] [font-variant-numeric:tabular-nums] [cursor:var(--cursor-pointer)] [&:focus-visible]:[border-radius:4px]"
+      className="time-tag inline [padding:0] [border:0] [background:none] [color:inherit] [font:inherit] [font-variant-numeric:tabular-nums] [cursor:pointer] [&:focus-visible]:[border-radius:4px]"
       aria-pressed={seconds}
       // Rolling digits would be read one by one; read the time instead.
       aria-label={now === null ? undefined : shown}

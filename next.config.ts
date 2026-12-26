@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
     "*.trycloudflare.com",
   ],
   // public/ is served with max-age=0 by default, so every visit revalidates
-  // each still, avatar and cursor: a round trip apiece on a slow link. Their
+  // each still, avatar and chibi: a round trip apiece on a slow link. Their
   // names aren't hashed, so cache for a week (not immutable) and refresh in
   // the background after that.
   async headers() {
@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
       },
     ];
     return [
-      ...["bg", "pfp", "pfp-thumb", "cursors", "logos"].map((folder) => ({
+      ...["bg", "pfp", "pfp-thumb", "chibi", "logos"].map((folder) => ({
         source: `/${folder}/:path*`,
         headers: cache,
       })),

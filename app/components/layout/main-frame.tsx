@@ -1,5 +1,7 @@
 import FrameVideoBackground from "./frame-video-background";
 import SongAccent from "./song-accent";
+import SongProgress from "./song-progress";
+import UnitChibis from "./unit-chibis";
 import WinterSnow from "./winter-snow";
 import CreditsDialog from "./credits-dialog";
 import styles from "./main-frame.module.css";
@@ -20,7 +22,9 @@ export default function MainFrame() {
         <FrameVideoBackground />
         <SongAccent />
         <WinterSnow />
+        <SongProgress />
       </div>
+      <UnitChibis />
       {/* In the gap under the frame: the GitHub name at its bottom-left
           corner, the credits at its bottom-right. */}
       <a

@@ -364,24 +364,8 @@
   }
 }
 
-/*
- * Custom cursors (public/cursors, PNG first, the original
- * Windows .cur as a fallback;
- * each falls back to the standard cursor): Normal everywhere, Link on
- * anything clickable, Help on things that only explain themselves on hover.
- * Text fields keep the text cursor. CSS that sets a cursor itself uses these
- * variables (var(--cursor-pointer) instead of pointer).
- */
-:root {
-  --cursor-default:
-    url("/cursors/Normal.png") 0 0, url("/cursors/Normal.cur"), default;
-  --cursor-pointer:
-    url("/cursors/Link.png") 4 0, url("/cursors/Link.cur") 4 0, pointer;
-  --cursor-help: url("/cursors/Help.png") 0 0, url("/cursors/Help.cur"), help;
-}
-html {
-  cursor: var(--cursor-default);
-}
+/* A hand on anything clickable, a question mark on things that only explain
+   themselves on hover. */
 :where(
   a[href],
   button:not(:disabled),
@@ -397,39 +381,13 @@ html {
   [role="switch"],
   [role="checkbox"]
 ) {
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 :where(
   abbr[title],
   [title]:not(a, button, input, textarea, select, [role="button"])
 ) {
-  cursor: var(--cursor-help);
-}
-:where(
-  input:not(
-    [type="button"],
-    [type="submit"],
-    [type="checkbox"],
-    [type="radio"],
-    [type="range"],
-    [type="color"],
-    [type="file"]
-  ),
-  textarea,
-  [contenteditable="true"]
-) {
-  cursor: text;
-}
-
-/* Tailwind's cursor utilities use the custom cursors too. */
-@utility cursor-pointer {
-  cursor: var(--cursor-pointer);
-}
-@utility cursor-help {
-  cursor: var(--cursor-help);
-}
-@utility cursor-default {
-  cursor: var(--cursor-default);
+  cursor: help;
 }
 
 /*
@@ -442,7 +400,7 @@ html {
 [data-game],
 [data-names-link],
 [data-page-link] {
-  margin-inline: -1px;
+  margin-inline: 1px;
   padding: 1px 5px;
   border-radius: 6px;
   background: rgb(255 255 255 / 7%);
@@ -459,4 +417,79 @@ html {
 [data-names-link]:hover,
 [data-page-link]:hover {
   background: rgb(255 255 255 / 12%);
+}
+
+/*
+ * Their borders take the color of their text. Text in a <color> draws the
+ * border itself, so a gradient goes around the whole tag, flowing in step with
+ * the letters. Drawn as an overlay, so it takes no room in the line.
+ */
+:is(
+  [data-flag-link],
+  [data-location],
+  [data-game],
+  [data-names-link],
+  [data-page-link],
+  .time-tag
+) {
+  position: relative;
+}
+:is(
+    [data-flag-link],
+    [data-location],
+    [data-game],
+    [data-names-link],
+    [data-page-link],
+    .time-tag
+  ):not(:has([data-color]))::after,
+:is(
+    [data-flag-link],
+    [data-location],
+    [data-game],
+    [data-names-link],
+    [data-page-link],
+    .time-tag
+  )
+  [data-color]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+:is(
+    [data-flag-link],
+    [data-location],
+    [data-game],
+    [data-names-link],
+    [data-page-link],
+    .time-tag
+  )
+  [data-color="gradient"]::after {
+  padding: 1px;
+  border: 0;
+  background-image: inherit;
+  background-size: inherit;
+  /* Only the 1px ring of padding is kept. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+:is(
+    [data-flag-link],
+    [data-location],
+    [data-game],
+    [data-names-link],
+    [data-page-link],
+    .time-tag
+  )
+  [data-color="gradient"][data-animated]::after {
+  animation: color-gradient-flow 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-color="gradient"][data-animated]::after {
+    animation: none !important;
+  }
 }

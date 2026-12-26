@@ -319,8 +319,8 @@ export const CREDIT_SECTIONS: CreditSection[] = [
   },
   {
     title: {
-      en: "Music videos, art and cursors",
-      th: "มิวสิกวิดีโอ ภาพ และเคอร์เซอร์",
+      en: "Music videos and art",
+      th: "มิวสิกวิดีโอและภาพ",
     },
     items: [
       {
@@ -333,8 +333,8 @@ export const CREDIT_SECTIONS: CreditSection[] = [
         ],
         by: "© SEGA / © Colorful Palette Inc. / © Crypton Future Media, INC. www.piapro.net All rights reserved.",
         use: {
-          en: "Background music videos, background images, profile pictures and the mouse cursors",
-          th: "มิวสิกวิดีโอพื้นหลัง ภาพพื้นหลัง รูปโปรไฟล์ และเคอร์เซอร์เมาส์",
+          en: "Background music videos, background images, profile pictures and chibi characters",
+          th: "มิวสิกวิดีโอพื้นหลัง ภาพพื้นหลัง รูปโปรไฟล์ และตัวละครจิบิ",
         },
       },
       {
