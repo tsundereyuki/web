@@ -5,8 +5,8 @@
  */
 :global(html:has([data-main-frame])) {
   /*
-   * Outside the frame, also the notch's (and credits') fill: tinted by the
-   * playing song's cover (song-accent.tsx), pure black with nothing playing.
+   * Outside the frame: tinted by the playing song's cover (song-accent.tsx),
+   * pure black with nothing playing.
    */
   --page-background: var(--song-background);
   /*
@@ -177,12 +177,12 @@
   display: flex;
   align-items: flex-end;
   /* From the middle to clear of the navbar, plus the frame's edge. */
-  --chibi-navbar: 112px;
+  --chibi-navbar: 128px;
 }
 /* Also with the navbar's names open. */
 @media (min-width: 1024px) {
   .chibis {
-    --chibi-navbar: 200px;
+    --chibi-navbar: 256px;
   }
 }
 .chibis[data-side="left"] {
@@ -265,6 +265,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Flakes stay inside the frame's rounded corners. */
+  border-radius: inherit;
   pointer-events: none;
 }
 
@@ -307,13 +309,31 @@
 }
 
 /*
+ * The outer border, in front of the pages, so what scrolls goes behind it
+ * rather than over it and around the navbar's notch. It's the shadow of a box
+ * the frame's shape, which also holds the snow (winter-snow.tsx), so it falls
+ * and settles in front of the pages too. Under the chibis, the links below and the navbar.
+ */
+.border {
+  position: fixed;
+  z-index: 40;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+  border-radius: var(--frame-radius);
+  box-shadow: 0 0 0 100px var(--page-background);
+  pointer-events: none;
+}
+
+/*
  * Small links in the gap under the frame: "tsundereyuki" at its
  * bottom-left corner (.copyright) and "credits" at its bottom-right
  * (.credits, credits-dialog.tsx).
  */
 .frameLink {
   position: fixed;
-  z-index: 1;
+  z-index: 41;
   bottom: env(safe-area-inset-bottom, 0px);
   height: var(--frame-bottom-gap);
   display: flex;
@@ -357,11 +377,9 @@
 
 /*
  * The credits panel: a bay of the outer border that slides in from the
- * frame's right edge, centred vertically, filled with the page background
- * like the navbar's notch (it's that notch turned on its side). Its inner
- * corners are rounded, and where it meets the frame's right edge the frame
- * curves into it (::before above, ::after below: inside a quarter circle the
- * frame shows through, outside it the border fills in).
+ * frame's right edge, centred vertically, of glass like the navbar's notch
+ * (it's that notch turned on its side). Its inner corners are rounded, and
+ * where it meets the frame's right edge the frame curves into it.
  */
 .creditsPanel {
   --panel-radius: var(--notch-radius);
@@ -391,35 +409,54 @@
   translate: 0 -50%;
   padding: 16px calc(var(--frame-right) + 4px) 16px 14px;
   border-radius: var(--panel-radius) 0 0 var(--panel-radius);
-  background: var(--page-background);
   color: var(--popover-foreground);
   font-size: 14px;
   outline: none;
 }
-.creditsPanel::before,
-.creditsPanel::after {
+/* Its glass, masked to that shape (the panel keeps its size, so it's drawn
+   once) and solid where it meets the frame's edge. */
+.creditsPanel::before {
+  --r: var(--panel-radius);
   content: "";
   position: absolute;
-  right: var(--frame-right);
-  width: var(--panel-radius);
-  height: var(--panel-radius);
+  z-index: -1;
+  inset: calc(-1 * var(--r)) var(--frame-right) calc(-1 * var(--r)) 0;
   pointer-events: none;
-}
-.creditsPanel::before {
-  bottom: 100%;
-  background: radial-gradient(
-    circle at 0 0,
-    transparent calc(var(--panel-radius) - 0.5px),
-    var(--page-background) var(--panel-radius)
+  background: linear-gradient(
+    to left,
+    var(--page-background) 2px,
+    var(--glass-strong) calc(var(--r) * 2)
   );
-}
-.creditsPanel::after {
-  top: 100%;
-  background: radial-gradient(
-    circle at 0 100%,
-    transparent calc(var(--panel-radius) - 0.5px),
-    var(--page-background) var(--panel-radius)
-  );
+  backdrop-filter: var(--glass-blur);
+  mask:
+    radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--r) - 0.5px),
+        #000 var(--r)
+      )
+      right top / var(--r) var(--r) no-repeat,
+    radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--r) - 0.5px),
+        #000 var(--r)
+      )
+      right bottom / var(--r) var(--r) no-repeat,
+    radial-gradient(
+        circle at 100% 100%,
+        #000 calc(var(--r) - 0.5px),
+        transparent var(--r)
+      )
+      left top var(--r) / var(--r) var(--r) no-repeat,
+    radial-gradient(
+        circle at 100% 0,
+        #000 calc(var(--r) - 0.5px),
+        transparent var(--r)
+      )
+      left bottom var(--r) / var(--r) var(--r) no-repeat,
+    linear-gradient(#000 0 0) left center / 100% calc(100% - 4 * var(--r) + 2px)
+      no-repeat,
+    linear-gradient(#000 0 0) right center / calc(100% - var(--r) + 1px)
+      calc(100% - 2 * var(--r)) no-repeat;
 }
 /* Behind the open panel: the page, blurred and dimmed a little. */
 .creditsBackdrop {

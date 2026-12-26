@@ -89,7 +89,12 @@
   --text-muted: var(--muted-foreground);
   --text-faint: #777;
   --border: oklch(1 0 0 / 10%);
-  --glass-blur: 20px;
+  /* Frosted glass, for what floats over the frame: the navbar and the credits
+     panel (--glass-strong, for its long text), in the colour of the border they
+     grow out of. Cards and dialogs stay solid. */
+  --glass: color-mix(in srgb, var(--page-background) 38%, transparent);
+  --glass-strong: color-mix(in srgb, var(--page-background) 62%, transparent);
+  --glass-blur: blur(12px) saturate(180%);
   --radius-xs: 4px;
   --ease-out: cubic-bezier(0.2, 0, 0.2, 1);
   --ease-standard: ease;
@@ -130,6 +135,19 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: blur(8px) saturate(180%);
+  }
+}
+/* No glass: filled like the border around the frame. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--page-background);
+    --glass-strong: var(--page-background);
+    --glass-blur: none;
+  }
 }
 
 .font-app-ui {

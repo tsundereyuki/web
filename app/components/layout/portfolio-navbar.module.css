@@ -169,10 +169,9 @@
   z-index: 90;
 }
 /*
- * The bottom navigation's notch. This box is filled with the page background
- * and sits on the frame's bottom edge, so it reads as a bay cut into the frame
- * (as on cosmin.gg), its bottom joining the space below the frame. Its width
- * is the bar's, so it follows labels and the "more" items as they open.
+ * The bottom navigation's notch: frosted glass on the frame's bottom edge, in
+ * the shape of a bay cut into the frame (as on cosmin.gg). Its width is the
+ * bar's, so it follows labels and the "more" items as they open.
  *
  * Centred with auto margins rather than a transform, which would blur it on
  * half pixels.
@@ -195,7 +194,20 @@
   margin-inline: auto;
   padding: 4px 7px 0;
   border-radius: var(--notch-radius) var(--notch-radius) 0 0;
-  background: var(--page-background);
+  /*
+   * Glass, solid as high as the curves beside its base so they and the border
+   * read as one piece, then clearing toward the top. On the bar itself, with no
+   * mask: a mask would be redrawn on every frame as the bar changes width.
+   *
+   * Only the unprefixed backdrop-filter: written with -webkit- too, the CSS
+   * module's build drops it.
+   */
+  background: linear-gradient(
+    to top,
+    var(--page-background) var(--notch-radius),
+    var(--glass) calc(var(--notch-radius) * 2.25)
+  );
+  backdrop-filter: var(--glass-blur);
 }
 /*
  * Where the notch meets the frame's bottom edge, the frame curves down into it
@@ -330,7 +342,7 @@
  * Hover choreography, after cosmin.gg's navbar. Only the current page shows
  * its name; with the pointer over the bar every name unfolds, outward from the
  * current page (--offset is an item's distance from it), each one sliding in
- * from a blur with a slight overshoot. Leaving folds them back inward after a
+ * with a slight overshoot. Leaving folds them back inward after a
  * short pause, and the notch swells and settles with them.
  */
 .navigationGroup {
@@ -431,17 +443,16 @@
   padding-inline-start: 0;
   white-space: nowrap;
   opacity: 0;
-  filter: blur(5px);
   translate: -6px 0;
   scale: 0.82;
   transform-origin: 0 50%;
-  transition-property: opacity, filter, translate, scale, padding;
+  transition-property: opacity, translate, scale, padding;
   transition-duration:
     calc(var(--nav-close) * 0.6), var(--nav-close), var(--nav-close),
-    var(--nav-close), var(--nav-close);
+    var(--nav-close);
   transition-timing-function:
     var(--ease-standard), var(--ease-smooth), var(--ease-smooth),
-    var(--ease-smooth), var(--ease-smooth);
+    var(--ease-smooth);
   transition-delay: var(--delay-out);
 }
 .labelWrap[data-open] {
@@ -452,18 +463,17 @@
 .labelWrap[data-open] > .label {
   padding-inline-start: 6px;
   opacity: 1;
-  filter: none;
   translate: 0 0;
   scale: 1;
   transition-duration:
     calc(var(--nav-open) * 0.5), var(--nav-open), var(--nav-open),
-    var(--nav-open), var(--nav-open);
+    var(--nav-open);
   transition-timing-function:
-    var(--ease-standard), var(--ease-smooth), var(--ease-bouncy),
-    var(--ease-bouncy), var(--ease-smooth);
+    var(--ease-standard), var(--ease-bouncy), var(--ease-bouncy),
+    var(--ease-smooth);
   transition-delay:
     calc(var(--delay-in) + 60ms), var(--delay-in), var(--delay-in),
-    var(--delay-in), var(--delay-in);
+    var(--delay-in);
 }
 /*
  * Only a real pointer unfolds the names; phones keep just the current one.
@@ -509,18 +519,17 @@
   .navigationGroup:is(:hover, :has(:focus-visible), [data-settings]) .label {
     padding-inline-start: 6px;
     opacity: 1;
-    filter: none;
     translate: 0 0;
     scale: 1;
     transition-duration:
       calc(var(--nav-open) * 0.5), var(--nav-open), var(--nav-open),
-      var(--nav-open), var(--nav-open);
+      var(--nav-open);
     transition-timing-function:
-      var(--ease-standard), var(--ease-smooth), var(--ease-bouncy),
-      var(--ease-bouncy), var(--ease-smooth);
+      var(--ease-standard), var(--ease-bouncy), var(--ease-bouncy),
+      var(--ease-smooth);
     transition-delay:
       calc(var(--delay-in) + 60ms), var(--delay-in), var(--delay-in),
-      var(--delay-in), var(--delay-in);
+      var(--delay-in);
   }
 }
 @keyframes nav-swell {
@@ -578,6 +587,18 @@
   display: flex;
   align-items: center;
   height: calc(var(--notch-height) - 4px);
+}
+/* Covers the seam between the notch and the border below it: they can meet
+   between two pixels, letting a line of the page through. */
+.navRow::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  bottom: -1px;
+  left: -8px;
+  height: 2px;
+  background: var(--page-background);
+  pointer-events: none;
 }
 .settingsSlot {
   overflow: hidden;

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  BookBookmarkIcon,
   HomeIcon,
   GridIcon,
   CodeIcon,
@@ -147,6 +148,11 @@ function Navigation({
       name: t("Blog", "บล็อก"),
       href: "/blog",
       icon: <NotebookIcon {...ICON} />,
+    },
+    {
+      name: t("Collections", "คอลเลกชัน"),
+      href: "/collections",
+      icon: <BookBookmarkIcon {...ICON} />,
     },
     {
       name: t("More", "เพิ่มเติม"),
