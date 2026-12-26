@@ -53,6 +53,21 @@ function finite(value: unknown): number | undefined {
     : undefined;
 }
 
+/**
+ * A line some Chinese providers return in place of lyrics, such as
+ * "纯音乐，请欣赏" (instrumental, please enjoy) or "暂无歌词" (no lyrics yet).
+ * It has to be the whole line, so a song that sings about 纯音乐 is kept.
+ */
+const NO_LYRICS_NOTICE = new RegExp(
+  "^[\\p{P}\\p{S}\\s]*(?:" +
+    "(?:[此本该該这這]首?(?:歌曲|歌|曲)?[为為是])?" +
+    "(?:(?:没有|沒有|无|無)填[词詞]的)?(?:纯音乐|純音樂)" +
+    "(?:[\\p{P}\\s]*[请請][您你]?(?:欣赏|欣賞))?" +
+    "|(?:暂无|暫無|没有|沒有)(?:歌词|歌詞)" +
+    ")[\\p{P}\\p{S}\\s]*$",
+  "u",
+);
+
 /** Reads the `data` object of a successful `/v3/lyrics` response. */
 export function normalizeLyrics(value: unknown): LyricsRecord | null {
   if (!isRecord(value) || value.success !== true || !isRecord(value.data))
@@ -76,14 +91,22 @@ export function normalizeLyrics(value: unknown): LyricsRecord | null {
     }
     lines.sort((a, b) => a.time - b.time);
   }
+  const plain = typeof data.plain === "string" ? data.plain : null;
+  const texts = [
+    ...lines.map((line) => line.text),
+    ...(plain?.split(/\r?\n/) ?? []),
+  ];
   const attribution = isRecord(data.attribution) ? data.attribution : null;
   return {
     provider: typeof data.provider === "string" ? data.provider : "unknown",
     type: typeof data.type === "string" ? data.type : "line",
     synced,
-    instrumental: data.instrumental === true,
+    // Such a notice can come with credits ("作曲 : …"), so any line counts.
+    instrumental:
+      data.instrumental === true ||
+      texts.some((text) => NO_LYRICS_NOTICE.test(text)),
     lines,
-    plain: typeof data.plain === "string" ? data.plain : null,
+    plain,
     attribution:
       attribution && typeof attribution.provider === "string"
         ? {

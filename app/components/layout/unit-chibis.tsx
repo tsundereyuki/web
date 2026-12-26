@@ -75,8 +75,19 @@ function currentCast(): Stage {
 }
 const nobody = () => NOBODY;
 
-// Several units don't fit side by side on phones and tablets.
-const NARROW = "(max-width: 1023px)";
+// Several units don't fit side by side on smaller screens. Nobody shrinks to
+// make room: they're all one size, and stand in towers instead.
+const NARROW = "(max-width: 1279px)";
+/** The most that fit side by side: on all screens, and on wide ones. */
+const FEW = 4;
+const MANY = 16;
+/** Who stands together on the floor: units, or halves of a big one. */
+function groupsOf(units: Chibi[][], narrow: boolean): Chibi[][] {
+  const [unit] = units;
+  if (!narrow || units.length !== 1 || unit.length <= FEW) return units;
+  const half = Math.ceil(unit.length / 2);
+  return [unit.slice(0, half), unit.slice(half)];
+}
 const subscribeNarrow = (listener: () => void) => {
   const query = window.matchMedia(NARROW);
   query.addEventListener("change", listener);
@@ -150,7 +161,8 @@ export default function UnitChibis() {
   );
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
   const { units, onNavbar } = stage;
-  const towers = narrow && units.length > 1;
+  const groups = groupsOf(units, narrow);
+  const towers = groups.length > 1 && (narrow || groups.flat().length > MANY);
   // Another song's cast starts out at their own places.
   const [placed, setPlaced] = useState<{
     stage: Stage;
@@ -161,7 +173,7 @@ export default function UnitChibis() {
     perches: Perches;
   }>({ stage: NOBODY, towers: false, rest: FLAT, stack: FLAT, perches: {} });
   if (placed.stage !== stage || placed.towers !== towers) {
-    const rest = towers ? unitTowers(units) : FLAT;
+    const rest = towers ? unitTowers(groups) : FLAT;
     const perches = navbarPerches(onNavbar);
     setPlaced({ stage, towers, rest, stack: rest, perches });
   }
@@ -216,8 +228,16 @@ export default function UnitChibis() {
           below = spot;
           const aim = { x: spot.x - home.x, y: spot.y - home.y };
           const last = aims.get(each);
+          // When the window resizes, Motion stops the springs and moves
+          // everyone by itself, to keep them within the frame.
+          const strayed = (["x", "y"] as const).some(
+            (axis) =>
+              !chibi[axis].isAnimating() &&
+              Math.abs(chibi[axis].get() - aim[axis]) >= 0.5,
+          );
           if (
             last &&
+            !strayed &&
             Math.abs(last.x - aim.x) < 0.5 &&
             Math.abs(last.y - aim.y) < 0.5
           )
@@ -237,8 +257,17 @@ export default function UnitChibis() {
 
     settle();
     if (!Object.keys(perches).length) {
-      window.addEventListener("resize", settle);
-      return () => window.removeEventListener("resize", settle);
+      // A frame later, once Motion has moved them (see `strayed`).
+      let request = 0;
+      const resize = () => {
+        cancelAnimationFrame(request);
+        request = requestAnimationFrame(settle);
+      };
+      window.addEventListener("resize", resize);
+      return () => {
+        cancelAnimationFrame(request);
+        window.removeEventListener("resize", resize);
+      };
     }
     let request = requestAnimationFrame(function follow() {
       settle();
@@ -315,7 +344,7 @@ export default function UnitChibis() {
   };
 
   // Higher up is in front, so feet show over hair; a held tower is over all.
-  const onFloor = units.flat();
+  const onFloor = groups.flat();
   const members = [...onFloor, ...onNavbar];
   const levels: Record<string, number> = {};
   for (const { src } of members)
@@ -326,14 +355,10 @@ export default function UnitChibis() {
 
   // Towers keep each unit on one side; in a row, both sides hold as many.
   const middle = towers
-    ? units.slice(0, Math.ceil(units.length / 2)).flat().length
+    ? groups.slice(0, Math.ceil(groups.length / 2)).flat().length
     : Math.ceil(onFloor.length / 2);
   const side = (name: string, row: Chibi[]) => (
-    <div
-      className={styles.chibis}
-      data-side={name}
-      data-towers={towers || undefined}
-    >
+    <div className={styles.chibis} data-side={name}>
       <AnimatePresence mode="popLayout">
         {row.map((chibi, index) => (
           <Member

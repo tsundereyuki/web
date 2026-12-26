@@ -210,3 +210,32 @@ test("highlight grace lasts two seconds but never delays the next line", () => {
   assert.equal(activeLyricIndex(lines, 10500, 2000), -1);
   assert.equal(activeLyricIndex(lines, 1250, 2000), 0);
 });
+
+test("a notice in place of lyrics counts as instrumental", () => {
+  const instrumental = (...texts: string[]) =>
+    normalizeLyrics({
+      success: true,
+      data: {
+        synced: true,
+        lines: texts.map((text, i) => ({ startTime: i * 1000, text })),
+      },
+    })?.instrumental;
+  for (const notice of [
+    "纯音乐，请欣赏",
+    "纯音乐,请您欣赏",
+    "純音樂，請欣賞",
+    "【纯音乐 请欣赏。】",
+    "此歌曲为没有填词的纯音乐，请您欣赏",
+    "暂无歌词",
+  ])
+    assert.equal(instrumental(notice), true, notice);
+  assert.equal(instrumental("作曲 : 某人", "纯音乐，请欣赏"), true);
+  assert.equal(instrumental("我只想听纯音乐和你说话", "第二句"), false);
+  assert.equal(
+    normalizeLyrics({
+      success: true,
+      data: { synced: false, plain: "纯音乐，请欣赏" },
+    })?.instrumental,
+    true,
+  );
+});
