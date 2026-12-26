@@ -9,7 +9,7 @@
   font: inherit;
   line-height: inherit;
   text-align: inherit;
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 
 /* The dialog's own look (it used to come from components/ui/dialog). */
@@ -60,7 +60,7 @@
   border-radius: 8px;
   background: none;
   color: var(--muted-foreground);
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 
 .close:hover {

@@ -4,13 +4,15 @@ import { useEffect, useRef } from "react";
 import { CELL, Snowdrift, type Ground } from "../../lib/snowdrift";
 import styles from "../layout/main-frame.module.css";
 
-/** How fast a break runs along the snow, in px per second, and how far. */
+/** How fast a break runs along the snow, in px per second, and how far
+    to each side of the pointer: only the snow right under it is cleared. */
 const BREAK_SPEED = 1100;
-const BREAK_REACH = 260;
+const BREAK_REACH = 24;
 /** The stretch at the end of a break where it peters out. */
-const BREAK_FADE = 70;
-/** How far snow slips back behind a break within a frame. */
-const SLIP = 24;
+const BREAK_FADE = 14;
+/** How far snow slips back behind a break within a frame. Less than
+    the fully cleared part, so one side's break never eats into the other's. */
+const SLIP = 8;
 const GRAVITY = 620;
 /** How close to the snow a pointer has to come to break it, in px. */
 const MOUSE_REACH = 4;
@@ -57,7 +59,7 @@ function snowPattern(context: CanvasRenderingContext2D) {
  * Snow falling inside the main frame and settling into one drift over its
  * bottom edge and the navbar's notch (lib/snowdrift.ts). Flakes land where
  * they fall and add to it, and snow that gets too steep slides down. A pointer
- * or finger that touches it breaks it: the break runs outward, throwing up
+ * or finger that touches it breaks a small gap right there, throwing up
  * clumps that fall back onto the snow, and then it builds up again. Using
  * the navbar leaves it alone.
  *

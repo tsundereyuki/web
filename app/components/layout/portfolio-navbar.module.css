@@ -600,7 +600,7 @@
   border: 0;
   border-radius: 999px;
   background: none;
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 .avatarButton img,
 .avatarButton:empty::before {
@@ -654,7 +654,7 @@
   background: none;
   color: var(--muted-foreground);
   font: inherit;
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 .segmented button[aria-checked="true"] {
   background: rgb(255 255 255 / 12%);

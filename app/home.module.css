@@ -139,7 +139,7 @@
 .bio a,
 .bio [data-flag-text],
 .bio :global(.time-tag) {
-  margin-inline: -1px;
+  margin-inline: 1px;
   padding: 1px 5px;
   border-radius: 6px;
   background: rgb(255 255 255 / 7%);

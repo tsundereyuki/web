@@ -104,7 +104,7 @@ export default function AgeCalculator({
   return (
     <button
       type="button"
-      className={`age-calculator inline [padding:0] [border:0] [background:none] [color:inherit] [font:inherit] [font-variant-numeric:tabular-nums] [cursor:var(--cursor-pointer)] [&:focus-visible]:[border-radius:4px] ${className}`.trim()}
+      className={`age-calculator inline [padding:0] [border:0] [background:none] [color:inherit] [font:inherit] [font-variant-numeric:tabular-nums] [cursor:pointer] [&:focus-visible]:[border-radius:4px] ${className}`.trim()}
       aria-pressed={exact}
       // The rolling digits would be read one by one; read the number instead.
       aria-label={label}

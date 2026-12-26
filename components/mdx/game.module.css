@@ -13,7 +13,7 @@
   line-height: inherit;
   text-align: inherit;
   vertical-align: bottom;
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 
 .trigger:hover .name {
@@ -84,7 +84,7 @@
   border-radius: 8px;
   background: none;
   color: var(--muted-foreground);
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 
 .close:hover {

@@ -156,6 +156,108 @@
   opacity: var(--background-strength);
 }
 
+/*
+ * The playing Project SEKAI unit (unit-chibis.tsx), on the frame's bottom edge
+ * to either side of the navbar. The layer covers the frame, above the page so
+ * they can be picked up but under the navbar; only they take the pointer.
+ */
+.chibiLayer {
+  position: fixed;
+  z-index: 50;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+  clip-path: inset(0 round var(--frame-radius));
+  pointer-events: none;
+}
+.chibis {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  max-width: calc(50% - 100px);
+}
+/* Clear of the navbar even with its names open, when a row is this long. */
+@media (min-width: 1024px) {
+  .chibis {
+    max-width: calc(50% - 200px);
+  }
+}
+.chibis[data-side="left"] {
+  left: calc(var(--frame-radius) * 0.5);
+}
+.chibis[data-side="right"] {
+  right: calc(var(--frame-radius) * 0.5);
+}
+/* Centred under the navbar; they stand on it from there (chibi-perch.ts). */
+.chibis[data-side="navbar"] {
+  right: 0;
+  left: 0;
+  justify-content: center;
+  max-width: none;
+}
+.chibi {
+  /* One scale for everyone (most are 278px tall), so tall hats and hair
+     don't make their wearer smaller. */
+  --chibi-scale: calc(clamp(56px, 5vw + 40px, 128px) / 278);
+  /* Where there's no room (phones), they shrink. */
+  flex: 0 1 auto;
+  min-width: 0;
+  width: calc(var(--chibi-width) * var(--chibi-scale));
+  aspect-ratio: var(--chibi-width) / var(--chibi-height);
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Several units, in towers and on the navbar: smaller, and evenly spaced by
+   their feet, however wide their hair is. */
+.chibis:is([data-towers], [data-side="navbar"]) .chibi {
+  --chibi-scale: calc(clamp(48px, 4vw + 32px, 80px) / 278);
+  --chibi-side: calc(var(--chibi-width) * var(--chibi-scale));
+  flex-shrink: 0;
+  margin-left: calc(
+    108 * var(--chibi-scale) - var(--chibi-feet) * var(--chibi-side)
+  );
+  margin-right: calc(
+    108 * var(--chibi-scale) - (1 - var(--chibi-feet)) * var(--chibi-side)
+  );
+}
+.chibi[data-stacked] {
+  position: absolute;
+  bottom: 0;
+}
+.chibi:active {
+  cursor: grabbing;
+}
+.chibi img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    transform 400ms ease-in,
+    opacity 400ms ease-in;
+}
+.chibi img[data-here] {
+  opacity: 1;
+  transform: none;
+  /* Overshoots a little, for a hop. */
+  transition:
+    transform 500ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--chibi-delay),
+    opacity 200ms ease-out var(--chibi-delay);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chibi img {
+    transform: none;
+  }
+}
+
 /* Winter mode's falling and settled snow (effects/snow-canvas.tsx). */
 .snow {
   position: absolute;
@@ -163,6 +265,25 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* The playing song's progress (song-progress.tsx), between the frame's top
+   corners. Thin and see-through, to be there only when looked for. */
+.songProgress {
+  position: absolute;
+  top: 0;
+  right: var(--frame-radius);
+  left: var(--frame-radius);
+  height: 2px;
+  background: var(--song-accent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: opacity 800ms ease;
+  pointer-events: none;
+}
+.songProgress[data-playing] {
+  opacity: 0.5;
 }
 
 /* Invisible strips at the screen edges for iOS 26 Safari's bar tint (song-accent.tsx). */
@@ -205,7 +326,7 @@
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
   transition: color 160ms ease;
 }
 .frameLink:hover,
@@ -338,7 +459,7 @@
   border-radius: 8px;
   background: none;
   color: var(--muted-foreground);
-  cursor: var(--cursor-pointer);
+  cursor: pointer;
 }
 .creditsClose:hover {
   background: color-mix(in srgb, currentColor 10%, transparent);
