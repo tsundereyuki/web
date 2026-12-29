@@ -12,6 +12,7 @@ import { APIPage } from "../../../../components/docs/api-page";
 import DocsGithubInfo from "../../../../components/docs/docs-github-info";
 import Color from "../../../../components/mdx/color";
 import Flag from "../../../../components/mdx/flag";
+import { Languages, Proglang } from "../../../../components/mdx/known-list";
 import Lgbtq from "../../../../components/mdx/lgbtq";
 import Game from "../../../../components/mdx/game";
 import Location from "../../../../components/mdx/location";
@@ -58,8 +59,10 @@ export default async function DocumentationPage({ params }: Props) {
             Color,
             Flag,
             Game,
+            Languages,
             Lgbtq,
             Location,
+            Proglang,
             Time,
           }}
         />

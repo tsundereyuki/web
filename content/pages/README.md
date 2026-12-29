@@ -13,4 +13,5 @@ content/pages/<page>/th.mdx
 
 The same MDX tags as the docs work here (`<color>`, `<Flag>`, `<Location>`, `<Time>`, `<names>`, `<page>`, …).
 `<names />` lists names from `content/names/index.ts`; add more lists there and pick one with `<names list="id" />`.
+`<languages />` and `<proglang />` list `content/languages/index.ts` and `content/proglangs/index.ts`; `set="Thai"` shows one, and `noCount` hides the total.
 Show a page's text with `<LocalizedMdx en={En} th={Th} />` (components/settings/localized-mdx.tsx).

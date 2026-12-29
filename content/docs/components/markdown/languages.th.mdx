@@ -1,0 +1,45 @@
+---
+title: languages และ proglang
+description: แสดงภาษาและภาษาโปรแกรมที่ Yuki รู้ พร้อมธงและโลโก้
+---
+
+## วิธีใช้
+
+```mdx
+เรารู้ <languages />
+เราพูด <languages set="Thai" />
+เรารู้ <languages noCount />
+เราเขียน <proglang />
+เราชอบ <proglang set="TypeScript" />
+```
+
+จะแสดงเป็น:
+
+- เรารู้ <languages />
+- เราพูด <languages set="Thai" />
+- เรารู้ <languages noCount />
+- เราเขียน <proglang />
+- เราชอบ <proglang set="TypeScript" />
+
+## Props
+
+ทั้งสองแท็กใช้ props เดียวกัน
+
+| Prop      | คำอธิบาย                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| `set`     | แสดงเฉพาะรายการที่ระบุ คั่นด้วยจุลภาค เช่น `set="Thai, English"` ไม่สนตัวพิมพ์เล็กใหญ่ และไม่แสดงจำนวนรวมถ้าไม่ใส่ `count` |
+| `noCount` | ไม่แสดงจำนวนรวม                                                                                           |
+| `count`   | แสดงจำนวนรวม แม้จะใช้ `set` หรือปิดไว้ในไฟล์                                                                   |
+
+ชื่อใน `set` ที่ไม่มีในไฟล์จะถูกข้าม
+
+## แก้ไขรายการ
+
+`<languages>` อ่านจาก `content/languages/index.ts` และ `<proglang>` อ่านจาก `content/proglangs/index.ts` แสดงตามลำดับในไฟล์ ส่วน `showCount` กำหนดว่ารายการเต็มจะขึ้นต้นด้วยจำนวนรวมหรือไม่
+
+- `flag` ของภาษาคือคีย์ใน `LANGUAGE_FLAGS` ใน `components/mdx/flag.tsx`: `thailand`, `united kingdom` หรือ `japan`
+- `logo` ของภาษาโปรแกรมคือคอมโพเนนต์จาก `components/logos` จะไม่ใส่ก็ได้
+
+## ซอร์สโค้ด
+
+`components/mdx/known-list.tsx`

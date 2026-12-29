@@ -7,6 +7,8 @@ const RENAMES: Record<string, string> = {
   game: "Game",
   names: "Names",
   page: "PageLink",
+  languages: "Languages",
+  proglang: "Proglang",
 };
 
 /**

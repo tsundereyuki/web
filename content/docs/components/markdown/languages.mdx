@@ -1,0 +1,45 @@
+---
+title: languages and proglang
+description: Lists the languages and programming languages Yuki knows, with flags and logos.
+---
+
+## Usage
+
+```mdx
+i know <languages />
+i speak <languages set="Thai" />
+i know <languages noCount />
+i write <proglang />
+i like <proglang set="TypeScript" />
+```
+
+Renders as:
+
+- i know <languages />
+- i speak <languages set="Thai" />
+- i know <languages noCount />
+- i write <proglang />
+- i like <proglang set="TypeScript" />
+
+## Props
+
+Both tags take the same props.
+
+| Prop      | Description                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `set`     | Show only these, separated by commas: `set="Thai, English"`. Case is ignored. No total unless `count` is set. |
+| `noCount` | Leave out the total ("3 languages, ").                                                                        |
+| `count`   | Show the total, even with `set` or when the file turns it off.                                                |
+
+A name in `set` that isn't in the file is skipped.
+
+## Editing the lists
+
+`<languages>` reads `content/languages/index.ts` and `<proglang>` reads `content/proglangs/index.ts`. Items show in the file's order, and `showCount` sets whether the full list starts with the total.
+
+- A language's `flag` is a key of `LANGUAGE_FLAGS` in `components/mdx/flag.tsx`: `thailand`, `united kingdom` or `japan`.
+- A programming language's `logo` is a component from `components/logos`. It's optional.
+
+## Source
+
+`components/mdx/known-list.tsx`.

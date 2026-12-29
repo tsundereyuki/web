@@ -1,4 +1,13 @@
 {
   "title": "Markdown",
-  "pages": ["index", "color", "location", "flag", "lgbtq", "game", "time"]
+  "pages": [
+    "index",
+    "color",
+    "location",
+    "flag",
+    "lgbtq",
+    "game",
+    "time",
+    "languages"
+  ]
 }
