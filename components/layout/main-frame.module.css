@@ -585,3 +585,38 @@
   color: var(--text);
   background: rgb(255 255 255 / 14%);
 }
+
+/*
+ * The loading bar (loading-progress.tsx), in the middle of the border's top
+ * side. It slows down towards 90% while something loads, then runs to the end
+ * and fades. The short delay keeps it away from loads that are over at once.
+ */
+.loadingProgress {
+  position: absolute;
+  top: calc(var(--frame-gap) / -2 - 1px);
+  right: var(--frame-radius);
+  left: var(--frame-radius);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--song-accent);
+  opacity: 0;
+  transform: scaleX(1);
+  transform-origin: left;
+  transition:
+    transform 200ms ease-out,
+    opacity 250ms ease 200ms;
+  pointer-events: none;
+}
+.loadingProgress[data-loading] {
+  opacity: 1;
+  transform: scaleX(0.9);
+  transition:
+    transform 12s cubic-bezier(0.05, 0.7, 0.1, 1),
+    opacity 150ms ease 150ms;
+}
+@starting-style {
+  .loadingProgress[data-loading] {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}

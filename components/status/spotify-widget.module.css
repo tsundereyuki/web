@@ -131,10 +131,11 @@
   animation: lyric-enter var(--lyric-speed, 280ms)
     cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* The line being sung takes the song's accent, like its title above. */
 .preview p[aria-current="true"] {
-  color: #fff;
+  color: var(--song-accent);
   font-weight: 600;
-  text-shadow: 0 0 8px rgb(255 255 255 / 0.3);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--song-accent) 30%, transparent);
 }
 /* Word-synced text is drawn through background-clip, so it glows by filter. */
 .preview p[data-words] {
@@ -146,11 +147,13 @@
   transition: filter var(--lyric-speed, 300ms) ease;
 }
 .preview p[data-words] > span[data-done] {
-  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.3));
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--song-accent) 30%, transparent)
+  );
 }
 /*
- * Word-synced line, Apple Music style: each word fills from dim to white
- * with a soft edge as it is sung, and rises a little while it fills.
+ * Word-synced line, Apple Music style: each word fills from dim to the
+ * song's accent with a soft edge as it is sung, and rises a little while it fills.
  */
 .preview p[data-words] [data-word] {
   --edge: calc(var(--fill, 0) * 140% - 20%);
@@ -158,8 +161,9 @@
   color: transparent;
   background: linear-gradient(
     90deg,
-    #fff var(--edge),
-    rgb(255 255 255 / 0.35) calc(var(--edge) + 20%)
+    var(--song-accent) var(--edge),
+    color-mix(in srgb, var(--song-accent) 35%, transparent)
+      calc(var(--edge) + 20%)
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -169,7 +173,9 @@
   will-change: transform, background;
 }
 .preview p[data-words] [data-word][data-active] {
-  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.4));
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--song-accent) 40%, transparent)
+  );
 }
 /* Instrumental gap: three dots that light up in turn and breathe. */
 .preview p.gap {
@@ -187,8 +193,9 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 calc(var(--lit, 0) * 6px) rgb(255 255 255 / 0.35);
+  background: var(--song-accent);
+  box-shadow: 0 0 calc(var(--lit, 0) * 6px)
+    color-mix(in srgb, var(--song-accent) 35%, transparent);
   opacity: calc(0.3 + var(--lit, 0) * 0.7);
   transform: scale(calc(0.85 + var(--lit, 0) * 0.15));
   animation: gap-breathe 2.4s ease-in-out infinite;
