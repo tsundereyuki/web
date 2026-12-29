@@ -10,8 +10,8 @@ import {
   stripFeat,
   configMatchesTrack,
   parseBackgroundConfig,
-} from "../app/lib/background-video";
-import { API_ORIGIN } from "../app/lib/api-origin";
+} from "../lib/theme/background-video";
+import { API_ORIGIN } from "../lib/api-origin";
 
 const cfg = (song: string, artists: string, t = "") =>
   JSON.stringify({ song, artists, pjsk_mvtype: t });

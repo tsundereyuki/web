@@ -4,7 +4,7 @@ import {
   readWidgetSnapshot,
   requestWidget,
   subscribeWidget,
-} from "../app/lib/widget-request";
+} from "../lib/github/widget-request";
 
 function installStorage(context: TestContext) {
   const entries = new Map<string, string>();

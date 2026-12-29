@@ -6,8 +6,8 @@ import {
   apiCatalog,
   robotsTxt,
   withAgentFrontMatter,
-} from "../app/lib/agent-discovery";
-import { searchResultsMarkdown } from "../app/lib/search-markdown";
+} from "../lib/agent-discovery";
+import { searchResultsMarkdown } from "../lib/docs/search-markdown";
 import { proxy } from "../proxy";
 
 test("robots.txt declares Content Signals for every user agent", () => {

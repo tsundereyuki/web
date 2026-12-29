@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import Profile from "../app/profile/profile";
-import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
-import { findTab, tabHref } from "../app/lib/tabs";
+import Profile from "../views/profile/profile";
+import SiteSettingsProvider from "../components/settings/site-settings-provider";
+import { findTab, tabHref } from "../lib/tabs";
 
 test("/?tab=profile is a tab of its own", () => {
   assert.equal(findTab("profile"), "profile");

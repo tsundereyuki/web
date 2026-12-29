@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   lyricsProgress,
   reconcileLyricsPlayback,
-} from "../app/lib/lyrics-playback";
+} from "../lib/lyrics/lyrics-playback";
 
 const epoch = 1_800_000_000_000;
 function playing(progress: number, title = "Song", startedAt?: string) {

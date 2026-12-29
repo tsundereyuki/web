@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { formatPostDate, getPost } from "../../lib/cms";
+import { formatPostDate, getPost } from "../../../lib/cms";
 import styles from "../blog.module.css";
 
 const loadPost = cache(getPost);

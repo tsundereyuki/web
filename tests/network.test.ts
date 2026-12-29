@@ -3,9 +3,9 @@ import { afterEach, test } from "node:test";
 import {
   backgroundPreloadScript,
   backgroundSrcSet,
-} from "../app/lib/backgrounds";
-import { onSlowConnection } from "../app/lib/network";
-import { thaiFontPreloadScript } from "../app/lib/thai-font";
+} from "../lib/theme/backgrounds";
+import { onSlowConnection } from "../lib/network";
+import { thaiFontPreloadScript } from "../lib/i18n/thai-font";
 
 const realNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
 const connect = (connection?: object) =>

@@ -16,8 +16,8 @@ import Lgbtq from "../../../../components/mdx/lgbtq";
 import Game from "../../../../components/mdx/game";
 import Location from "../../../../components/mdx/location";
 import Time from "../../../../components/mdx/time";
-import { source } from "../../../lib/docs-source";
-import { docsHome, i18n } from "../../../lib/i18n";
+import { source } from "../../../../lib/docs/docs-source";
+import { docsHome, i18n } from "../../../../lib/i18n/i18n";
 
 type Props = { params: Promise<{ lang: string; slug?: string[] }> };
 export default async function DocumentationPage({ params }: Props) {

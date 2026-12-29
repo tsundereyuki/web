@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, test } from "node:test";
-import { chibis } from "../app/generated/chibis";
-import { randomCast, sekaiUnits } from "../app/lib/sekai-units";
+import { chibis } from "../generated/chibis";
+import { randomCast, sekaiUnits } from "../lib/chibi/sekai-units";
 
 describe("sekaiUnits", () => {
   test("finds the unit among a song's artists", () => {

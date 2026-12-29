@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useSiteSettings } from "../components/settings/site-settings-provider";
+import { useSiteSettings } from "../../components/settings/site-settings-provider";
 import styles from "./redirect.module.css";
 
 export default function RedirectScreen({

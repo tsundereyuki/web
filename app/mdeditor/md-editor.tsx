@@ -11,8 +11,8 @@ import {
   type ReactNode,
 } from "react";
 import * as runtime from "react/jsx-runtime";
-import { remarkColorTag } from "../lib/mdx/remark-color-tag";
-import { profileMdxComponents } from "../profile/mdx-components";
+import { remarkColorTag } from "../../lib/mdx/remark-color-tag";
+import { profileMdxComponents } from "../../views/profile/mdx-components";
 import { motion, useReducedMotion } from "motion/react";
 import ring from "@/components/mdx/dialog-border.module.css";
 import { borderStyle } from "@/components/mdx/dialog-border";

@@ -13,4 +13,4 @@ content/pages/<page>/th.mdx
 
 The same MDX tags as the docs work here (`<color>`, `<Flag>`, `<Location>`, `<Time>`, `<names>`, `<page>`, …).
 `<names />` lists names from `content/names/index.ts`; add more lists there and pick one with `<names list="id" />`.
-Show a page's text with `<LocalizedMdx en={En} th={Th} />` (app/components/settings/localized-mdx.tsx).
+Show a page's text with `<LocalizedMdx en={En} th={Th} />` (components/settings/localized-mdx.tsx).

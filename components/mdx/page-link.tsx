@@ -13,11 +13,11 @@ import {
   UsersIcon,
   type IconProps,
 } from "@curet/icons";
-import IntentLink from "@/app/components/layout/intent-link";
-import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
-import { docsHome } from "@/app/lib/i18n";
-import { morePageHref, MORE_HREF } from "@/app/lib/more-pages";
-import { tabHref } from "@/app/lib/tabs";
+import IntentLink from "@/components/layout/intent-link";
+import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
+import { docsHome } from "@/lib/i18n/i18n";
+import { morePageHref, MORE_HREF } from "@/lib/more-pages";
+import { tabHref } from "@/lib/tabs";
 
 type Text = { en: string; th: string };
 type Language = "en" | "th";

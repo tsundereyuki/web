@@ -1,4 +1,7 @@
-import { NO_STORE_HEADERS, statusCacheHeaders } from "@/app/lib/status-handler";
+import {
+  NO_STORE_HEADERS,
+  statusCacheHeaders,
+} from "@/lib/status/status-handler";
 
 const GITHUB_REPOS_URL =
   "https://api.github.com/users/tsundereyuki/repos?sort=updated&direction=desc&per_page=100";

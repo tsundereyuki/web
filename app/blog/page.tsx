@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPostDate, listPosts } from "../lib/cms";
-import LocalizedMdx from "../components/settings/localized-mdx";
+import { formatPostDate, listPosts } from "../../lib/cms";
+import LocalizedMdx from "../../components/settings/localized-mdx";
 
 export const metadata: Metadata = {
   title: "Blog",

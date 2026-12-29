@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hslToHex, pickSongColors, rgbToHsl } from "../app/lib/song-accent";
+import { hslToHex, pickSongColors, rgbToHsl } from "../lib/lyrics/song-accent";
 
 const image = (...colors: [number, number, number, number][]) =>
   colors.flatMap(([r, g, b, count]) =>

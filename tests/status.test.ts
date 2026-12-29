@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeSpotify, spotifyPageUrl } from "../app/lib/spotify";
-import { normalizeRepos, activityCells } from "../app/lib/github";
-import { createStatusHandler } from "../app/lib/status-handler";
+import { normalizeSpotify, spotifyPageUrl } from "../lib/lyrics/spotify";
+import { normalizeRepos, activityCells } from "../lib/github/github";
+import { createStatusHandler } from "../lib/status/status-handler";
 import { GET as getSpotifyStatus } from "../app/api/status/spotify/route";
 
 test("Spotify handles absent or malformed data with an idle view", () => {

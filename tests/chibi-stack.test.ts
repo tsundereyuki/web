@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drop, onHead, tower, type Box } from "../app/lib/chibi-stack";
+import { drop, onHead, tower, type Box } from "../lib/chibi/chibi-stack";
 
 const at = (x: number, y = 300): Box => ({ x, y, width: 60, height: 100 });
 const row = { a: at(0), b: at(60), c: at(500), d: at(560) };

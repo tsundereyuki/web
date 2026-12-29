@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildSitemap } from "../app/lib/sitemap-entries";
-import { robotsTxt } from "../app/lib/agent-discovery";
-import { checkHost, displayHostname, requestOrigin } from "../app/lib/domain";
+import { buildSitemap } from "../lib/sitemap-entries";
+import { robotsTxt } from "../lib/agent-discovery";
+import { checkHost, displayHostname, requestOrigin } from "../lib/domain";
 
 const headers = (entries: Record<string, string>) => new Headers(entries);
 

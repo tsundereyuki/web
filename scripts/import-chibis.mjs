@@ -1,7 +1,7 @@
 /**
  * Converts the Project SEKAI chibi PNGs (<source>/<unit>/<character>/*.png)
  * to half-size WebP in public/chibi, and lists them, with their sizes and where
- * their feet are, in app/generated/chibis.ts. They're all drawn to one scale;
+ * their feet are, in generated/chibis.ts. They're all drawn to one scale;
  * the files only differ by hair, hats and margins, and the margins are cut off.
  * Run by hand when the artwork changes:
  *
@@ -14,7 +14,7 @@ import sharp from "sharp";
 const source = process.argv[2];
 if (!source) throw new Error("Usage: import-chibis.mjs <folder>");
 const output = path.join(process.cwd(), "public", "chibi");
-const manifest = path.join(process.cwd(), "app", "generated", "chibis.ts");
+const manifest = path.join(process.cwd(), "generated", "chibis.ts");
 
 /**
  * The middle of the feet, as a share of the width: the median across the

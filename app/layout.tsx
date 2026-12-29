@@ -1,23 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
-import RouteShell from "./components/layout/route-shell";
+import RouteShell from "../components/layout/route-shell";
 import favicon from "./icon.png";
-import DeferredFonts from "./components/layout/deferred-fonts";
-import DeferredAnalytics from "./components/layout/deferred-analytics";
+import DeferredFonts from "../components/layout/deferred-fonts";
+import DeferredAnalytics from "../components/layout/deferred-analytics";
 import "./fonts/index.css";
 import "./globals.css";
-import { HOME_CONTENT, SITE_URL } from "./lib/og/resolver";
-import { agentMetaTags } from "./lib/agent-discovery";
-import { bootScript, THEME_COLOR } from "./lib/theme";
-import { OG_IMAGE } from "./lib/og/metadata";
+import { HOME_CONTENT, SITE_URL } from "../lib/og/resolver";
+import { agentMetaTags } from "../lib/agent-discovery";
+import { bootScript, THEME_COLOR } from "../lib/theme/theme";
+import { OG_IMAGE } from "../lib/og/metadata";
 import { prefetchDNS, preconnect, preload } from "react-dom";
-import { API_ORIGIN } from "./lib/api-origin";
-import Scrollbar from "./components/layout/scrollbar";
-import SoundEffects from "./components/layout/sound-effects";
-import InlineScript from "./components/layout/inline-script";
-import { backgroundPreloadScript } from "./lib/backgrounds";
-import { thaiFontPreloadScript } from "./lib/thai-font";
+import { API_ORIGIN } from "../lib/api-origin";
+import Scrollbar from "../components/layout/scrollbar";
+import SoundEffects from "../components/layout/sound-effects";
+import InlineScript from "../components/layout/inline-script";
+import { backgroundPreloadScript } from "../lib/theme/backgrounds";
+import { thaiFontPreloadScript } from "../lib/i18n/thai-font";
 
 // Geist, as geist/font/sans sets it up, but not preloaded: the site and the
 // docs are set in Poppins (app/fonts), and only /mdeditor shows Geist, so
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
   metadataBase: new URL(SITE_URL),
-  // Points agents at the site-wide search (see app/lib/agent-discovery.ts).
+  // Points agents at the site-wide search (see lib/agent-discovery.ts).
   other: agentMetaTags,
   // Site-wide share image for pages without their own (docs, 404).
   openGraph: {

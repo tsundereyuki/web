@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { docsHome, i18n, isDocsPath } from "../app/lib/i18n";
-import { buildSitemap } from "../app/lib/sitemap-entries";
+import { docsHome, i18n, isDocsPath } from "../lib/i18n/i18n";
+import { buildSitemap } from "../lib/sitemap-entries";
 
 test("docs languages: English at /docs, Thai at /th/docs", () => {
   assert.deepEqual(i18n.languages, ["en", "th"]);

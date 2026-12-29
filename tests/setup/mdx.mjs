@@ -1,6 +1,6 @@
 import { plugin } from "bun";
 import { compile } from "@mdx-js/mdx";
-import { remarkColorTag } from "../../app/lib/mdx/remark-color-tag.ts";
+import { remarkColorTag } from "../../lib/mdx/remark-color-tag.ts";
 
 // Bun has no MDX loader; compile .mdx imports in tests the way the site does.
 plugin({

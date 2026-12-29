@@ -1,4 +1,4 @@
-import { profileImages } from "@/app/generated/pfp-images";
+import { profileImages } from "@/generated/pfp-images";
 
 export async function GET() {
   return Response.json(profileImages, {

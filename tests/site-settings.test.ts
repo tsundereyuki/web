@@ -6,7 +6,7 @@ import {
   isThaiIdnHost,
   languageFromHash,
   parseSettings,
-} from "../app/lib/site-settings";
+} from "../lib/site-settings";
 
 test("missing or corrupt preferences restore safe defaults", () => {
   assert.equal(DEFAULT_SETTINGS.language, "en");

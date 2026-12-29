@@ -5,8 +5,8 @@ import {
   BACKGROUND_WIDTHS,
   BACKGROUNDS,
   randomBackground,
-} from "../app/lib/backgrounds";
-import { profileImages } from "../app/generated/pfp-images";
+} from "../lib/theme/backgrounds";
+import { profileImages } from "../generated/pfp-images";
 
 test("every listed background exists in public/bg", () => {
   for (const src of BACKGROUNDS) assert.ok(existsSync(`public${src}`), src);

@@ -1,7 +1,7 @@
 /*
  * Site fonts. Layout imports this file; the Latin (Poppins) and Thai (Prompt)
  * faces load up front. The CJK faces load on demand from
- * app/components/layout/deferred-fonts.tsx when CJK text appears: Japanese is
+ * components/layout/deferred-fonts.tsx when CJK text appears: Japanese is
  * M PLUS Rounded 1c, Korean is LINE Seed Sans KR, Chinese is Noto Sans SC/TC.
  * The Noto Sans faces also fill in characters those fonts do not have.
  */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseSettings } from "../app/lib/site-settings";
-import { isWinter } from "../app/lib/winter";
+import { parseSettings } from "../lib/site-settings";
+import { isWinter } from "../lib/theme/winter";
 
 test("automatic winter mode snows in December only", () => {
   for (let month = 0; month < 12; month++)

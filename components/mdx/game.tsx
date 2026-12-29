@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { GamepadIcon, XIcon } from "@curet/icons";
-import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
-import { originAt } from "@/app/lib/dialog-origin";
-import type { GameInfo } from "@/app/lib/games";
-import { readWidgetSnapshot, requestWidget } from "@/app/lib/widget-request";
+import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
+import { originAt } from "@/lib/dialog-origin";
+import type { GameInfo } from "@/lib/games";
+import { readWidgetSnapshot, requestWidget } from "@/lib/github/widget-request";
 import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
 import { useTagPopover } from "./tag-popover";
 import styles from "./game.module.css";
@@ -105,7 +105,7 @@ function GameIcon({
 
 /**
  * Markdown `<Game>` tag: a game's icon with its name beside it, opening a
- * dialog with its info from IGDB, RAWG and Steam (see app/lib/games.ts).
+ * dialog with its info from IGDB, RAWG and Steam (see lib/games.ts).
  *
  * `<Game name="Celeste" />` searches by name; `steam="504230"`,
  * `igdb="celeste"` or `rawg="celeste"` pick the exact game in that database.

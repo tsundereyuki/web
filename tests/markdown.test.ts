@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NextRequest } from "next/server";
-import { htmlToMarkdown, prefersMarkdown, readHtml } from "../app/lib/markdown";
+import { htmlToMarkdown, prefersMarkdown, readHtml } from "../lib/markdown";
 import { proxy } from "../proxy";
 
 test("Markdown negotiation requires an explicit acceptable media type", () => {

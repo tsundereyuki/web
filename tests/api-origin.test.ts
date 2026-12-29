@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apiOrigin, DEFAULT_API_ORIGIN } from "../app/lib/api-origin";
+import { apiOrigin, DEFAULT_API_ORIGIN } from "../lib/api-origin";
 
 test("the API origin comes from NEXT_PUBLIC_API_ORIGIN, normalized", () => {
   assert.equal(apiOrigin(undefined), DEFAULT_API_ORIGIN);

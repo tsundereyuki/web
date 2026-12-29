@@ -4,13 +4,10 @@ import {
   type NextRequest,
 } from "next/server";
 import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
-import { i18n } from "./app/lib/i18n";
-import { languageRedirect } from "./app/lib/language-paths";
-import { htmlToMarkdown, prefersMarkdown, readHtml } from "./app/lib/markdown";
-import {
-  AGENT_LINK_HEADER,
-  withAgentFrontMatter,
-} from "./app/lib/agent-discovery";
+import { i18n } from "./lib/i18n/i18n";
+import { languageRedirect } from "./lib/i18n/language-paths";
+import { htmlToMarkdown, prefersMarkdown, readHtml } from "./lib/markdown";
+import { AGENT_LINK_HEADER, withAgentFrontMatter } from "./lib/agent-discovery";
 
 // Fumadocs i18n: serves /docs as English and /th/docs as Thai, and sends
 // /en/docs back to /docs.

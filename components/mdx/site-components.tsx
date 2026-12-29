@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import IntentLink from "@/app/components/layout/intent-link";
+import IntentLink from "@/components/layout/intent-link";
 import Color from "./color";
 import Flag from "./flag";
 import Game from "./game";

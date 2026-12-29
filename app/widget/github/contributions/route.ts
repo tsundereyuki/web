@@ -2,7 +2,7 @@ import {
   contributionsCard,
   single,
   SVG_HEADERS,
-} from "@/app/lib/github-widgets";
+} from "@/lib/github/github-widgets";
 
 export async function GET() {
   return new Response(single(await contributionsCard()), {
