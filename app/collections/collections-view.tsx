@@ -13,7 +13,14 @@ import {
   type FilterId,
   type Selection,
 } from "../../lib/collection-filters";
+import { coverSrcSet } from "../../lib/cover-sizes";
 import type { CollectionItem } from "../../lib/collections";
+
+/** Covers likely on screen at once: loaded right away, the rest on scroll. */
+const FIRST_COVERS = 8;
+/** A cover's width in Shelf's grid, to pick a file from its srcSet. */
+const COVER_SIZES =
+  "(min-width: 1024px) 130px, (min-width: 768px) 16vw, (min-width: 640px) 24vw, (min-width: 480px) 32vw, 46vw";
 
 const TABS = ["books", "wishlist"] as const;
 
@@ -176,9 +183,9 @@ function Shelf({ items }: { items: CollectionItem[] | null }) {
   const { t } = useSiteSettings();
   return items?.length ? (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-6 min-[480px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-      {items.map((item) => (
+      {items.map((item, index) => (
         <li key={item.key} className="min-w-0">
-          <Item item={item} />
+          <Item item={item} first={index < FIRST_COVERS} />
         </li>
       ))}
     </ul>
@@ -194,7 +201,7 @@ function Shelf({ items }: { items: CollectionItem[] | null }) {
   );
 }
 
-function Item({ item }: { item: CollectionItem }) {
+function Item({ item, first }: { item: CollectionItem; first: boolean }) {
   const { t } = useSiteSettings();
   const facts = [
     item.volume && t(`Vol. ${item.volume}`, `เล่ม ${item.volume}`),
@@ -207,11 +214,14 @@ function Item({ item }: { item: CollectionItem }) {
         {item.image ? (
           // The covers are on whichever bookshop had them, so next/image,
           // which needs every host listed, would break on a new one.
+          // /api/cover shrinks and caches them instead.
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            srcSet={coverSrcSet(item.image)}
+            sizes={COVER_SIZES}
             src={item.image}
             alt=""
-            loading="lazy"
+            loading={first ? "eager" : "lazy"}
             decoding="async"
             referrerPolicy="no-referrer"
             className="size-full object-cover transition-opacity group-hover:opacity-80"
