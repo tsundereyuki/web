@@ -1,4 +1,5 @@
 import FrameVideoBackground from "./frame-video-background";
+import LoadingProgress from "./loading-progress";
 import SongAccent from "./song-accent";
 import SongProgress from "./song-progress";
 import UnitChibis from "./unit-chibis";
@@ -23,8 +24,10 @@ export default function MainFrame() {
         <SongAccent />
         <SongProgress />
       </div>
-      {/* In front of the pages: the outer border, and the snow lying on it. */}
+      {/* In front of the pages: the outer border with the loading bar in it,
+          and the snow lying on it. */}
       <div className={styles.border} aria-hidden="true">
+        <LoadingProgress />
         <WinterSnow />
       </div>
       <UnitChibis />
