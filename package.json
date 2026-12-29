@@ -34,7 +34,7 @@
     "fumadocs-ui": "^17.0.7",
     "geist": "^1.10.0",
     "motion": "^15.0.3",
-    "next": "16.6.0-canary.37",
+    "next": "16.6.0-canary.39",
     "radix-ui": "^1.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -50,7 +50,7 @@
     "@types/turndown": "^5.0.6",
     "@typescript/native": "npm:typescript@^7.1.2",
     "eslint": "^10.17.0",
-    "eslint-config-next": "16.6.0-canary.37",
+    "eslint-config-next": "16.6.0-canary.39",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
