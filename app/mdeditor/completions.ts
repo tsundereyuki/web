@@ -1,7 +1,7 @@
 import { PAGES } from "@/components/mdx/page-link";
 import { IDENTITIES } from "@/components/mdx/identities";
-import { LANGUAGES } from "@/content/languages";
-import { PROGRAMMING_LANGUAGES } from "@/content/proglangs";
+import { ALL_LANGUAGES } from "@/generated/languages";
+import { ALL_PROGRAMMING_LANGUAGES } from "@/generated/proglangs";
 import { NAMED_COLORS } from "@/components/mdx/color";
 
 export type Kind = "tag" | "attribute" | "value" | "snippet" | "word";
@@ -121,16 +121,13 @@ const COUNTS: Completion[] = [
     insert: "noCount",
   },
 ];
-const setOf = ({ items }: typeof LANGUAGES): Completion[] =>
-  items.map(({ name }) => {
-    const text = typeof name === "string" ? name : name.en;
-    return {
-      label: `set="${text}"`,
-      kind: "attribute",
-      detail: "only this one",
-      insert: `set="${text}"`,
-    };
-  });
+const setOf = (names: string[]): Completion[] =>
+  names.map((name) => ({
+    label: `set="${name}"`,
+    kind: "attribute",
+    detail: "only this one",
+    insert: `set="${name}"`,
+  }));
 
 /** The attributes (and bare-word props) each tag takes. */
 const ATTRIBUTES: Record<string, Completion[]> = {
@@ -152,8 +149,11 @@ const ATTRIBUTES: Record<string, Completion[]> = {
   Game: [attr("name", "game title"), attr("steam", "Steam app id")],
   Location: [attr("province", "province or city"), attr("country", "country")],
   Time: [attr("zone", "IANA time zone")],
-  languages: [...setOf(LANGUAGES), ...COUNTS],
-  proglang: [...setOf(PROGRAMMING_LANGUAGES), ...COUNTS],
+  languages: [...COUNTS, ...setOf(ALL_LANGUAGES.map((row) => row[1]))],
+  proglang: [
+    ...COUNTS,
+    ...setOf(ALL_PROGRAMMING_LANGUAGES.map((row) => row[0])),
+  ],
   names: [attr("list", "name list id")],
   page: Object.keys(PAGES).map(flagWord("page")),
 };

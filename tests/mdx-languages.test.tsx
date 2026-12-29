@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as runtime from "react/jsx-runtime";
 import { evaluate } from "@mdx-js/mdx";
 import SiteSettingsProvider from "../components/settings/site-settings-provider";
-import { LANGUAGE_FLAGS } from "../components/mdx/flag";
 import { siteMdxComponents } from "../components/mdx/site-components";
-import { LANGUAGES } from "../content/languages";
+import { ALL_LANGUAGES } from "../generated/languages";
+import { ALL_PROGRAMMING_LANGUAGES } from "../generated/proglangs";
 import { remarkColorTag } from "../lib/mdx/remark-color-tag";
 
 async function html(source: string) {
@@ -34,21 +35,20 @@ test("<languages> counts and lists every language, with flags", async () => {
     "i know 3 languages, Thai, English and Japanese",
   );
   const markup = await html("i know <languages />");
-  for (const flag of ["thailand", "united kingdom", "japan"])
-    assert.ok(markup.includes(`data-flag="${flag}"`), flag);
+  for (const flag of ["TH", "US", "JP"])
+    assert.ok(markup.includes(`/flags/${flag}.svg`), flag);
 });
 
 test("set picks languages, without a total unless asked", async () => {
   assert.equal(await text('i know <languages set="Thai" />'), "i know Thai");
   assert.equal(
-    await text('i know <languages set="japanese, thai, klingon" />'),
+    await text('i know <languages set="japanese, thai, th" />'),
     "i know Japanese and Thai",
   );
   assert.equal(
     await text('i know <languages set="Thai" count />'),
     "i know 1 language, Thai",
   );
-  assert.equal(await text('i know <languages set="klingon" />'), "i know");
 });
 
 test("noCount and count={false} hide the total", async () => {
@@ -65,11 +65,29 @@ test("<proglang> works the same, with logos", async () => {
     /^i write \d+ programming languages?, /,
   );
   const one = await html('i write <proglang set="TypeScript" />');
-  assert.match(one, /data-known-item="TypeScript"[^>]*><svg/);
+  assert.match(
+    one,
+    /data-known-item="TypeScript"[^>]*><img[^>]*typescript\.svg/,
+  );
   assert.doesNotMatch(one, /programming/);
 });
 
-test("every language's flag exists", () => {
-  for (const { flag } of LANGUAGES.items)
-    if (flag) assert.ok(LANGUAGE_FLAGS[flag], flag);
+test("set takes any language, and shows unknown ones by name", async () => {
+  const markup = await html(
+    '<languages set="Korean, klingon" /> <proglang set="rust, C++, Brainfuck" />',
+  );
+  for (const file of ["/flags/KR.svg", "/proglang/rust.svg", "cplusplus.svg"])
+    assert.ok(markup.includes(file), file);
+  assert.equal(
+    await text('<languages set="Korean, klingon" />'),
+    "Korean and klingon",
+  );
+  assert.equal(await text('<proglang set="Brainfuck" />'), "Brainfuck");
+});
+
+test("every flag and logo in the tables is a file in public", () => {
+  for (const [, name, , country] of ALL_LANGUAGES)
+    if (country) assert.ok(existsSync(`public/flags/${country}.svg`), name);
+  for (const [name, logo] of ALL_PROGRAMMING_LANGUAGES)
+    assert.ok(existsSync(`public/proglang/${logo}.svg`), name);
 });

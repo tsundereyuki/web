@@ -31,14 +31,16 @@ Both tags take the same props.
 | `noCount` | Leave out the total ("3 languages, ").                                                                        |
 | `count`   | Show the total, even with `set` or when the file turns it off.                                                |
 
-A name in `set` that isn't in the file is skipped.
+`set` takes any language, listed in the file or not: <languages set="Korean, French" />, <proglang set="Rust, Go" />. One without a known flag or logo shows just its name.
 
 ## Editing the lists
 
-`<languages>` reads `content/languages/index.ts` and `<proglang>` reads `content/proglangs/index.ts`. Items show in the file's order, and `showCount` sets whether the full list starts with the total.
+`<languages>` reads `content/languages/index.ts` and `<proglang>` reads `content/proglangs/index.ts`. Write names in the order they should show, such as `items: ["Thai", "English"]`; the flag or logo is found by name. `showCount` sets whether the full list starts with the total.
 
-- A language's `flag` is a key of `LANGUAGE_FLAGS` in `components/mdx/flag.tsx`: `thailand`, `united kingdom` or `japan`.
-- A programming language's `logo` is a component from `components/logos`. It's optional.
+- For another flag, use a two-letter country code: `{ name: "English", flag: "GB" }`. By default a language gets the flag of the country Unicode lists as its most likely one, so English is US and Portuguese is Brazil.
+- For your own logo, use a file in `public/`: `{ name: "Mine", logo: "/logos/mine.svg" }`.
+
+The tables behind this are in `generated/`, written by `scripts/import-languages.mjs`.
 
 ## Source
 

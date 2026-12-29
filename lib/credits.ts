@@ -152,6 +152,18 @@ export const CREDIT_SECTIONS: CreditSection[] = [
         },
       },
       {
+        name: "country-flag-icons",
+        href: "https://gitlab.com/catamphetamine/country-flag-icons",
+        use: { en: "Flags beside languages", th: "ธงข้างชื่อภาษา" },
+        license: "MIT",
+      },
+      {
+        name: "Devicon",
+        href: "https://devicon.dev",
+        use: { en: "Programming language logos", th: "โลโก้ภาษาโปรแกรม" },
+        license: "MIT",
+      },
+      {
         name: "class-variance-authority",
         href: "https://cva.style",
         use: { en: "Component variants", th: "รูปแบบต่าง ๆ ของคอมโพเนนต์" },

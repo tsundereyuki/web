@@ -31,14 +31,16 @@ description: แสดงภาษาและภาษาโปรแกรม�
 | `noCount` | ไม่แสดงจำนวนรวม                                                                                           |
 | `count`   | แสดงจำนวนรวม แม้จะใช้ `set` หรือปิดไว้ในไฟล์                                                                   |
 
-ชื่อใน `set` ที่ไม่มีในไฟล์จะถูกข้าม
+`set` ใช้ได้กับทุกภาษา แม้ไม่อยู่ในไฟล์: <languages set="Korean, French" />, <proglang set="Rust, Go" /> ภาษาที่ไม่มีธงหรือโลโก้จะแสดงแค่ชื่อ
 
 ## แก้ไขรายการ
 
-`<languages>` อ่านจาก `content/languages/index.ts` และ `<proglang>` อ่านจาก `content/proglangs/index.ts` แสดงตามลำดับในไฟล์ ส่วน `showCount` กำหนดว่ารายการเต็มจะขึ้นต้นด้วยจำนวนรวมหรือไม่
+`<languages>` อ่านจาก `content/languages/index.ts` และ `<proglang>` อ่านจาก `content/proglangs/index.ts` เขียนชื่อตามลำดับที่อยากให้แสดง เช่น `items: ["Thai", "English"]` ธงหรือโลโก้จะหาให้จากชื่อ ส่วน `showCount` กำหนดว่ารายการเต็มจะขึ้นต้นด้วยจำนวนรวมหรือไม่
 
-- `flag` ของภาษาคือคีย์ใน `LANGUAGE_FLAGS` ใน `components/mdx/flag.tsx`: `thailand`, `united kingdom` หรือ `japan`
-- `logo` ของภาษาโปรแกรมคือคอมโพเนนต์จาก `components/logos` จะไม่ใส่ก็ได้
+- ถ้าอยากใช้ธงอื่น ใส่รหัสประเทศสองตัวอักษร: `{ name: "English", flag: "GB" }` ค่าเริ่มต้นคือธงของประเทศที่ Unicode ระบุว่าน่าจะใช้ภาษานั้นมากที่สุด ภาษาอังกฤษจึงเป็นธงสหรัฐฯ และภาษาโปรตุเกสเป็นธงบราซิล
+- ถ้าอยากใช้โลโก้เอง ใส่ไฟล์ใน `public/`: `{ name: "Mine", logo: "/logos/mine.svg" }`
+
+ตารางข้อมูลอยู่ใน `generated/` สร้างโดย `scripts/import-languages.mjs`
 
 ## ซอร์สโค้ด
 

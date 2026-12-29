@@ -1,10 +1,9 @@
 import type { KnownList } from "@/components/mdx/known-list";
-import { PythonLogo } from "@/components/logos/python";
-import { TypescriptLogo } from "@/components/logos/typescript";
 
 /**
- * The programming languages `<proglang />` lists, in this order. `logo` is a
- * component from components/logos; leave it out to show only the name.
+ * The programming languages `<proglang />` lists, in this order. Write a name
+ * and its logo is found; one without a logo shows its name, or give it a file
+ * in public/: `{ name: "Mine", logo: "/logos/mine.svg" }`.
  */
 export const PROGRAMMING_LANGUAGES: KnownList = {
   /** Start the full list with "2 programming languages, "; a tag can override it. */
@@ -14,8 +13,5 @@ export const PROGRAMMING_LANGUAGES: KnownList = {
     many: "programming languages",
     th: "ภาษาโปรแกรม",
   },
-  items: [
-    { name: "TypeScript", logo: TypescriptLogo },
-    { name: "Python", logo: PythonLogo },
-  ],
+  items: ["TypeScript", "Python"],
 };
