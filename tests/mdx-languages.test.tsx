@@ -6,6 +6,7 @@ import * as runtime from "react/jsx-runtime";
 import { evaluate } from "@mdx-js/mdx";
 import SiteSettingsProvider from "../components/settings/site-settings-provider";
 import { siteMdxComponents } from "../components/mdx/site-components";
+import { LANGUAGES } from "../content/languages";
 import { ALL_LANGUAGES } from "../generated/languages";
 import { ALL_PROGRAMMING_LANGUAGES } from "../generated/proglangs";
 import { remarkColorTag } from "../lib/mdx/remark-color-tag";
@@ -70,6 +71,24 @@ test("<proglang> works the same, with logos", async () => {
     /data-known-item="TypeScript"[^>]*><img[^>]*typescript\.svg/,
   );
   assert.doesNotMatch(one, /programming/);
+});
+
+test("studying lists the file's studying array instead", async () => {
+  const saved = LANGUAGES.studying;
+  try {
+    LANGUAGES.studying = ["Korean", "French"];
+    for (const prop of ["studying", "studying={true}", 'studying="true"'])
+      assert.equal(
+        await text(`i study <languages ${prop} />`),
+        "i study 2 languages, Korean and French",
+      );
+    for (const prop of ["studying={false}", 'studying="false"'])
+      assert.match(await text(`<languages ${prop} />`), /^3 languages, Thai/);
+    LANGUAGES.studying = [];
+    assert.equal(await text("<languages studying />"), "");
+  } finally {
+    LANGUAGES.studying = saved;
+  }
 });
 
 test("set takes any language, and shows unknown ones by name", async () => {

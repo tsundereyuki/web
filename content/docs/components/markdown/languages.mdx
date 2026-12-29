@@ -25,11 +25,12 @@ Renders as:
 
 Both tags take the same props.
 
-| Prop      | Description                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
-| `set`     | Show only these, separated by commas: `set="Thai, English"`. Case is ignored. No total unless `count` is set. |
-| `noCount` | Leave out the total ("3 languages, ").                                                                        |
-| `count`   | Show the total, even with `set` or when the file turns it off.                                                |
+| Prop       | Description                                                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `set`      | Show only these, separated by commas: `set="Thai, English"`. Case is ignored. No total unless `count` is set.                                 |
+| `noCount`  | Leave out the total ("3 languages, ").                                                                                                        |
+| `count`    | Show the total, even with `set` or when the file turns it off.                                                                                |
+| `studying` | List the ones being studied instead, from the file's `studying` array. `studying={true}`, `studying="true"` and their `false` forms work too. |
 
 `set` takes any language, listed in the file or not: <languages set="Korean, French" />, <proglang set="Rust, Go" />. One without a known flag or logo shows just its name.
 
@@ -39,6 +40,8 @@ Both tags take the same props.
 
 - For another flag, use a two-letter country code: `{ name: "English", flag: "GB" }`. By default a language gets the flag of the country Unicode lists as its most likely one, so English is US and Portuguese is Brazil.
 - For your own logo, use a file in `public/`: `{ name: "Mine", logo: "/logos/mine.svg" }`.
+
+To list what is still being studied, fill the `studying` array the same way and write `<languages studying />` or `<proglang studying />`. While the array is empty, the tag shows nothing.
 
 The tables behind this are in `generated/`, written by `scripts/import-languages.mjs`.
 

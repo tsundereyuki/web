@@ -14,4 +14,6 @@ export const PROGRAMMING_LANGUAGES: KnownList = {
     th: "ภาษาโปรแกรม",
   },
   items: ["TypeScript", "Python"],
+  /** The ones still being studied: `<proglang studying />`. Empty shows nothing. */
+  studying: [],
 };

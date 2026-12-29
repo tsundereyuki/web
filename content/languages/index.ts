@@ -10,4 +10,6 @@ export const LANGUAGES: KnownList = {
   showCount: true,
   unit: { one: "language", many: "languages", th: "ภาษา" },
   items: ["Thai", "English", "Japanese"],
+  /** The ones still being studied: `<languages studying />`. Empty shows nothing. */
+  studying: [],
 };

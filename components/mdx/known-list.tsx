@@ -37,7 +37,10 @@ export type KnownList = {
   showCount: boolean;
   /** What is counted. */
   unit: { one: string; many: string; th: string };
+  /** The ones already known. */
   items: KnownEntry[];
+  /** The ones being studied, for `studying`. */
+  studying: KnownEntry[];
 };
 
 export type KnownListProps = {
@@ -47,6 +50,8 @@ export type KnownListProps = {
   count?: boolean;
   /** Leave the total out. */
   noCount?: boolean;
+  /** List the ones being studied instead; `studying="true"` works too. */
+  studying?: boolean | "true" | "false";
 };
 
 const flagFile = (country: string) => `/flags/${country.toUpperCase()}.svg`;
@@ -136,9 +141,12 @@ function Known({
   set,
   count,
   noCount = false,
+  studying = false,
 }: KnownListProps & { list: KnownList; table: KnownItem[] }) {
   const thai = useOptionalSiteSettings()?.language === "th";
-  const own = list.items.map((entry) => resolve(table, entry));
+  const entries =
+    studying === true || studying === "true" ? list.studying : list.items;
+  const own = entries.map((entry) => resolve(table, entry));
   const items = set === undefined ? own : pick(own, table, set);
   if (!items.length) return null;
   const counted = !noCount && (count ?? (set === undefined && list.showCount));
@@ -165,7 +173,8 @@ function Known({
 /**
  * `<languages />`: "3 languages, Thai, English and Japanese", each with its
  * flag, from content/languages/index.ts. `<languages set="Thai" />` shows
- * just that one, and any language works there, listed or not; `noCount` and `count` turn the total off and on.
+ * just that one, and any language works there, listed or not; `noCount` and `count` turn the total off and on;
+ * `studying` lists the ones being studied instead.
  */
 export function Languages(props: KnownListProps) {
   return <Known {...props} list={LANGUAGES} table={LANGUAGE_TABLE} />;

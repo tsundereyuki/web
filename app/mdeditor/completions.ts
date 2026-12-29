@@ -120,6 +120,12 @@ const COUNTS: Completion[] = [
     detail: "hide the total",
     insert: "noCount",
   },
+  {
+    label: "studying",
+    kind: "attribute",
+    detail: "the ones being studied",
+    insert: "studying",
+  },
 ];
 const setOf = (names: string[]): Completion[] =>
   names.map((name) => ({
