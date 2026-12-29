@@ -1,5 +1,6 @@
 import type { Facets } from "./collection-filters";
 import { siblingApi, type CmsPagination } from "./cms";
+import { coverUrl } from "./cover-url";
 
 /** The Collections page's data: owned books and the wishlist. Server-side only. */
 
@@ -59,6 +60,12 @@ function webUrl(value: string | null) {
   return value && /^https?:\/\//i.test(value) ? value : null;
 }
 
+/** A cover, through the site's own image cache. */
+function cover(value: string | null) {
+  const source = webUrl(value);
+  return source && coverUrl(source);
+}
+
 export function formatPrice(price: string | null, currency: string | null) {
   const amount = Number(price);
   if (!price || !Number.isFinite(amount)) return null;
@@ -99,7 +106,7 @@ export function shelveBooks(books: readonly ApiBook[]): CollectionItem[] {
         title: (book.volumeNumber && book.series) || book.title,
         volume: book.series ? book.volumeNumber : null,
         detail: book.authors.join(", ") || null,
-        image: webUrl(book.coverImageUrl),
+        image: cover(book.coverImageUrl),
         price: null,
         quantity: 1,
         href: null,
@@ -118,7 +125,7 @@ export function wishItem(wish: ApiWish): CollectionItem {
     title: wish.title,
     volume: null,
     detail: wish.detail,
-    image: webUrl(wish.imageUrl),
+    image: cover(wish.imageUrl),
     price: formatPrice(wish.price, wish.currency),
     quantity: wish.quantity ?? 1,
     href: webUrl(wish.url),
