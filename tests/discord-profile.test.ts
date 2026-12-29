@@ -7,13 +7,13 @@ import {
   loadDiscordProfile,
   normalizeActivities,
   normalizeDiscord,
-} from "../app/lib/discord-profile";
+} from "../lib/status/discord-profile";
 import {
   clearDiscordProfileCache,
   getDiscordProfileSnapshot,
   rememberDiscordProfile,
   subscribeDiscordProfile,
-} from "../app/lib/discord-profile-cache";
+} from "../lib/status/discord-profile-cache";
 
 function installStorage(context: TestContext) {
   const entries = new Map<string, string>();

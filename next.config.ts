@@ -59,10 +59,12 @@ const nextConfig: NextConfig = {
       },
     ];
     return [
-      ...["bg", "pfp", "pfp-thumb", "chibi", "logos"].map((folder) => ({
-        source: `/${folder}/:path*`,
-        headers: cache,
-      })),
+      ...["bg", "pfp", "pfp-thumb", "chibi", "logos", "flags", "proglang"].map(
+        (folder) => ({
+          source: `/${folder}/:path*`,
+          headers: cache,
+        }),
+      ),
       ...["/og.png", "/newtab.svg"].map((source) => ({
         source,
         headers: cache,

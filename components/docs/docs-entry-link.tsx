@@ -3,9 +3,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { rememberDocsReturn } from "@/app/lib/docs-return";
-import { docsHome } from "@/app/lib/i18n";
-import { useOptionalSiteSettings } from "@/app/components/settings/site-settings-provider";
+import { rememberDocsReturn } from "@/lib/docs/docs-return";
+import { docsHome } from "@/lib/i18n/i18n";
+import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
 
 export default function DocsEntryLink({
   children,

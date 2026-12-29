@@ -4,20 +4,20 @@ import { createDocument } from "@mixmark-io/domino";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import CollectionsView from "../app/collections/collections-view";
-import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
+import SiteSettingsProvider from "../components/settings/site-settings-provider";
 import {
   filterItems,
   filterOptions,
   readSelection,
   thaiGenre,
-} from "../app/lib/collection-filters";
+} from "../lib/collection-filters";
 import {
   formatPrice,
   shelveBooks,
   wishItem,
   type ApiBook,
   type CollectionItem,
-} from "../app/lib/collections";
+} from "../lib/collections";
 
 const book = (id: number, extra: Partial<ApiBook> = {}): ApiBook => ({
   id,

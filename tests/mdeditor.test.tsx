@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as runtime from "react/jsx-runtime";
 import { evaluate } from "@mdx-js/mdx";
 import MdEditor from "../app/mdeditor/md-editor";
-import { remarkColorTag } from "../app/lib/mdx/remark-color-tag";
-import { profileMdxComponents } from "../app/profile/mdx-components";
+import { remarkColorTag } from "../lib/mdx/remark-color-tag";
+import { profileMdxComponents } from "../views/profile/mdx-components";
 
 test("the editor is a text box, a preview and a row of tag buttons", () => {
   const html = renderToStaticMarkup(<MdEditor />);

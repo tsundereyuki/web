@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildSitemap } from "../app/lib/sitemap-entries";
-import { robotsTxt } from "../app/lib/agent-discovery";
-import { generatePageMetadata } from "../app/lib/og/metadata";
+import { buildSitemap } from "../lib/sitemap-entries";
+import { robotsTxt } from "../lib/agent-discovery";
+import { generatePageMetadata } from "../lib/og/metadata";
 
 const origin = "https://yuki.in.th";
 

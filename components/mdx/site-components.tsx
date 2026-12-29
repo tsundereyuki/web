@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
-import IntentLink from "@/app/components/layout/intent-link";
+import IntentLink from "@/components/layout/intent-link";
 import Color from "./color";
 import Flag from "./flag";
 import Game from "./game";
+import { Languages, Proglang } from "./known-list";
 import Lgbtq from "./lgbtq";
 import Location from "./location";
 import Names from "./names";
@@ -28,6 +29,11 @@ export const siteMdxComponents = {
   // `<names />`, `<names list="friends" />`, `<names>text</names>`: opens a
   // dialog of other names from content/names/index.ts (renamed like `<color>`).
   Names,
+  // `<languages />`, `<languages set="Thai" />`, `<languages noCount />`: the
+  // languages in content/languages, with flags (renamed like `<color>`).
+  Languages,
+  // `<proglang />`: the same for content/proglangs, with logos.
+  Proglang,
   // `<page dev />`, `<page name="blog" />`, `<page dev>text</page>`: a link to
   // one of the site's pages with its icon (renamed like `<color>`).
   PageLink,

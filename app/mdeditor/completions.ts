@@ -1,5 +1,7 @@
 import { PAGES } from "@/components/mdx/page-link";
 import { IDENTITIES } from "@/components/mdx/identities";
+import { ALL_LANGUAGES } from "@/generated/languages";
+import { ALL_PROGRAMMING_LANGUAGES } from "@/generated/proglangs";
 import { NAMED_COLORS } from "@/components/mdx/color";
 
 export type Kind = "tag" | "attribute" | "value" | "snippet" | "word";
@@ -65,6 +67,18 @@ export const TAGS: Completion[] = [
     insert: "<page ${dev} />",
   },
   {
+    label: "languages",
+    kind: "tag",
+    detail: "languages I know, with flags",
+    insert: "<languages />",
+  },
+  {
+    label: "proglang",
+    kind: "tag",
+    detail: "programming languages I know",
+    insert: "<proglang />",
+  },
+  {
     label: "Time",
     kind: "tag",
     detail: "live clock",
@@ -93,6 +107,34 @@ const STATIC: Completion = {
   insert: "static",
 };
 
+const COUNTS: Completion[] = [
+  {
+    label: "count",
+    kind: "attribute",
+    detail: "show the total",
+    insert: "count",
+  },
+  {
+    label: "noCount",
+    kind: "attribute",
+    detail: "hide the total",
+    insert: "noCount",
+  },
+  {
+    label: "studying",
+    kind: "attribute",
+    detail: "the ones being studied",
+    insert: "studying",
+  },
+];
+const setOf = (names: string[]): Completion[] =>
+  names.map((name) => ({
+    label: `set="${name}"`,
+    kind: "attribute",
+    detail: "only this one",
+    insert: `set="${name}"`,
+  }));
+
 /** The attributes (and bare-word props) each tag takes. */
 const ATTRIBUTES: Record<string, Completion[]> = {
   color: [
@@ -113,6 +155,11 @@ const ATTRIBUTES: Record<string, Completion[]> = {
   Game: [attr("name", "game title"), attr("steam", "Steam app id")],
   Location: [attr("province", "province or city"), attr("country", "country")],
   Time: [attr("zone", "IANA time zone")],
+  languages: [...COUNTS, ...setOf(ALL_LANGUAGES.map((row) => row[1]))],
+  proglang: [
+    ...COUNTS,
+    ...setOf(ALL_PROGRAMMING_LANGUAGES.map((row) => row[0])),
+  ],
   names: [attr("list", "name list id")],
   page: Object.keys(PAGES).map(flagWord("page")),
 };

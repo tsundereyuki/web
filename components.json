@@ -12,9 +12,9 @@
   "aliases": {
     "components": "@/components",
     "ui": "@/components/ui",
-    "utils": "@/app/lib/utils",
-    "lib": "@/app/lib",
-    "hooks": "@/app/hooks"
+    "utils": "@/lib/utils",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
   },
   "iconLibrary": "lucide",
   "rtl": false,

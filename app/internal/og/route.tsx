@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import OGTemplate from "../../components/og/og-template";
+import OGTemplate from "../../../components/og/og-template";
 import {
   HOME_CONTENT,
   normalizePagePath,
   resolvePageContent,
-} from "../../lib/og/resolver";
+} from "../../../lib/og/resolver";
 
 export const runtime = "nodejs";
 

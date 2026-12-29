@@ -1,6 +1,6 @@
-import { isRecord } from "@/app/lib/json";
-import { normalizeLyrics } from "@/app/lib/lyrics";
-import { API_ORIGIN } from "@/app/lib/api-origin";
+import { isRecord } from "@/lib/json";
+import { normalizeLyrics } from "@/lib/lyrics/lyrics";
+import { API_ORIGIN } from "@/lib/api-origin";
 import { setTimeout as delay } from "node:timers/promises";
 
 const LYRICS_URL = `${API_ORIGIN}/v3/lyrics`;

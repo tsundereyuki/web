@@ -1,4 +1,4 @@
-import { parseGameQuery, resolveGame, type GameInfo } from "@/app/lib/games";
+import { parseGameQuery, resolveGame, type GameInfo } from "@/lib/games";
 
 const DAY_MS = 86_400_000;
 const MISS_MS = 600_000;

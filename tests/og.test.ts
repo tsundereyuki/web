@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generatePageMetadata, OG_IMAGE } from "../app/lib/og/metadata";
+import { generatePageMetadata, OG_IMAGE } from "../lib/og/metadata";
 import {
   HOME_CONTENT,
   PUBLIC_PAGES,
@@ -8,7 +8,7 @@ import {
   normalizePagePath,
   resolvePageContent,
   type PublicPageRoute,
-} from "../app/lib/og/resolver";
+} from "../lib/og/resolver";
 
 test("OG paths reject external URLs, traversal, malformed encodings, and query injection", () => {
   for (const path of [

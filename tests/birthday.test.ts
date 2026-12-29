@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  getBirthdayCountdown,
-  getBirthdayWishWindow,
-} from "../app/lib/birthday";
+import { getBirthdayCountdown, getBirthdayWishWindow } from "../lib/birthday";
 
 test("countdown targets Bangkok midnight on the birthday, not the birth clock time", () => {
   const countdown = getBirthdayCountdown(Date.parse("2026-12-30T06:12:00Z"));

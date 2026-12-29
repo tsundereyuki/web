@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CELL, Snowdrift } from "../app/lib/snowdrift";
+import { CELL, Snowdrift } from "../lib/theme/snowdrift";
 
 const ground = (top = 359) => ({
   width: 380,

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { readDocsReturn } from "@/app/lib/docs-return";
+import { readDocsReturn } from "@/lib/docs/docs-return";
 
 const subscribe = () => () => {};
 

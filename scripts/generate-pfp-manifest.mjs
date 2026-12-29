@@ -3,7 +3,7 @@ import path from "node:path";
 
 const projectRoot = process.cwd();
 const sourceDirectory = path.join(projectRoot, "public", "pfp");
-const outputDirectory = path.join(projectRoot, "app", "generated");
+const outputDirectory = path.join(projectRoot, "generated");
 const outputFile = path.join(outputDirectory, "pfp-images.ts");
 const imagePattern = /\.(?:avif|gif|jpe?g|png|webp)$/i;
 

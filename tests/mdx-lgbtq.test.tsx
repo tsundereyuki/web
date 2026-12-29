@@ -53,7 +53,7 @@ test("markdown renames <lgbtq> like <color>", async () => {
   const runtime = await import("react/jsx-runtime");
   const { siteMdxComponents } =
     await import("../components/mdx/site-components");
-  const { remarkColorTag } = await import("../app/lib/mdx/remark-color-tag");
+  const { remarkColorTag } = await import("../lib/mdx/remark-color-tag");
   const { default: Content } = await evaluate(
     'i am <lgbtq genderfluid /> and <lgbtq gender="lesbian" />.',
     { ...runtime, baseUrl: import.meta.url, remarkPlugins: [remarkColorTag] },

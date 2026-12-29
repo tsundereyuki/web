@@ -1,7 +1,7 @@
 "use client";
 
-import { lazyPanel } from "@/app/components/layout/lazy-panel";
-import { onSlowConnection, whenIdle } from "@/app/lib/network";
+import { lazyPanel } from "@/components/layout/lazy-panel";
+import { onSlowConnection, whenIdle } from "@/lib/network";
 
 /*
  * TagDialogContent (tag-dialog.tsx), loaded apart from the page: it brings

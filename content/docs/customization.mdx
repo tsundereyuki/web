@@ -45,7 +45,7 @@ To show the time, use `<Time />`: a live 24-hour clock in Yuki's time (Asia/Bang
 
 ## Projects and live data
 
-Choose the featured repositories in `app/config/portfolio.ts`; they show in the order listed, and an empty list shows the four most recently updated. The routes in `app/api` fetch the Discord profile, GitHub repositories, and contribution data. The home page listens for live Spotify playback for the now-playing card, and the lyrics API tries Spicy Lyrics, lrc.red, then LRCLIB, skipping any source that isn't configured.
+Choose the featured repositories in `config/portfolio.ts`; they show in the order listed, and an empty list shows the four most recently updated. The routes in `app/api` fetch the Discord profile, GitHub repositories, and contribution data. The home page listens for live Spotify playback for the now-playing card, and the lyrics API tries Spicy Lyrics, lrc.red, then LRCLIB, skipping any source that isn't configured.
 
 If you adapt the site for someone else, point it at your own API and webhooks. The README covers the setup.
 
@@ -53,4 +53,4 @@ If you adapt the site for someone else, point it at your own API and webhooks. T
 
 Add `.mdx` files under `content/docs`, each with a `title` and `description` in the frontmatter. Headings become the page outline, and the `meta.json` in each folder sets the sidebar order. Links to other `.mdx` files are turned into docs URLs.
 
-Fumadocs draws the docs with its Glass layout and serves search at `/api/search`. The API References pages are generated from the API's OpenAPI spec, set in `app/lib/openapi.ts`.
+Fumadocs draws the docs with its Glass layout and serves search at `/api/search`. The API References pages are generated from the API's OpenAPI spec, set in `lib/docs/openapi.ts`.

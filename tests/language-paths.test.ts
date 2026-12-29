@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NextRequest } from "next/server";
-import { languageRedirect } from "../app/lib/language-paths";
+import { languageRedirect } from "../lib/i18n/language-paths";
 import { proxy } from "../proxy";
 
 test("/th and /en open the home page in that language", () => {

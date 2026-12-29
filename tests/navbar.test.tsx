@@ -6,9 +6,9 @@ import {
   PathnameContext,
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
-import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
-import SocialsView from "../app/more/socials-page";
+import SiteSettingsProvider from "../components/settings/site-settings-provider";
+import PortfolioNavbar from "../components/layout/portfolio-navbar";
+import SocialsView from "../views/more/socials-page";
 import { Button } from "../components/ui/button";
 
 /** The navbar as rendered at `url`, e.g. "/?tab=dev". */

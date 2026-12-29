@@ -7,7 +7,7 @@ import {
   parseGameQuery,
   resolveGame,
   type GameInfo,
-} from "../app/lib/games";
+} from "../lib/games";
 import { GET } from "../app/api/game/route";
 
 const json = (body: unknown) =>

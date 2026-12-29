@@ -54,7 +54,7 @@ test("markdown renders <Location> inside <color>", async () => {
   const runtime = await import("react/jsx-runtime");
   const { siteMdxComponents } =
     await import("../components/mdx/site-components");
-  const { remarkColorTag } = await import("../app/lib/mdx/remark-color-tag");
+  const { remarkColorTag } = await import("../lib/mdx/remark-color-tag");
   const { default: Content } = await evaluate(
     'From <color pink><Location province="Chiang Mai" country="Thailand" /></color>.',
     { ...runtime, baseUrl: import.meta.url, remarkPlugins: [remarkColorTag] },

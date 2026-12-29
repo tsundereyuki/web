@@ -2,8 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "radix-ui";
-import LocalizedMdx from "../components/settings/localized-mdx";
-import { useSiteSettings } from "../components/settings/site-settings-provider";
+import LocalizedMdx from "../../components/settings/localized-mdx";
+import { useSiteSettings } from "../../components/settings/site-settings-provider";
 import {
   FILTERS,
   filterItems,
@@ -12,8 +12,8 @@ import {
   thaiGenre,
   type FilterId,
   type Selection,
-} from "../lib/collection-filters";
-import type { CollectionItem } from "../lib/collections";
+} from "../../lib/collection-filters";
+import type { CollectionItem } from "../../lib/collections";
 
 const TABS = ["books", "wishlist"] as const;
 

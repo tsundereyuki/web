@@ -1,4 +1,4 @@
-import { allWidgetsSvg, SVG_HEADERS } from "@/app/lib/github-widgets";
+import { allWidgetsSvg, SVG_HEADERS } from "@/lib/github/github-widgets";
 
 export const dynamic = "force-dynamic";
 

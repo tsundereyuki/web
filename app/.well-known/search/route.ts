@@ -1,6 +1,6 @@
-import { AGENT_SEARCH_ENDPOINT } from "../../lib/agent-discovery";
-import { searchResultsMarkdown } from "../../lib/search-markdown";
-import { searchSite } from "../../lib/site-search";
+import { AGENT_SEARCH_ENDPOINT } from "../../../lib/agent-discovery";
+import { searchResultsMarkdown } from "../../../lib/docs/search-markdown";
+import { searchSite } from "../../../lib/docs/site-search";
 
 const MAX_QUERY_LENGTH = 200;
 

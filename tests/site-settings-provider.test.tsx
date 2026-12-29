@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createWindow } from "@mixmark-io/domino";
 import { act } from "react";
-import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
-import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
+import SiteSettingsProvider from "../components/settings/site-settings-provider";
+import PortfolioNavbar from "../components/layout/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import ShapeGrid from "../app/components/effects/ShapeGrid";
+import ShapeGrid from "../components/effects/ShapeGrid";
 import { createRequire } from "node:module";
 
 const { mock } = createRequire(import.meta.url)("bun:test");
-import { SETTINGS_KEY } from "../app/lib/site-settings";
+import { SETTINGS_KEY } from "../lib/site-settings";
 
 test("language controls, locale preferences, and ShapeGrid hover colors follow the site accent", async (context) => {
   const browser = createWindow(
@@ -103,7 +103,7 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
   const root = createRoot(browser.document.getElementById("root")!);
   context.after(async () => {
     await act(async () => root.unmount());
-    mock.module("../app/components/effects/ShapeGrid", () => ({
+    mock.module("../components/effects/ShapeGrid", () => ({
       default: originalShapeGrid,
     }));
     for (const [key, descriptor] of previous) {
@@ -185,7 +185,7 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
   });
   assert.equal(browser.document.documentElement.lang, "th");
   assert.equal(url.hash, "#work", "section anchors are preserved");
-  mock.module("../app/components/effects/ShapeGrid", () => ({
+  mock.module("../components/effects/ShapeGrid", () => ({
     default: ({
       hoverColor,
       hoverFillColor,
@@ -195,7 +195,7 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
     }) => <div data-palette={JSON.stringify([hoverColor, hoverFillColor])} />,
   }));
   const { default: SiteBackground } =
-    await import("../app/components/layout/site-background");
+    await import("../components/layout/site-background");
   await act(async () => root.render(<SiteBackground />));
   const palette = () =>
     JSON.parse(

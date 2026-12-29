@@ -3,7 +3,7 @@ import {
   single,
   stacksCard,
   SVG_HEADERS,
-} from "@/app/lib/github-widgets";
+} from "@/lib/github/github-widgets";
 
 export async function GET(request: Request) {
   const limit = Number(new URL(request.url).searchParams.get("limit"));

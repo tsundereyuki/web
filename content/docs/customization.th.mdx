@@ -45,7 +45,7 @@ bunx --bun shadcn@latest add @logoforge/github
 
 ## โปรเจกต์และข้อมูลสด
 
-เลือก repository ที่จะแสดงใน `app/config/portfolio.ts` จะแสดงตามลำดับในรายการ ถ้ารายการว่างจะแสดงสี่อันที่อัปเดตล่าสุด route ใน `app/api` ดึงโปรไฟล์ Discord, repository บน GitHub และข้อมูลการมีส่วนร่วม หน้าแรกรอฟังการเล่นเพลงบน Spotify แบบสดสำหรับการ์ดเพลงที่กำลังเล่น และ API เนื้อเพลงลองหาจาก Spicy Lyrics, lrc.red แล้วจึง LRCLIB โดยข้ามแหล่งที่ยังไม่ได้ตั้งค่า
+เลือก repository ที่จะแสดงใน `config/portfolio.ts` จะแสดงตามลำดับในรายการ ถ้ารายการว่างจะแสดงสี่อันที่อัปเดตล่าสุด route ใน `app/api` ดึงโปรไฟล์ Discord, repository บน GitHub และข้อมูลการมีส่วนร่วม หน้าแรกรอฟังการเล่นเพลงบน Spotify แบบสดสำหรับการ์ดเพลงที่กำลังเล่น และ API เนื้อเพลงลองหาจาก Spicy Lyrics, lrc.red แล้วจึง LRCLIB โดยข้ามแหล่งที่ยังไม่ได้ตั้งค่า
 
 ถ้าจะดัดแปลงเว็บให้คนอื่นใช้ ให้ชี้ไปที่ API และ webhook ของตัวเอง README มีวิธีตั้งค่า
 
@@ -53,4 +53,4 @@ bunx --bun shadcn@latest add @logoforge/github
 
 เพิ่มไฟล์ `.mdx` ใต้ `content/docs` โดยมี `title` และ `description` ใน frontmatter หัวข้อจะกลายเป็นสารบัญของหน้า และ `meta.json` ในแต่ละโฟลเดอร์กำหนดลำดับในแถบข้าง ลิงก์ไปไฟล์ `.mdx` อื่นจะถูกแปลงเป็น URL ของเอกสาร
 
-Fumadocs แสดงเอกสารด้วยเลย์เอาต์ Glass และให้บริการค้นหาที่ `/api/search` หน้า API References สร้างจาก OpenAPI spec ของ API ซึ่งตั้งไว้ใน `app/lib/openapi.ts`
+Fumadocs แสดงเอกสารด้วยเลย์เอาต์ Glass และให้บริการค้นหาที่ `/api/search` หน้า API References สร้างจาก OpenAPI spec ของ API ซึ่งตั้งไว้ใน `lib/docs/openapi.ts`

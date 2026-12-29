@@ -35,7 +35,7 @@ test("markdown maps <color> tags to the component", async () => {
   const runtime = await import("react/jsx-runtime");
   const { siteMdxComponents } =
     await import("../components/mdx/site-components");
-  const { remarkColorTag } = await import("../app/lib/mdx/remark-color-tag");
+  const { remarkColorTag } = await import("../lib/mdx/remark-color-tag");
   const { default: Content } = await evaluate(
     'Hi <color>default</color>, <color pink>pink</color> and <color value="#ff8800">orange</color>.',
     {

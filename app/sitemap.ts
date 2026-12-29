@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import { requestOrigin } from "./lib/domain";
-import { source } from "./lib/docs-source";
-import { i18n } from "./lib/i18n";
-import { buildSitemap } from "./lib/sitemap-entries";
-import { listPostSlugs } from "./lib/cms";
+import { requestOrigin } from "../lib/domain";
+import { source } from "../lib/docs/docs-source";
+import { i18n } from "../lib/i18n/i18n";
+import { buildSitemap } from "../lib/sitemap-entries";
+import { listPostSlugs } from "../lib/cms";
 
 /**
  * /blog, /collections and each post; posts are left out (not failing the

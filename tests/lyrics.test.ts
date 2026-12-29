@@ -5,8 +5,8 @@ import {
   lyricsQuery,
   normalizeLyrics,
   preparePreviewLyrics,
-} from "../app/lib/lyrics";
-import { normalizeSpotify } from "../app/lib/spotify";
+} from "../lib/lyrics/lyrics";
+import { normalizeSpotify } from "../lib/lyrics/spotify";
 import { GET } from "../app/api/lyrics/route";
 
 test("the preview preserves vocal end times and clears highlights in silent gaps", () => {

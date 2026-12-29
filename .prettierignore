@@ -1,5 +1,5 @@
 .next/
 node_modules/
 bun.lock
-app/generated/
+generated/
 AGENTS.md

@@ -12,12 +12,13 @@ import { APIPage } from "../../../../components/docs/api-page";
 import DocsGithubInfo from "../../../../components/docs/docs-github-info";
 import Color from "../../../../components/mdx/color";
 import Flag from "../../../../components/mdx/flag";
+import { Languages, Proglang } from "../../../../components/mdx/known-list";
 import Lgbtq from "../../../../components/mdx/lgbtq";
 import Game from "../../../../components/mdx/game";
 import Location from "../../../../components/mdx/location";
 import Time from "../../../../components/mdx/time";
-import { source } from "../../../lib/docs-source";
-import { docsHome, i18n } from "../../../lib/i18n";
+import { source } from "../../../../lib/docs/docs-source";
+import { docsHome, i18n } from "../../../../lib/i18n/i18n";
 
 type Props = { params: Promise<{ lang: string; slug?: string[] }> };
 export default async function DocumentationPage({ params }: Props) {
@@ -58,8 +59,10 @@ export default async function DocumentationPage({ params }: Props) {
             Color,
             Flag,
             Game,
+            Languages,
             Lgbtq,
             Location,
+            Proglang,
             Time,
           }}
         />

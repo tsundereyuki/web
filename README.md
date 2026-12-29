@@ -53,6 +53,19 @@ bun run build
 
 `bun run format` applies Prettier.
 
+## Project layout
+
+| Folder        | What goes there                                              |
+| ------------- | ------------------------------------------------------------ |
+| `app/`        | Routes, API handlers, global CSS and fonts                   |
+| `views/`      | The tabs of `/` (home, profile, developing, more)            |
+| `components/` | Shared React components                                      |
+| `hooks/`      | Shared React hooks                                           |
+| `lib/`        | Logic without UI, grouped by topic (`lyrics/`, `status/`, …) |
+| `config/`     | Site configuration                                           |
+| `generated/`  | Files written by `scripts/`; don't edit by hand              |
+| `content/`    | Docs, page text and name lists                               |
+
 ## Environment
 
 All variables are optional. Set them in `.env.local` or on the host, and restart after a change. Keep secrets out of client code and Git.
@@ -70,7 +83,7 @@ Set your own webhooks when deploying a copy: the built-in defaults are only Base
 
 ## Where the live data comes from
 
-- **Discord profile and activities:** the [API](https://github.com/tsundereyuki/api). The profile is fetched on the server and kept for a day (`app/lib/discord-profile.ts`); the browser then follows `wss://api.yktn.moe/ws/discord` for status and activity changes (`app/lib/status-stream.ts`).
+- **Discord profile and activities:** the [API](https://github.com/tsundereyuki/api). The profile is fetched on the server and kept for a day (`lib/status/discord-profile.ts`); the browser then follows `wss://api.yktn.moe/ws/discord` for status and activity changes (`lib/status/status-stream.ts`).
 - **Spotify:** `wss://api.yktn.moe/ws/spotify`.
 - **Lyrics:** `GET /v3/lyrics` on the API, proxied by `app/api/lyrics/route.ts` (the API sends no CORS headers). Lyrics are shown only when they're for the song on the card.
 - **Background videos:** `GET /v3/background` on the API.
@@ -78,7 +91,7 @@ Set your own webhooks when deploying a copy: the built-in defaults are only Base
 
 ## Docs
 
-Docs pages are MDX files in `content/docs`; each folder's `meta.json` sets the sidebar order. The site's canonical origin is `https://yuki.in.th` (`SITE_URL` in `app/lib/og/resolver.ts`).
+Docs pages are MDX files in `content/docs`; each folder's `meta.json` sets the sidebar order. The site's canonical origin is `https://yuki.in.th` (`SITE_URL` in `lib/og/resolver.ts`).
 
 ## Deploy
 

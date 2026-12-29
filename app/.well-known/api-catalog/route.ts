@@ -1,4 +1,4 @@
-import { apiCatalog } from "../../lib/agent-discovery";
+import { apiCatalog } from "../../../lib/agent-discovery";
 
 const headers = {
   "Content-Type":

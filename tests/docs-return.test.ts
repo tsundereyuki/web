@@ -4,7 +4,7 @@ import {
   readDocsReturn,
   rememberDocsReturn,
   resolveDocsReturn,
-} from "../app/lib/docs-return";
+} from "../lib/docs/docs-return";
 
 test("docs return ignores docs paths and unsafe values", () => {
   const storage = new Map<string, string>();

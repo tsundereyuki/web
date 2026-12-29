@@ -235,7 +235,7 @@
   }
   /*
    * No browser scrollbars anywhere: the page and the credits modal draw their
-   * own (app/components/layout/scrollbar.tsx), and other scrolling areas still
+   * own (components/layout/scrollbar.tsx), and other scrolling areas still
    * scroll by wheel, touch and keyboard.
    */
   .site-root *,
@@ -318,7 +318,7 @@
 }
 
 /*
- * Smooth text changes (app/lib/view-transition.ts). When text changes length,
+ * Smooth text changes (lib/view-transition.ts). When text changes length,
  * e.g. switching language, the old and new text crossfade and each named block
  * (home title, bio and status, page headers, navbar) slides and resizes to its
  * new place, pushing what's below it along instead of jumping.

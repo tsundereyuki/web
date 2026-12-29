@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bootScript } from "../app/lib/theme";
+import { bootScript } from "../lib/theme/theme";
 
 function inApp(userAgent: string) {
   const root = { dataset: {} as Record<string, string> };

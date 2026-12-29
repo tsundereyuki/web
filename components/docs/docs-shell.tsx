@@ -11,13 +11,10 @@ import type * as PageTree from "fumadocs-core/page-tree";
 import { BrandGithubIcon } from "@curet/icons";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import DocsBackButton from "./docs-back-button";
-import { resolveDocsReturn } from "@/app/lib/docs-return";
-import { docsHome } from "@/app/lib/i18n";
-import { rememberLanguage } from "@/app/components/settings/site-settings-provider";
-import {
-  markSection,
-  sectionEntryDirection,
-} from "@/app/lib/section-transition";
+import { resolveDocsReturn } from "@/lib/docs/docs-return";
+import { docsHome } from "@/lib/i18n/i18n";
+import { rememberLanguage } from "@/components/settings/site-settings-provider";
+import { markSection, sectionEntryDirection } from "@/lib/section-transition";
 
 const noopSubscribe = () => () => {};
 

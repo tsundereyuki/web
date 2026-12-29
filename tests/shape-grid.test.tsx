@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createWindow } from "@mixmark-io/domino";
 import { act } from "react";
-import ShapeGrid from "../app/components/effects/ShapeGrid";
+import ShapeGrid from "../components/effects/ShapeGrid";
 
 test("ShapeGrid paints hover borders and fills in the accent and updates without replacing its canvas", async (context) => {
   const browser = createWindow(

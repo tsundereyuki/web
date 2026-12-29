@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CREDIT_SECTIONS } from "../app/lib/credits";
+import { CREDIT_SECTIONS } from "../lib/credits";
 
 const pages = ["content/docs/credits.mdx", "content/docs/credits.th.mdx"].map(
   (path) => [path, readFileSync(path, "utf8")] as const,

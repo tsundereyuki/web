@@ -1,5 +1,5 @@
-import { API_ORIGIN } from "@/app/lib/api-origin";
-import { createStatusHandler } from "@/app/lib/status-handler";
+import { API_ORIGIN } from "@/lib/api-origin";
+import { createStatusHandler } from "@/lib/status/status-handler";
 
 export const GET = createStatusHandler({
   freshSeconds: 0,

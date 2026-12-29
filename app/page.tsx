@@ -1,11 +1,11 @@
-import Developing from "./developing/developing-tab";
-import Home from "./home";
-import Profile from "./profile/profile-tab";
-import MoreView from "./more/more-view";
-import { generateMoreMetadata } from "./more/more-metadata";
-import { loadDiscordProfile } from "./lib/discord-profile";
-import { generatePageMetadata } from "./lib/og/metadata";
-import { findTab } from "./lib/tabs";
+import Developing from "../views/developing/developing-tab";
+import Home from "../views/home/home";
+import Profile from "../views/profile/profile-tab";
+import MoreView from "../views/more/more-view";
+import { generateMoreMetadata } from "../views/more/more-metadata";
+import { loadDiscordProfile } from "../lib/status/discord-profile";
+import { generatePageMetadata } from "../lib/og/metadata";
+import { findTab } from "../lib/tabs";
 
 type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

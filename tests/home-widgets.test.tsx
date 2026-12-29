@@ -3,17 +3,17 @@ import { test } from "node:test";
 import { createRequire } from "node:module";
 import { createDocument } from "@mixmark-io/domino";
 import { renderToStaticMarkup } from "react-dom/server";
-import SiteSettingsProvider from "../app/components/settings/site-settings-provider";
-import AgeCalculator, { ageText } from "../app/components/home/age-calculator";
-import Home from "../app/home";
-import { BIRTH_DATE } from "../app/lib/birthday";
-import PortfolioNavbar from "../app/components/layout/portfolio-navbar";
+import SiteSettingsProvider from "../components/settings/site-settings-provider";
+import AgeCalculator, { ageText } from "../components/home/age-calculator";
+import Home from "../views/home/home";
+import { BIRTH_DATE } from "../lib/birthday";
+import PortfolioNavbar from "../components/layout/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import SpotifyWidget from "../app/components/status/spotify-widget";
-import usePortfolioStatus from "../app/hooks/use-portfolio-status";
-import useTrackLyrics from "../app/hooks/use-track-lyrics";
-import { normalizeSpotify } from "../app/lib/spotify";
-import type { DiscordProfile } from "../app/lib/status-types";
+import SpotifyWidget from "../components/status/spotify-widget";
+import usePortfolioStatus from "../hooks/use-portfolio-status";
+import useTrackLyrics from "../hooks/use-track-lyrics";
+import { normalizeSpotify } from "../lib/lyrics/spotify";
+import type { DiscordProfile } from "../lib/status/status-types";
 
 const { mock } = createRequire(import.meta.url)("bun:test");
 
@@ -112,7 +112,7 @@ test("home removes duplicate social actions and shows Discord display name above
       badge: "https://cdn.discordapp.com/clan-badges/1/abc.png?size=32",
     },
   };
-  mock.module("../app/hooks/use-portfolio-status", () => ({
+  mock.module("../hooks/use-portfolio-status", () => ({
     default: () => ({
       discord,
       spotify: normalizeSpotify({
@@ -126,7 +126,7 @@ test("home removes duplicate social actions and shows Discord display name above
     }),
   }));
   context.after(() =>
-    mock.module("../app/hooks/use-portfolio-status", () => ({
+    mock.module("../hooks/use-portfolio-status", () => ({
       default: original,
     })),
   );
@@ -200,7 +200,7 @@ test("home removes duplicate social actions and shows Discord display name above
 
 test("lyrics preload and keep highlights for two seconds before clearing long gaps", (context) => {
   const original = useTrackLyrics;
-  mock.module("../app/hooks/use-track-lyrics", () => ({
+  mock.module("../hooks/use-track-lyrics", () => ({
     default: () => ({
       loading: false,
       error: false,
@@ -215,7 +215,7 @@ test("lyrics preload and keep highlights for two seconds before clearing long ga
     }),
   }));
   context.after(() =>
-    mock.module("../app/hooks/use-track-lyrics", () => ({ default: original })),
+    mock.module("../hooks/use-track-lyrics", () => ({ default: original })),
   );
   const widget = (progress: number) =>
     createDocument(

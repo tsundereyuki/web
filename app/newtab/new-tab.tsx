@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import SiteBackground from "../components/layout/site-background";
+import SiteBackground from "../../components/layout/site-background";
 import {
   DEFAULT_PREFERENCES,
   ENGINES,

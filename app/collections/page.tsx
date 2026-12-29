@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { listBooks, listWishes, type CollectionItem } from "../lib/collections";
+import {
+  listBooks,
+  listWishes,
+  type CollectionItem,
+} from "../../lib/collections";
 import CollectionsView from "./collections-view";
 
 export const metadata: Metadata = {

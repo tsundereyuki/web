@@ -1,4 +1,4 @@
-import { generatePageMetadata } from "../lib/og/metadata";
+import { generatePageMetadata } from "../../lib/og/metadata";
 import type { Viewport } from "next";
 import NewTab from "./new-tab";
 import styles from "./new-tab.styles";

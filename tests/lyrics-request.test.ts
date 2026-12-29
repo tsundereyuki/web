@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   createLyricsRequester,
   LyricsRequestError,
-} from "../app/lib/lyrics-request";
+} from "../lib/lyrics/lyrics-request";
 
 test("overlapping lyric views share a request and cached track data", async (context) => {
   const lyrics = {
