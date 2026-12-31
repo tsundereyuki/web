@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { normalizeSpotify, spotifyPageUrl } from "../lib/lyrics/spotify";
-import { normalizeRepos, activityCells } from "../lib/github/github";
+import {
+  activityCells,
+  languageShares,
+  normalizeRepos,
+} from "../lib/github/github";
 import { createStatusHandler } from "../lib/status/status-handler";
 import { GET as getSpotifyStatus } from "../app/api/status/spotify/route";
 
@@ -174,38 +178,39 @@ test("Repository selection follows configured order, excluding forks and invalid
   assert.deepEqual(normalizeRepos(null), []);
 });
 
-test("Contribution calendar uses the current UTC year with aligned week columns", () => {
-  const now = new Date("2026-11-19T00:00:00Z");
+test("Contribution calendar ends with the current UTC week, in aligned columns", () => {
+  const now = new Date("2026-01-01T23:59:59Z"); // A Thursday.
   const cells = activityCells(
     [
-      { date: "2026-01-01", count: 5, level: 3 },
-      { date: "2025-12-31", count: 100, level: 4 },
-      { date: "2026-12-31", count: 100, level: 4 },
-      { date: "2026-05-01", count: -2, level: 1 },
+      { date: "2026-01-01", count: 5 },
+      { date: "2025-12-31", count: 10 },
+      { date: "2026-01-02", count: 100 },
+      { date: "2025-01-01", count: 100 },
+      { date: "2025-12-30", count: -2 },
       null,
       {},
     ],
+    26,
     now,
   );
-  assert.equal(cells.length % 7, 0);
+  assert.equal(cells.length, 26 * 7);
   assert.equal(new Date(cells[0].key).getUTCDay(), 0);
-  assert.equal(cells.filter((cell) => cell.inYear).length, 365);
-  assert.equal(cells.find((cell) => cell.key === "2026-01-01")?.count, 5);
-  assert.equal(cells.find((cell) => cell.key === "2026-01-01")?.level, 4);
-  assert.equal(cells.find((cell) => cell.key === "2026-12-31")?.future, true);
+  assert.equal(cells.at(-1)?.key, "2026-01-03");
+  assert.equal(cells.filter((cell) => cell.future).length, 2);
+  assert.equal(cells.find((cell) => cell.key === "2025-12-31")?.level, 4);
   assert.equal(
     cells.reduce((sum, cell) => sum + cell.count, 0),
-    5,
+    15,
   );
 });
 
-test("Contribution colors follow daily counts even when provider levels are identical", () => {
+test("Contribution colors follow daily counts", () => {
   const cells = activityCells(
     [1, 3, 5, 8].map((count, index) => ({
-      date: `2026-01-0${index + 1}`,
+      date: `2026-11-0${index + 1}`,
       count,
-      level: 0,
     })),
+    26,
     new Date("2026-11-19T00:00:00Z"),
   );
   assert.deepEqual(
@@ -217,20 +222,14 @@ test("Contribution colors follow daily counts even when provider levels are iden
   );
 });
 
-test("Contribution calendar handles leap years and New Year without carrying old data", () => {
-  const leap = activityCells(null, new Date("2024-12-31T23:59:59Z"));
-  assert.equal(leap.filter((cell) => cell.inYear).length, 366);
-  assert.ok(leap.some((cell) => cell.key === "2024-02-29"));
-  const next = activityCells(
-    [{ date: "2024-12-31", count: 10, level: 4 }],
-    new Date("2025-01-01T00:00:00Z"),
-  );
-  assert.equal(next.filter((cell) => cell.inYear).length, 365);
-  assert.equal(next.find((cell) => cell.inYear)?.key, "2025-01-01");
-  assert.equal(
-    next.reduce((sum, cell) => sum + cell.count, 0),
-    0,
-  );
+test("Language shares are sorted, with the small ones added up", () => {
+  const shares = languageShares({ A: 1, B: 50, C: 9, D: 40, bad: "x" }, 3);
+  assert.deepEqual(shares, [
+    { name: "B", share: 0.5 },
+    { name: "D", share: 0.4 },
+    { name: "Other", share: 0.1 },
+  ]);
+  assert.deepEqual(languageShares(null), []);
 });
 
 test("Status handlers cache successes and keep service fallbacks separate", async (context) => {
