@@ -3,7 +3,7 @@ import { tabHref } from "./tabs";
 /**
  * The views inside the More tab, opened with ?page=<id>
  * (e.g. /?tab=more&page=ask).
- * Listed in the order the More page shows them.
+ * Listed in the order the More page shows them; New Year only in its season.
  */
 export const MORE_PAGES = [
   {

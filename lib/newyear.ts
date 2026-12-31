@@ -29,3 +29,13 @@ export function getNewYearCountdown(now: number) {
     seconds: remaining % 60,
   };
 }
+
+/**
+ * Whether More shows the New Year tile: from December 1 to the end of
+ * January 1 in Bangkok. The page itself opens by its address all year.
+ */
+export function isNewYearSeason(now: number) {
+  const bangkok = new Date(now + BANGKOK_OFFSET);
+  const month = bangkok.getUTCMonth();
+  return month === 11 || (month === 0 && bangkok.getUTCDate() === 1);
+}

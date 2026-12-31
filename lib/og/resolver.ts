@@ -61,8 +61,7 @@ export const PUBLIC_PAGES: readonly PublicPageRoute[] = [
     sitemap: { changeFrequency: "monthly", priority: 0.5 },
     load: () => ({
       title: "/yuki/more",
-      description:
-        "Yuki’s New Year and birthday countdowns, anonymous questions, socials, and docs.",
+      description: "Yuki’s countdowns, anonymous questions, socials, and docs.",
     }),
   },
   {

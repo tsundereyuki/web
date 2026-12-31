@@ -12,7 +12,7 @@ Yuki's personal site: a short bio, a live Discord profile with what Yuki is doin
 | `/?tab=dev`                | Selected repositories, this year's GitHub contribution calendar, and the tools Yuki works with.      |
 | `/?tab=more`               | Links to the pages below and the docs. Each opens with `&page=`.                                     |
 | `/?tab=more&page=ask`      | Anonymous questions, sent to Discord.                                                                |
-| `/?tab=more&page=newyear`  | A Bangkok-time countdown to the New Year, with fireworks on January 1.                               |
+| `/?tab=more&page=newyear`  | A Bangkok-time New Year countdown with fireworks. On More from December 1 to January 1.              |
 | `/?tab=more&page=birthday` | A Bangkok-time countdown, and anonymous birthday wishes during the birthday window.                  |
 | `/?tab=more&page=socials`  | Where to find Yuki online.                                                                           |
 | `/docs`                    | These docs (Fumadocs), with search and the API reference.                                            |

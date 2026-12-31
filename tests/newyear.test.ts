@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findMorePage } from "../lib/more-pages";
-import { getNewYearCountdown } from "../lib/newyear";
+import { getNewYearCountdown, isNewYearSeason } from "../lib/newyear";
 
 const parts = (date: string | number) => {
   const { days, hours, minutes, seconds } = getNewYearCountdown(
@@ -40,4 +40,14 @@ test("celebrates all of January 1, then counts to the next year", () => {
 
 test("New Year is a view of More", () => {
   assert.equal(findMorePage("newyear")?.name.en, "New Year");
+});
+
+test("More shows New Year from December 1 to January 1 in Bangkok", () => {
+  const inSeason = (date: string) => isNewYearSeason(Date.parse(date));
+  assert.equal(inSeason("2027-11-30T23:59:59+07:00"), false);
+  assert.equal(inSeason("2027-12-01T00:00:00+07:00"), true);
+  assert.equal(inSeason("2027-12-31T23:59:59+07:00"), true);
+  assert.equal(inSeason("2028-01-01T23:59:59+07:00"), true);
+  assert.equal(inSeason("2028-01-02T00:00:00+07:00"), false);
+  assert.equal(inSeason("2028-07-01T12:00:00+07:00"), false);
 });
