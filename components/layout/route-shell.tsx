@@ -2,11 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { isDocsPath } from "../../lib/i18n/i18n";
 
 // Standalone routes never import the portfolio's animations or widgets.
 const PortfolioShell = dynamic(() => import("./portfolio-shell"));
+const SiteFrame = dynamic(() => import("./site-frame"));
 
 export default function RouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -22,5 +23,15 @@ export default function RouteShell({ children }: { children: ReactNode }) {
     pathname === "/r" ||
     pathname.startsWith("/r/");
 
-  return standalone ? children : <PortfolioShell>{children}</PortfolioShell>;
+  // Once shown, the frame stays through a visit to the docs, so its video
+  // carries on afterwards instead of loading again.
+  const [framed, setFramed] = useState(!standalone);
+  if (!standalone && !framed) setFramed(true);
+
+  return (
+    <>
+      {framed && <SiteFrame parked={standalone} />}
+      {standalone ? children : <PortfolioShell>{children}</PortfolioShell>}
+    </>
+  );
 }
