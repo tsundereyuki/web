@@ -13,6 +13,9 @@ export { default as MoreTransition } from "./more-transition";
  */
 export const SocialsView = dynamic(() => import("./socials-page"));
 export const AskForm = dynamic(() => import("./ask/ask-form"));
+export const NewYearCountdown = dynamic(
+  () => import("./newyear/newyear-countdown"),
+);
 export const BirthdayCountdown = dynamic(
   () => import("./birthday/birthday-countdown"),
 );

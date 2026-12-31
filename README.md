@@ -12,13 +12,14 @@ Yuki's personal site: a short bio, a live Discord profile with what Yuki is doin
 | `/?tab=dev`                | Selected repositories, this year's GitHub contribution calendar, and the tools Yuki works with.      |
 | `/?tab=more`               | Links to the pages below and the docs. Each opens with `&page=`.                                     |
 | `/?tab=more&page=ask`      | Anonymous questions, sent to Discord.                                                                |
+| `/?tab=more&page=newyear`  | A Bangkok-time countdown to the New Year, with fireworks on January 1.                               |
 | `/?tab=more&page=birthday` | A Bangkok-time countdown, and anonymous birthday wishes during the birthday window.                  |
 | `/?tab=more&page=socials`  | Where to find Yuki online.                                                                           |
 | `/docs`                    | These docs (Fumadocs), with search and the API reference.                                            |
 | `/newtab`                  | A browser start page: clock, search, shortcuts and an interactive grid background.                   |
 | `/redirect`                | Named destinations, or any HTTP(S) URL with `?url=`. `/r/…` is a short form.                         |
 
-Old paths still work: `/dev` and `/developing` go to the Developing tab; `/more`, `/ask`, `/birthday` and `/socials` go to More; `/nt` goes to `/newtab`; `/sitemap` and `/sm.xml` go to `/sitemap.xml`.
+Old paths still work: `/dev` and `/developing` go to the Developing tab; `/more`, `/ask`, `/birthday`, `/socials` and `/newyear` (or `/ny`) go to More; `/nt` goes to `/newtab`; `/sitemap` and `/sm.xml` go to `/sitemap.xml`.
 
 English is the default. Pick Thai with the language button in the navbar, or add `#th` (or `#lang=th`) to a link.
 

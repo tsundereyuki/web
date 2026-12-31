@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { findMorePage } from "../lib/more-pages";
+import { getNewYearCountdown } from "../lib/newyear";
+
+const parts = (date: string | number) => {
+  const { days, hours, minutes, seconds } = getNewYearCountdown(
+    typeof date === "number" ? date : Date.parse(date),
+  );
+  return [days, hours, minutes, seconds];
+};
+
+test("counts down to midnight in Bangkok", () => {
+  assert.deepEqual(parts("2026-12-31T21:10:00+07:00"), [0, 2, 50, 0]);
+  assert.deepEqual(parts("2026-12-30T23:59:58+07:00"), [1, 0, 0, 2]);
+});
+
+test("keeps the last second until the year turns", () => {
+  const midnight = Date.parse("2027-01-01T00:00:00+07:00");
+  assert.deepEqual(parts(midnight - 1), [0, 0, 0, 1]);
+  const before = getNewYearCountdown(midnight - 1);
+  assert.equal(before.isNewYear, false);
+  assert.equal(before.year, 2026);
+  assert.equal(before.target, midnight);
+  // Still December 31 in UTC.
+  const after = getNewYearCountdown(midnight);
+  assert.equal(after.isNewYear, true);
+  assert.equal(after.year, 2027);
+});
+
+test("celebrates all of January 1, then counts to the next year", () => {
+  const last = getNewYearCountdown(Date.parse("2027-01-01T23:59:59+07:00"));
+  assert.equal(last.isNewYear, true);
+  assert.deepEqual(parts("2027-01-01T23:59:59+07:00"), [0, 0, 0, 0]);
+  const next = getNewYearCountdown(Date.parse("2027-01-02T00:00:00+07:00"));
+  assert.equal(next.isNewYear, false);
+  assert.equal(next.target, Date.parse("2028-01-01T00:00:00+07:00"));
+  assert.deepEqual(parts("2027-01-02T00:00:00+07:00"), [364, 0, 0, 0]);
+});
+
+test("New Year is a view of More", () => {
+  assert.equal(findMorePage("newyear")?.name.en, "New Year");
+});

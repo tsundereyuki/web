@@ -5,6 +5,7 @@ import {
   BookIcon,
   CakeIcon,
   CodeIcon,
+  ConfettiIcon,
   GridIcon,
   HomeIcon,
   MailIcon,
@@ -59,6 +60,11 @@ export const PAGES: Record<
     name: { en: "More", th: "เพิ่มเติม" },
     href: MORE_HREF,
     icon: solid(GridIcon),
+  },
+  newyear: {
+    name: { en: "New Year", th: "ปีใหม่" },
+    href: morePageHref("newyear"),
+    icon: ConfettiIcon,
   },
   birthday: {
     name: { en: "Birthday", th: "วันเกิด" },

@@ -13,6 +13,8 @@ test("/<lang>/<page> opens that page in that language, keeping its query", () =>
   assert.equal(languageRedirect("/th/profile"), "/?tab=profile#th");
   assert.equal(languageRedirect("/en/developing"), "/?tab=dev#en");
   assert.equal(languageRedirect("/th/birthday"), "/?tab=more&page=birthday#th");
+  assert.equal(languageRedirect("/th/ny"), "/?tab=more&page=newyear#th");
+  assert.equal(languageRedirect("/en/newyear"), "/?tab=more&page=newyear#en");
   assert.equal(
     languageRedirect("/th/more", "?page=ask"),
     "/?tab=more&page=ask#th",

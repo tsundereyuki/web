@@ -7,6 +7,12 @@ import { tabHref } from "./tabs";
  */
 export const MORE_PAGES = [
   {
+    id: "newyear",
+    name: { en: "New Year", th: "ปีใหม่" },
+    tile: { en: "Countdown & fireworks", th: "นับถอยหลัง และพลุ" },
+    meta: "Counting down to the New Year, with fireworks at midnight.",
+  },
+  {
     id: "birthday",
     name: { en: "Birthday", th: "วันเกิด" },
     tile: { en: "Countdown & wishes", th: "นับถอยหลัง และคำอวยพร" },

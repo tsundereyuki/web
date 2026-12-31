@@ -7,6 +7,8 @@ const PAGES: Record<string, string> = {
   dev: "/?tab=dev",
   developing: "/?tab=dev",
   more: "/?tab=more",
+  newyear: "/?tab=more&page=newyear",
+  ny: "/?tab=more&page=newyear",
   birthday: "/?tab=more&page=birthday",
   ask: "/?tab=more&page=ask",
   socials: "/?tab=more&page=socials",
