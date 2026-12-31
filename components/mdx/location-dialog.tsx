@@ -12,7 +12,6 @@ import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
 import { useTagPopover } from "./tag-popover";
 import styles from "./location-dialog.module.css";
 import { borderStyle, colorsAround } from "./dialog-border";
-import borderStyles from "./dialog-border.module.css";
 
 /**
  * The place as a link to Google Maps that, on a plain click, opens a dialog
@@ -91,7 +90,7 @@ export default function LocationDialog({
             popover={popover}
             trigger={trigger}
             origin={origin}
-            className={`${flagStyles.content} ${styles.content} ${borderStyles.animatedBorder}`}
+            className={`${flagStyles.content} ${styles.content}`}
             overlayClassName={flagStyles.overlay}
             style={borderStyle(border)}
             width={360}
