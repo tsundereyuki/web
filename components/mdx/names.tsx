@@ -12,7 +12,6 @@ import { useTagPopover } from "./tag-popover";
 import styles from "./flag-dialog.module.css";
 import namesStyles from "./names.module.css";
 import { borderStyle } from "./dialog-border";
-import borderStyles from "./dialog-border.module.css";
 
 type Text = { en: string; th: string };
 
@@ -58,7 +57,7 @@ export default function Names({
             popover={popover}
             trigger={trigger}
             origin={origin}
-            className={`${styles.content} ${borderStyles.animatedBorder}`}
+            className={styles.content}
             overlayClassName={styles.overlay}
             style={borderStyle(["#f5a9b8", "#ffffff", "#5bcefa"])}
           >
