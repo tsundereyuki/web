@@ -108,7 +108,7 @@ bun run start
 The site stands on a lot of other people's work. The full list, with licenses, is in the credits button under the frame and on the [Credits page](https://yuki.in.th/docs/credits) ([source](content/docs/credits.mdx)). In short:
 
 - **Framework:** [Next.js](https://nextjs.org), [React](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Tailwind CSS](https://tailwindcss.com), [Bun](https://bun.sh).
-- **Interface:** [shadcn/ui](https://ui.shadcn.com), [Radix UI](https://www.radix-ui.com), [Animate UI](https://animate-ui.com), [Motion](https://motion.dev), [React Bits](https://reactbits.dev) (ShapeGrid, and the Nib, Notch, Swish, Keycap, Enter and Erase sounds from Sound Lab), [Curet Icons](https://ui.cur.et), and brand logos from [LogoForge](https://logoforge.terravidhal.me).
+- **Interface:** [shadcn/ui](https://ui.shadcn.com), [Radix UI](https://www.radix-ui.com), [Animate UI](https://animate-ui.com), [Motion](https://motion.dev), [React Bits](https://reactbits.dev) (ShapeGrid), [Curet Icons](https://ui.cur.et), and brand logos from [LogoForge](https://logoforge.terravidhal.me).
 - **Docs:** [Fumadocs](https://fumadocs.dev), with Turndown and domino for the Markdown versions of pages.
 - **Fonts:** Geist, Poppins, Prompt, M PLUS Rounded 1c, LINE Seed Sans KR, and Noto Sans JP, SC, TC and KR, all under the SIL Open Font License.
 - **Data:** Discord, Spotify, GitHub, github-contributions-api, the lyrics providers the API uses (LRCLIB, lrc.red, Spicy Lyrics, Musixmatch), and pronouns.page for the flag explanations.
