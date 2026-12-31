@@ -14,6 +14,22 @@
   background: var(--surface-hover);
 }
 
+/*
+ * The page never scrolls, and the graph's height follows its width rather than
+ * the zoom that fits the page (fit-to-height.tsx): flatter on short screens, so
+ * it leaves the rest room.
+ */
+@media (max-height: 620px) {
+  .graph > span {
+    aspect-ratio: 2;
+  }
+}
+@media (max-height: 420px) {
+  .graph > span {
+    aspect-ratio: 4;
+  }
+}
+
 .graph > span[data-level="1"] {
   background: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
