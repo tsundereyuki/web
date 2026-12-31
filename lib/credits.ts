@@ -133,8 +133,8 @@ export const CREDIT_SECTIONS: CreditSection[] = [
         name: "React Bits",
         href: "https://reactbits.dev",
         use: {
-          en: "ShapeGrid, the interactive grid background, and the click, page and typing sounds (Sound Lab)",
-          th: "ShapeGrid พื้นหลังตารางแบบโต้ตอบได้ และเสียงคลิก เสียงเปลี่ยนหน้า และเสียงพิมพ์ (Sound Lab)",
+          en: "ShapeGrid, the interactive grid background",
+          th: "ShapeGrid พื้นหลังตารางแบบโต้ตอบได้",
         },
         license: "MIT + Commons Clause",
       },
