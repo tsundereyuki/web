@@ -65,7 +65,7 @@ export default function TabLens({
   index,
   onChange,
   linkAs: LinkAs = "a" as unknown as LinkLike,
-  className = "flex rounded-full border border-border bg-card p-1",
+  className = "flex rounded-full border border-border glass p-1",
   itemClassName = "px-4 py-2 text-sm",
   lensClassName = "rounded-full border border-foreground/10 bg-foreground/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_4px_14px_rgba(0,0,0,.4)]",
   cssLabels = false,
