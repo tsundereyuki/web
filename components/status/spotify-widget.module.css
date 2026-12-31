@@ -29,8 +29,10 @@
 }
 .artwork {
   position: relative;
-  flex: 0 0 32px;
-  height: 32px;
+  flex: 0 0 2.2rem;
+  /* Also as a width: Safari leaves a flex-basis out of max-content sizes. */
+  width: 2.2rem;
+  height: 2.2rem;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -218,8 +220,8 @@
   }
 }
 .compact .artwork {
-  flex-basis: 32px;
-  height: 32px;
+  flex-basis: 2.2rem;
+  height: 2.2rem;
 }
 .compact .track {
   width: 100%;
@@ -265,21 +267,13 @@
   }
   .compact .artwork {
     order: -1;
-    flex-basis: 32px;
-    height: 32px;
+    flex-basis: 2.2rem;
+    height: 2.2rem;
   }
   .compact .copy h2,
   .compact .artist {
     justify-content: flex-start;
     text-align: left;
-  }
-  /* Phones: a step under the desktop sizes, so the song leaves the Discord
-     profile beside it more room. */
-  .compact .copy h2 {
-    font-size: calc(var(--text-xs) - 1.5px);
-  }
-  .compact .copy h2.longTitle {
-    font-size: calc(var(--text-2xs) - 1px);
   }
   .compact .preview {
     right: auto;
@@ -293,6 +287,47 @@
     justify-content: flex-start;
     transform-origin: left center;
   }
+}
+/*
+ * In a page's corner the lyrics are small, three lines of one row each, so the
+ * corner keeps one height through a song. They never widen it.
+ */
+.card[data-corner] {
+  height: auto;
+  gap: 0;
+}
+.room {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 0;
+  min-width: 100%;
+  transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.room[data-open] {
+  grid-template-rows: 1fr;
+}
+.room > div {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.room .preview {
+  position: static;
+  grid-template-rows: repeat(3, 1.45em);
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 6px;
+  font-size: var(--text-xs);
+  transition: opacity 240ms ease;
+}
+.room .preview p {
+  overflow: hidden;
+  font-size: inherit;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:global([data-morphing]) .room .preview {
+  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .preview p,
