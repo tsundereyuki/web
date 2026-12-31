@@ -82,21 +82,9 @@ export default function SocialsView() {
       contentClassName="flex w-full flex-col items-center"
     >
       <MoreBackLink />
-      <header
-        // Same width as the cards, so the heading lines up with their left edge.
-        className="vt-text mb-8 w-full max-w-xl shrink-0 text-left"
-        style={{ viewTransitionName: "page-header" }}
-      >
-        <h1
-          id="socials-title"
-          className="text-3xl font-medium tracking-tight text-balance"
-        >
-          {t("Socials", "โซเชียล")}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
-          {t("Where to find me around the web.", "ช่องทางติดตามเราบนโลกออนไลน์")}
-        </p>
-      </header>
+      <h1 id="socials-title" className="sr-only">
+        {t("Socials", "โซเชียล")}
+      </h1>
       <nav
         aria-labelledby="socials-title"
         className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2"
