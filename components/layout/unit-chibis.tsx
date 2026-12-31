@@ -399,7 +399,12 @@ export default function UnitChibis() {
     </div>
   );
   return (
-    <div ref={frame} className={styles.chibiLayer} aria-hidden="true">
+    <div
+      ref={frame}
+      className={styles.chibiLayer}
+      data-snow-ignore
+      aria-hidden="true"
+    >
       {side("left", onFloor.slice(0, middle))}
       {side("navbar", onNavbar)}
       {side("right", onFloor.slice(middle))}
