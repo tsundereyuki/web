@@ -249,6 +249,21 @@
   --footer-space: calc(var(--frame-bottom) + var(--notch-height) + 12px);
 }
 /*
+ * From tablets up, every page but Home has the profile and the song in its top
+ * corners (corner-status.tsx). Narrow pages sit between them on wide screens;
+ * others start below the song's lyrics.
+ */
+@media (min-width: 768px) and (min-height: 500px) {
+  .content:not(:has(:global(.home-page))) {
+    --header-space: calc(var(--frame-top) + 6.35rem);
+  }
+}
+@media (min-width: 1280px) and (min-height: 500px) {
+  .content:not(:has(:global(.home-page))):not(:has(:global(main[data-wide]))) {
+    --header-space: calc(var(--frame-top) + 3.3rem);
+  }
+}
+/*
  * The header space is padding on the page wrapper (not on .content) so the
  * wrapper starts at the top of the viewport. While a page slides in, the
  * wrapper's transform makes it the containing block for position: fixed
@@ -264,8 +279,15 @@
 .content :global(.page-transition-content) > main:not(:global(.home-page)) {
   padding-top: 32px;
 }
+@media (min-width: 768px) {
+  .content
+    :global(.page-transition-content)
+    > main[data-wide]:not(:global(.home-page)) {
+    padding-top: 16px;
+  }
+}
 /*
- * Pages marked data-no-scroll (Developing, Birthday, Ask) fill exactly the
+ * Pages marked data-no-scroll (Home, Birthday, Ask) fill exactly the
  * visible screen and never scroll; their content shrinks to fit instead (see
  * fit-to-height.tsx). The wrapper is pinned with position: fixed rather than
  * sized in svh/dvh: iOS Safari's floating toolbar makes those units taller than
