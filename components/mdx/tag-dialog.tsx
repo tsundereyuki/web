@@ -42,7 +42,7 @@ export function TagDialogContent({
   trigger: RefObject<HTMLElement | null>;
   /** The modal's transform-origin, from originAt() when it was toggled. */
   origin: string;
-  /** The card's own classes (its look, width and padding). */
+  /** The card's own classes (its text and padding). */
   className: string;
   overlayClassName: string;
   /** The card's style, such as the animated border's colors. */
@@ -75,10 +75,21 @@ export function TagDialogContent({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the trigger ref is stable
   }, [setReference]);
 
+  // No `filter` in the animations below: an ancestor with one hides the page
+  // from the glass, which would leave it nothing to blur.
+  const card = (
+    <>
+      <div
+        aria-hidden
+        className={`${styles.glass} ${borderStyles.animatedBorder}`}
+        style={style}
+      />
+      <div className={`${className} ${styles.card}`}>{children}</div>
+    </>
+  );
+
   if (!popover) {
-    const hidden = reduced
-      ? { opacity: 0 }
-      : { opacity: 0, scale: 0.12, filter: "blur(6px)" };
+    const hidden = reduced ? { opacity: 0 } : { opacity: 0, scale: 0.12 };
     return (
       <Dialog.Portal forceMount>
         <Dialog.Overlay forceMount asChild>
@@ -92,14 +103,14 @@ export function TagDialogContent({
         </Dialog.Overlay>
         <Dialog.Content forceMount asChild onCloseAutoFocus={onCloseAutoFocus}>
           <motion.div
-            className={className}
-            style={{ transformOrigin: origin, ...style }}
+            className={styles.modal}
+            style={{ transformOrigin: origin }}
             initial={hidden}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={hidden}
             transition={reduced ? { duration: 0.15 } : GROW_SPRING}
           >
-            {children}
+            {card}
           </motion.div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -114,7 +125,6 @@ export function TagDialogContent({
         opacity: 0,
         scale: 0.5,
         y: below ? -8 : 8,
-        filter: "blur(4px)",
       };
   return (
     <Dialog.Portal forceMount>
@@ -144,13 +154,11 @@ export function TagDialogContent({
               transformOrigin: `${arrowX == null ? "50%" : `${arrowX + 7}px`} ${below ? "0%" : "100%"}`,
             }}
             initial={hidden}
-            animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={hidden}
             transition={reduced ? { duration: 0.12 } : GROW_SPRING}
           >
-            <div className={`${className} ${styles.card}`} style={style}>
-              {children}
-            </div>
+            {card}
             <div
               ref={setArrowElement}
               aria-hidden
