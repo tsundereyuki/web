@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { siteHref } from "@/lib/docs/docs-host";
 import { readDocsReturn } from "@/lib/docs/docs-return";
 
 const subscribe = () => () => {};
@@ -13,7 +14,7 @@ const subscribe = () => () => {};
 export default function DocsBackButton({ lang = "en" }: { lang?: string }) {
   const href = useSyncExternalStore(
     subscribe,
-    () => readDocsReturn("/"),
+    () => siteHref(readDocsReturn("/"), window.location),
     () => "/",
   );
 
