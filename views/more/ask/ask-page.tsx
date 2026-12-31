@@ -13,24 +13,9 @@ export default function AskView() {
         contentClassName="flex w-full flex-col items-center"
       >
         <MoreBackLink />
-        <header
-          // Same width as the form, so the heading lines up with its left edge.
-          className="vt-text mb-8 w-full max-w-xl shrink-0 text-left"
-          style={{ viewTransitionName: "page-header" }}
-        >
-          <h1
-            id="ask-title"
-            className="text-3xl font-medium tracking-tight text-balance"
-          >
-            <LocalizedText en="Ask a question" th="ถามคำถาม" />
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
-            <LocalizedText
-              en="Send one question. Your name is not included."
-              th="ส่งคำถามได้หนึ่งข้อ โดยไม่ต้องใส่ชื่อ"
-            />
-          </p>
-        </header>
+        <h1 id="ask-title" className="sr-only">
+          <LocalizedText en="Ask a question" th="ถามคำถาม" />
+        </h1>
         <section aria-labelledby="ask-title" className="w-full max-w-xl">
           <AskForm />
         </section>
