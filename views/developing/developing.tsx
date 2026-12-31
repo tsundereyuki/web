@@ -8,6 +8,7 @@ import {
   Languages,
   SelectedProjects,
 } from "../../components/status/github-showcase";
+import FitToHeight from "../../components/layout/fit-to-height";
 import WidgetPreloads from "../../components/status/widget-preloads";
 import {
   readWidgetSnapshot,
@@ -72,16 +73,20 @@ export default function Developing() {
   );
 
   // The GitHub profile and its numbers, with the stack and projects to its
-  // right, or below it on phones. Centred in the frame when it all fits.
+  // right, or below it on phones. It never scrolls: it shrinks to fit instead.
   return (
     <main
       data-wide
-      className="mx-auto flex min-h-[calc(100svh-var(--header-space)-var(--footer-space))] w-[min(69rem,calc(100%-32px))] flex-col justify-center pb-8 md:pb-0"
+      data-no-scroll
+      className="mx-auto flex h-full w-[min(69rem,calc(100%-32px))] flex-col"
       aria-label={t("Developing", "งานพัฒนา")}
     >
       <WidgetPreloads />
       <h1 className="sr-only">{t("Developing", "งานพัฒนา")}</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 md:items-start md:gap-6">
+      <FitToHeight
+        className="flex min-h-0 w-full flex-1 flex-col justify-center"
+        contentClassName="grid grid-cols-1 md:grid-cols-2 md:items-start md:gap-6"
+      >
         <div className="min-w-0">
           <div className="grid grid-cols-1 gap-2.5">
             <ProfileCard profile={profile} />
@@ -102,7 +107,7 @@ export default function Developing() {
           <Stacks />
           <SelectedProjects repos={github.repos} loading={githubLoading} />
         </div>
-      </div>
+      </FitToHeight>
     </main>
   );
 }
