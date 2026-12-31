@@ -106,12 +106,17 @@ const nextConfig: NextConfig = {
         destination: "https://ezdn.app/yktn",
         permanent: false,
       },
-      // Birthday, Ask and Socials are views of More: /?tab=more&page=….
-      ...["birthday", "ask", "socials"].map((page) => ({
+      // New Year, Birthday, Ask and Socials are views of More: /?tab=more&page=….
+      ...["newyear", "birthday", "ask", "socials"].map((page) => ({
         source: `/${page}`,
         destination: `/?tab=more&page=${page}`,
         permanent: true,
       })),
+      {
+        source: "/ny",
+        destination: "/?tab=more&page=newyear",
+        permanent: true,
+      },
     ];
   },
   experimental: {

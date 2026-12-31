@@ -6,9 +6,14 @@ import { rememberDocsReturn } from "../../lib/docs/docs-return";
 import { docsHome } from "../../lib/i18n/i18n";
 import { MORE_PAGES, MORE_HREF, morePageHref } from "../../lib/more-pages";
 import MoreTile from "./more-tile";
-import { AskArt, CakeArt, DocsArt, SocialsArt } from "./tile-art";
+import { AskArt, CakeArt, DocsArt, RocketArt, SocialsArt } from "./tile-art";
 
-const ART = { birthday: <CakeArt />, ask: <AskArt />, socials: <SocialsArt /> };
+const ART = {
+  newyear: <RocketArt />,
+  birthday: <CakeArt />,
+  ask: <AskArt />,
+  socials: <SocialsArt />,
+};
 
 /** /more: the site's other pages, plus the docs, as a grid of tiles. */
 export default function MoreHub() {
@@ -29,6 +34,8 @@ export default function MoreHub() {
           <MoreTile
             key={page.id}
             href={morePageHref(page.id)}
+            // Five tiles: the first takes a row of its own.
+            wide={page.id === "newyear"}
             art={ART[page.id]}
             title={t(page.name.en, page.name.th)}
             description={t(page.tile.en, page.tile.th)}

@@ -165,6 +165,64 @@ const Shadow = ({ y, rx, ry }: { y: number; rx: number; ry: number }) => (
   />
 );
 
+const BURST = [
+  { x: -36, y: -46, size: 15, fill: "#ffd27a" },
+  { x: 37, y: -58, size: 12, fill: "#a9b8f5" },
+  { x: 38, y: -18, size: 8, fill: "#a5dcc4" },
+];
+
+/** New Year: a firework rocket, with a few bursts around it. */
+export function RocketArt() {
+  return (
+    <Art viewBox="-64 -86 128 120">
+      <Shadow y={14} rx={40} ry={18} />
+      {BURST.map(({ x, y, size, fill }) => (
+        <g
+          key={fill}
+          transform={`translate(${x} ${y})`}
+          stroke={fill}
+          strokeWidth={2.4}
+          strokeLinecap="round"
+        >
+          {Array.from({ length: 8 }, (_, ray) => {
+            const angle = (ray / 8) * Math.PI * 2;
+            const [dx, dy] = [Math.cos(angle) * size, Math.sin(angle) * size];
+            return (
+              <line
+                key={ray}
+                x1={n(dx * 0.45)}
+                y1={n(dy * 0.45)}
+                x2={n(dx)}
+                y2={n(dy)}
+              />
+            );
+          })}
+        </g>
+      ))}
+      <g className={LIFT}>
+        <rect x={-2} y={-14} width={4} height={30} rx={1.5} fill="#a5835f" />
+        <Cylinder z={2} radius={14} height={42} side="#c25f8d" top="#f7a8cb" />
+        <Cylinder
+          z={14}
+          radius={14.2}
+          height={8}
+          side="#fbe9f1"
+          top="#fbe9f1"
+        />
+        <Cylinder z={22} radius={14} height={22} side="#d673a0" top="#f7a8cb" />
+        <path
+          d="M-21-44L0-80L21-44A21 12 0 0 1-21-44Z"
+          fill="#ffd27a"
+          stroke="#ffd27a"
+          strokeWidth={2}
+          strokeLinejoin="round"
+        />
+        <path d="M0-80L21-44A21 12 0 0 1 4-32.200Z" fill="#dba44c" />
+      </g>
+    </Art>
+  );
+}
+
 /** Birthday: a two-tier cake with three lit candles. */
 export function CakeArt() {
   return (

@@ -62,7 +62,7 @@ export const PUBLIC_PAGES: readonly PublicPageRoute[] = [
     load: () => ({
       title: "/yuki/more",
       description:
-        "Yuki’s birthday countdown, anonymous questions, socials, and docs.",
+        "Yuki’s New Year and birthday countdowns, anonymous questions, socials, and docs.",
     }),
   },
   {
