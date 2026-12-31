@@ -1,156 +1,249 @@
 "use client";
 
 import { useMemo } from "react";
+import { FolderIcon, StarIcon } from "@curet/icons";
+import { PythonLogo } from "@/components/logos/python";
+import { TypescriptLogo } from "@/components/logos/typescript";
 import {
-  PulseIcon,
-  ArrowUpRightIcon,
-  FolderIcon,
-  StarIcon,
-} from "@curet/icons";
-import { GithubLogo } from "@/components/logos/github";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useSiteSettings } from "../settings/site-settings-provider";
-import { activityCells, normalizeRepos } from "@/lib/github/github";
+  activityCells,
+  countStars,
+  languageShares,
+  normalizeRepos,
+  type normalizeProfile,
+} from "@/lib/github/github";
+import Group, { glassCard } from "../../views/developing/group";
 import styles from "../../views/developing/developing.module.css";
+import { useSiteSettings } from "../settings/site-settings-provider";
 
-type GitHubShowcaseProps = {
+/** About six months. */
+const WEEKS = 26;
+
+const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f1e05a",
+  Python: "#3572a5",
+  CSS: "#8a63c9",
+  SCSS: "#c6538c",
+  HTML: "#e34c26",
+  Shell: "#89e051",
+  MDX: "#fcb32c",
+  Astro: "#ff5a03",
+  Go: "#00add8",
+  Rust: "#dea584",
+  Dockerfile: "#5b7f95",
+};
+const colorOf = (language: string) => LANGUAGE_COLORS[language] ?? "#8b8b8b";
+const LANGUAGE_LOGOS: Record<string, typeof TypescriptLogo> = {
+  TypeScript: TypescriptLogo,
+  Python: PythonLogo,
+};
+
+function LanguageIcon({ language, size }: { language: string; size: number }) {
+  const Logo = LANGUAGE_LOGOS[language];
+  if (Logo)
+    return (
+      <Logo
+        variant="color"
+        title=""
+        width={size}
+        height={size}
+        className="rounded-[3px]"
+        aria-hidden="true"
+      />
+    );
+  return (
+    <span
+      className="size-2 rounded-full"
+      style={{ background: colorOf(language) }}
+      aria-hidden="true"
+    />
+  );
+}
+
+export function GitHubStats({
+  profile,
+  repos,
+  contributions,
+}: {
+  profile: ReturnType<typeof normalizeProfile>;
   repos: unknown;
   contributions: unknown;
-  loading?: boolean;
-};
+}) {
+  const { language, t } = useSiteSettings();
+  const year = useMemo(
+    () =>
+      Array.isArray(contributions)
+        ? activityCells(contributions, 53).reduce(
+            (sum, day) => sum + day.count,
+            0,
+          )
+        : null,
+    [contributions],
+  );
+  const stats: [string, number | null][] = [
+    [t("Repos", "รีโพ"), profile && profile.repos],
+    [t("Stars", "ดาว"), profile && countStars(repos)],
+    [t("Followers", "ผู้ติดตาม"), profile && profile.followers],
+    [t("Past year", "ปีที่ผ่านมา"), year],
+  ];
+  return (
+    <dl
+      className={`${glassCard} grid grid-cols-4 divide-x divide-foreground/10 py-2 text-center`}
+    >
+      {stats.map(([name, value]) => (
+        <div key={name} className="min-w-0 px-1">
+          <dt className="truncate text-2xs text-muted-foreground">{name}</dt>
+          <dd className="text-base leading-snug font-semibold tabular-nums">
+            {value === null
+              ? "–"
+              : value.toLocaleString(language === "th" ? "th-TH" : "en")}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export function ContributionGraph({
   contributions,
-  loading = false,
-}: Pick<GitHubShowcaseProps, "contributions" | "loading">) {
+  loading,
+}: {
+  contributions: unknown;
+  loading: boolean;
+}) {
   const { language, t } = useSiteSettings();
-  const cells = useMemo(() => activityCells(contributions), [contributions]);
-  const year = Number(cells.find((cell) => cell.inYear)?.key.slice(0, 4));
-  const unavailable = !loading && !Array.isArray(contributions);
-  const total = cells.reduce((sum, cell) => sum + cell.count, 0);
-  const dateFormatter = new Intl.DateTimeFormat(
-    language === "th" ? "th-TH" : "en",
-    { dateStyle: "medium", timeZone: "UTC" },
+  const cells = useMemo(
+    () => activityCells(contributions, WEEKS),
+    [contributions],
   );
+  const available = Array.isArray(contributions);
+  const total = cells
+    .reduce((sum, cell) => sum + cell.count, 0)
+    .toLocaleString();
+  const dates = new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
 
   return (
-    <Card size="sm" aria-labelledby="github-showcase-title">
-      <CardHeader>
-        <CardTitle
-          id="github-showcase-title"
-          className="flex items-center gap-1.5 text-sm"
+    <Group
+      title={t("Contributions", "การมีส่วนร่วม")}
+      busy={loading}
+      note={
+        loading
+          ? t("Loading…", "กำลังโหลด…")
+          : available
+            ? t(`${total} in the last 6 months`, `${total} ครั้งใน 6 เดือนที่ผ่านมา`)
+            : t("Unavailable", "ไม่สามารถโหลดได้")
+      }
+    >
+      <div className="p-3.5">
+        <div
+          className={styles.graph}
+          role="group"
+          aria-label={t("Contribution calendar", "ปฏิทินการมีส่วนร่วม")}
         >
-          <PulseIcon size={14} strokeWidth={1.75} aria-hidden="true" />
-          {t("Contributions", "การมีส่วนร่วม")}
-        </CardTitle>
-        <CardDescription>
-          {loading
-            ? t("Loading…", "กำลังโหลด…")
-            : unavailable
-              ? t("Contribution data unavailable", "ไม่สามารถโหลดข้อมูลการมีส่วนร่วม")
-              : t(
-                  `${total.toLocaleString()} contributions in ${year}`,
-                  `มีส่วนร่วม ${total.toLocaleString()} ครั้งในปี ${year}`,
-                )}
-        </CardDescription>
-        <CardAction>
-          <Button variant="outline" size="sm" asChild>
-            <a
-              href="https://github.com/tsundereyuki"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <GithubLogo
-                width={14}
-                height={14}
-                variant="mono"
-                title=""
-                aria-hidden="true"
-              />
-              GitHub
-            </a>
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-x-auto pb-2 pt-5">
-          <div
-            className={styles.graph}
-            aria-label={t(
-              `${year} contribution calendar`,
-              `ปฏิทินการมีส่วนร่วมปี ${year}`,
-            )}
-            aria-busy={loading}
-          >
-            {cells.map((cell) => (
+          {cells.map((cell) => {
+            const date = dates.format(new Date(`${cell.key}T00:00:00Z`));
+            return (
               <span
                 key={cell.key}
                 data-level={cell.level}
-                data-outside={!cell.inYear}
                 data-future={cell.future}
-                aria-hidden={!cell.inYear || undefined}
-                tabIndex={
-                  cell.inYear && !cell.future && !unavailable ? 0 : undefined
-                }
-                aria-label={`${cell.count} contributions · ${dateFormatter.format(new Date(`${cell.key}T00:00:00Z`))}`}
+                role="img"
+                aria-label={t(
+                  `${cell.count} contributions · ${date}`,
+                  `มีส่วนร่วม ${cell.count} ครั้ง · ${date}`,
+                )}
               >
                 <span role="tooltip">
-                  {cell.count} ·{" "}
-                  {dateFormatter.format(new Date(`${cell.key}T00:00:00Z`))}
+                  {cell.count} · {date}
                 </span>
               </span>
-            ))}
-          </div>
+            );
+          })}
         </div>
-        <p className="mt-3 text-2xs text-muted-foreground">
-          {t(`January – December ${year}`, `มกราคม – ธันวาคม ${year}`)}
-        </p>
-      </CardContent>
-    </Card>
+      </div>
+    </Group>
   );
+}
+
+/** Nothing when the languages couldn't be loaded. */
+export function Languages({ languages }: { languages: unknown }) {
+  const { t } = useSiteSettings();
+  const shares = useMemo(() => languageShares(languages), [languages]);
+  if (!shares.length) return null;
+  const percent = (share: number) =>
+    share < 0.01 ? "<1%" : `${Math.round(share * 100)}%`;
+  const nameOf = (name: string) =>
+    name === "Other" ? t("Other", "อื่น ๆ") : name;
+  return (
+    <Group title={t("Languages", "ภาษา")}>
+      <div className="p-3.5">
+        <div
+          className="flex h-1.5 gap-px overflow-hidden rounded-full"
+          aria-hidden="true"
+        >
+          {shares.map(({ name, share }) => (
+            <span
+              key={name}
+              className="min-w-0.5"
+              style={{ flex: `${share} 1 0`, background: colorOf(name) }}
+            />
+          ))}
+        </div>
+        <ul className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs">
+          {shares.map(({ name, share }) => (
+            <li key={name} className="flex items-center gap-1.5">
+              <LanguageIcon language={name} size={14} />
+              {nameOf(name)}
+              <span className="text-muted-foreground tabular-nums">
+                {percent(share)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Group>
+  );
+}
+
+/** "2 months ago", in the largest unit that fits. */
+function timeAgo(date: string, language: string) {
+  const days = (Date.parse(date) - Date.now()) / 86_400_000;
+  if (!Number.isFinite(days)) return "";
+  const format = new Intl.RelativeTimeFormat(language === "th" ? "th" : "en", {
+    numeric: "auto",
+    style: "narrow",
+  });
+  if (days <= -365) return format.format(Math.ceil(days / 365), "year");
+  if (days <= -30) return format.format(Math.ceil(days / 30), "month");
+  if (days <= -1) return format.format(Math.ceil(days), "day");
+  return format.format(Math.min(0, Math.ceil(days * 24)), "hour");
 }
 
 export function SelectedProjects({
   repos: rawRepos,
-  loading = false,
-}: Pick<GitHubShowcaseProps, "repos" | "loading">) {
-  const { t } = useSiteSettings();
+  loading,
+}: {
+  repos: unknown;
+  loading: boolean;
+}) {
+  const { language, t } = useSiteSettings();
   const repos = useMemo(() => normalizeRepos(rawRepos), [rawRepos]);
 
   return (
-    <section aria-labelledby="selected-projects-title">
-      <h2
-        id="selected-projects-title"
-        className="mb-3 flex items-center gap-1.5 text-sm font-medium"
-      >
-        <FolderIcon size={14} strokeWidth={1.75} aria-hidden="true" />
-        {t("Selected projects", "โปรเจกต์ที่เลือก")}
-      </h2>
-      <div
-        className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
-        aria-busy={loading}
-      >
+    <Group
+      title={t("Selected projects", "โปรเจกต์ที่เลือก")}
+      note={repos.length || null}
+      busy={loading}
+    >
+      <div className="divide-y divide-foreground/10 px-3.5">
         {loading ? (
           Array.from({ length: 4 }, (_, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-3 border-b px-3 py-3 last:border-b-0"
-              role="status"
-            >
-              <span className="size-4 animate-pulse rounded bg-muted" />
-              <span className="h-3 w-40 animate-pulse rounded bg-muted" />
-              <span className="sr-only">
-                {t("Loading project", "กำลังโหลดโปรเจกต์")}
-              </span>
+            <div key={index} className="flex h-15 items-center gap-3">
+              <span className="size-7 animate-pulse rounded-lg bg-foreground/10" />
+              <span className="h-3 w-40 animate-pulse rounded bg-foreground/10" />
             </div>
           ))
         ) : repos.length ? (
@@ -160,43 +253,48 @@ export function SelectedProjects({
               href={repo.url}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 border-b px-3 py-3 text-foreground no-underline transition-colors last:border-b-0 hover:bg-muted/50"
+              className="group flex h-15 items-center gap-3 text-foreground no-underline"
             >
-              <GithubLogo
-                width={15}
-                height={15}
-                variant="mono"
-                title=""
-                className="shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <span
+                className="grid size-7 shrink-0 place-items-center rounded-lg text-xs text-muted-foreground"
+                style={{
+                  background: `color-mix(in srgb, ${colorOf(repo.language)} 25%, transparent)`,
+                }}
+                title={repo.language || undefined}
+              >
+                {repo.language ? (
+                  <LanguageIcon language={repo.language} size={18} />
+                ) : (
+                  "?"
+                )}
+              </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm">{repo.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {repo.description}
+                <span className="block truncate text-sm underline-offset-4 group-hover:underline">
+                  {repo.name}
+                </span>
+                <span className="flex text-xs text-muted-foreground">
+                  <span className="truncate">{repo.description}</span>
+                  {repo.pushedAt ? (
+                    <span className="shrink-0 whitespace-pre">
+                      {" · "}
+                      {timeAgo(repo.pushedAt, language)}
+                    </span>
+                  ) : null}
                 </span>
               </span>
-              {repo.language ? (
-                <Badge variant="outline" className="hidden sm:inline-flex">
-                  {repo.language}
-                </Badge>
+              {repo.stars ? (
+                <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                  <StarIcon size={13} strokeWidth={1.75} aria-hidden="true" />
+                  {repo.stars}
+                  <span className="sr-only">{t("stars", "ดาว")}</span>
+                </span>
               ) : null}
-              <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                <StarIcon size={13} strokeWidth={1.75} aria-hidden="true" />
-                {repo.stars}
-              </span>
-              <ArrowUpRightIcon
-                size={14}
-                strokeWidth={1.75}
-                className="shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
             </a>
           ))
         ) : (
           <a
-            className="flex items-center gap-2 px-3 py-4 text-sm text-muted-foreground no-underline hover:text-foreground"
-            href="https://github.com/rnnve?tab=repositories"
+            className="flex h-15 items-center gap-2 text-sm text-muted-foreground no-underline hover:text-foreground"
+            href="https://github.com/tsundereyuki?tab=repositories"
             target="_blank"
             rel="noreferrer"
           >
@@ -205,6 +303,6 @@ export function SelectedProjects({
           </a>
         )}
       </div>
-    </section>
+    </Group>
   );
 }
