@@ -1,4 +1,7 @@
-/** Content API client for the CMS (docs: tsundereyuki/cms docs/API.md). Server-side only. */
+/** Content API client for the CMS (docs: tsnyk/system docs/cms/API.md). Server-side only. */
+
+import { pairLanguages, type Localized } from "./blog";
+import type { Language } from "./site-settings";
 
 const CMS_URL = (process.env.CMS_URL || "https://sys.yktn.moe/-/cms").replace(
   /\/+$/,
@@ -42,6 +45,9 @@ export type CmsPost = {
     canonicalUrl: string | null;
   };
   contentHtml?: string;
+  /** With ?locale=: the language served, and every one the post has. */
+  locale?: string;
+  locales?: string[];
 };
 
 export type CmsPagination = {
@@ -88,15 +94,45 @@ async function contentApi<T>(url: string, tag: string): Promise<T> {
   return body as T;
 }
 
-export function listPosts(
-  opts: { page?: number; limit?: number; tag?: string; category?: string } = {},
-) {
+type ListOptions = {
+  page?: number;
+  limit?: number;
+  tag?: string;
+  category?: string;
+  locale?: Language;
+};
+
+export function listPosts(opts: ListOptions = {}) {
   const params = new URLSearchParams();
   if (opts.page && opts.page > 1) params.set("page", String(opts.page));
   params.set("limit", String(opts.limit ?? 10));
   if (opts.tag) params.set("tag", opts.tag);
   if (opts.category) params.set("category", opts.category);
+  if (opts.locale) params.set("locale", opts.locale);
   return cms<{ data: CmsPost[]; pagination: CmsPagination }>(`posts?${params}`);
+}
+
+/** Thai is an extra: without it, a post still shows in its other language. */
+function withoutThai(error: unknown) {
+  console.error("blog: could not load the Thai text", error);
+  return null;
+}
+
+/** A page of posts, each in English and Thai. */
+export async function listLocalizedPosts(opts: Omit<ListOptions, "locale">) {
+  const [en, th] = await Promise.all([
+    listPosts({ ...opts, locale: "en" }),
+    listPosts({ ...opts, locale: "th" }).catch(withoutThai),
+  ]);
+  return {
+    posts: en.data.map((post) =>
+      pairLanguages(
+        post,
+        th?.data.find((translated) => translated.id === post.id),
+      ),
+    ),
+    pagination: en.pagination,
+  };
 }
 
 /** Every published post's slug and last edit, for the sitemap (paged at the API's 100 max). */
@@ -112,11 +148,14 @@ export async function listPostSlugs() {
   }
 }
 
-export async function getPost(slug: string): Promise<CmsPost | null> {
+export async function getPost(
+  slug: string,
+  locale: Language,
+): Promise<CmsPost | null> {
   if (!/^[a-z0-9][a-z0-9-]*$/i.test(slug)) return null;
   try {
     const { data } = await cms<{ data: CmsPost }>(
-      `posts/${encodeURIComponent(slug)}?format=html`,
+      `posts/${encodeURIComponent(slug)}?format=html&locale=${locale}`,
     );
     return data;
   } catch (error) {
@@ -125,11 +164,13 @@ export async function getPost(slug: string): Promise<CmsPost | null> {
   }
 }
 
-export function formatPostDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Bangkok",
-  });
+/** A post in English and Thai, or null if there is none. */
+export async function getLocalizedPost(
+  slug: string,
+): Promise<Localized<CmsPost> | null> {
+  const [en, th] = await Promise.all([
+    getPost(slug, "en"),
+    getPost(slug, "th").catch(withoutThai),
+  ]);
+  return en && pairLanguages(en, th ?? undefined);
 }

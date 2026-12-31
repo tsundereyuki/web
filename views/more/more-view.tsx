@@ -15,7 +15,14 @@ const VIEWS = {
 };
 
 /** The More tab, or one of its views: /?tab=more&page=newyear, birthday, ask, socials. */
-export default function MoreView({ page: param }: { page: PageParam }) {
+export default function MoreView({
+  page: param,
+  next,
+}: {
+  page: PageParam;
+  /** ?next=true on New Year: count to the following year on January 1. */
+  next?: PageParam;
+}) {
   const page = findMorePage(param);
   const View = page ? VIEWS[page.id] : null;
   return (
@@ -26,7 +33,7 @@ export default function MoreView({ page: param }: { page: PageParam }) {
     >
       <MoreTransition page={page?.id}>
         {View ? (
-          <View />
+          <View next={next === "true"} />
         ) : (
           // eslint-disable-next-line react-hooks/purity -- One server clock snapshot, so hydration matches.
           <MoreHub initialNewYear={isNewYearSeason(Date.now())} />

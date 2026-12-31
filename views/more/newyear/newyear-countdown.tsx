@@ -15,9 +15,10 @@ const { Panel: Fireworks, warm: warmFireworks } = lazyPanel(() =>
 
 /**
  * The year with the time left in it underneath. At midnight in Bangkok the
- * year rolls over and the fireworks start, and they go on through January 1.
+ * year rolls over and the fireworks start, and they go on through January 1. With `next` (?next=true) there is no show: it
+ * counts to the following year at once.
  */
-export default function NewYearCountdown() {
+export default function NewYearCountdown({ next }: { next: boolean }) {
   const { t } = useSiteSettings();
   const [countdown, setCountdown] = useState<ReturnType<
     typeof getNewYearCountdown
@@ -25,12 +26,12 @@ export default function NewYearCountdown() {
 
   useEffect(() => {
     // Ready before midnight, so a busy network can't hold the show up.
-    warmFireworks();
+    if (!next) warmFireworks();
     let timer: number | undefined;
     const update = () => {
       window.clearTimeout(timer);
       const now = Date.now();
-      setCountdown(getNewYearCountdown(now));
+      setCountdown(getNewYearCountdown(now, next));
       // On the second, so the year turns at midnight and not up to a second on.
       timer = window.setTimeout(update, 1_005 - (now % 1_000));
     };
@@ -40,7 +41,7 @@ export default function NewYearCountdown() {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", update);
     };
-  }, []);
+  }, [next]);
 
   const isNewYear = countdown?.isNewYear ?? false;
   const nextYear = countdown ? countdown.year + 1 : null;

@@ -7,12 +7,14 @@ function newYearMidnight(year: number) {
 
 /**
  * The time left until the next year begins in Bangkok. All of January 1 is
- * New Year's Day: the countdown rests at zero and `year` is the new year.
+ * New Year's Day: the countdown rests at zero and `year` is the new year. With
+ * `next` that day is skipped, and it counts to the year after straight away.
  */
-export function getNewYearCountdown(now: number) {
+export function getNewYearCountdown(now: number, next = false) {
   const bangkok = new Date(now + BANGKOK_OFFSET);
   const year = bangkok.getUTCFullYear();
-  const isNewYear = bangkok.getUTCMonth() === 0 && bangkok.getUTCDate() === 1;
+  const isNewYear =
+    !next && bangkok.getUTCMonth() === 0 && bangkok.getUTCDate() === 1;
   const target = newYearMidnight(isNewYear ? year : year + 1);
   const remaining = isNewYear
     ? 0

@@ -21,7 +21,9 @@ Yuki's personal site: a short bio, a live Discord profile with what Yuki is doin
 
 Old paths still work: `/dev` and `/developing` go to the Developing tab; `/more`, `/ask`, `/birthday`, `/socials` and `/newyear` (or `/ny`) go to More; `/nt` goes to `/newtab`; `/sitemap` and `/sm.xml` go to `/sitemap.xml`.
 
-English is the default. Pick Thai with the language button in the navbar, or add `#th` (or `#lang=th`) to a link.
+English is the default. Pick Thai with the language button in the navbar, or add `#th` (or `#lang=th`) to a link. `/th/blog` and `/th/blog/<slug>` open the blog in Thai; posts without a translation in the CMS stay in their own language.
+
+Add `next=true` to the New Year page (`/ny?next=true`) to skip the January 1 celebration and count to the following year straight away.
 
 When a Project SEKAI song plays on Spotify, its music video plays behind the page, served by the API.
 

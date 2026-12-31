@@ -122,6 +122,7 @@ export const config = {
     "/docs/:path*",
     "/:lang(en|th)",
     "/:lang(en|th)/:page",
+    "/:lang(en|th)/blog/:slug",
     "/:lang(en|th)/docs",
     "/:lang(en|th)/docs/:path*",
   ],

@@ -12,9 +12,12 @@ const PAGES: Record<string, string> = {
   birthday: "/?tab=more&page=birthday",
   ask: "/?tab=more&page=ask",
   socials: "/?tab=more&page=socials",
+  blog: "/blog",
 };
 
 const PATH = /^\/(en|th)(?:\/([a-z-]*))?\/?$/i;
+/** /th/blog/<slug>: a post in that language. */
+const POST_PATH = /^\/(en|th)(\/blog\/[a-z0-9][a-z0-9-]*)\/?$/i;
 
 /**
  * Where /th, /en/profile, /th/birthday… lead: the page itself, with the
@@ -22,6 +25,8 @@ const PATH = /^\/(en|th)(?:\/([a-z-]*))?\/?$/i;
  * query parameters are kept. Null for anything else (docs have their own).
  */
 export function languageRedirect(pathname: string, search = ""): string | null {
+  const post = pathname.match(POST_PATH);
+  if (post) return `${post[2]}${search}#${post[1].toLowerCase()}`;
   const match = pathname.match(PATH);
   if (!match) return null;
   const language = match[1].toLowerCase() as Language;

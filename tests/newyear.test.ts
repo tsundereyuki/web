@@ -51,3 +51,18 @@ test("More shows New Year from December 1 to January 1 in Bangkok", () => {
   assert.equal(inSeason("2028-01-02T00:00:00+07:00"), false);
   assert.equal(inSeason("2028-07-01T12:00:00+07:00"), false);
 });
+
+test("next=true counts to the following year on January 1", () => {
+  const midnight = Date.parse("2027-01-01T00:00:00+07:00");
+  const day = getNewYearCountdown(midnight, true);
+  assert.equal(day.isNewYear, false);
+  assert.equal(day.year, 2027);
+  assert.equal(day.days, 365);
+  assert.equal(day.target, Date.parse("2028-01-01T00:00:00+07:00"));
+  // Any other day it changes nothing.
+  const other = Date.parse("2026-12-31T21:10:00+07:00");
+  assert.deepEqual(
+    getNewYearCountdown(other, true),
+    getNewYearCountdown(other),
+  );
+});
