@@ -1,0 +1,88 @@
+/*
+ * In the frame's top corners on every page but Home: the Discord profile on
+ * the left, the song on the right. Not on phones (corner-status.tsx). The
+ * outer border wraps in behind each, so they read over any background, and
+ * pages scroll away under them.
+ */
+.corners {
+  --corner-pad: 16px;
+  --corner-radius: var(--notch-radius);
+  position: fixed;
+  /* In front of the outer border, which each corner is a piece of. */
+  z-index: 41;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  left: var(--frame-left);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(2 * var(--corner-radius) + 4px);
+  pointer-events: none;
+}
+.corner {
+  position: relative;
+  flex: none;
+  padding: 10px var(--corner-pad);
+  pointer-events: auto;
+}
+.corner[data-side="right"] {
+  margin-left: auto;
+}
+/* As wide as its title, up to its width on Home; the lyrics fit inside. */
+.song {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 20.7rem;
+  max-width: calc(24.8rem + 2 * var(--corner-pad));
+}
+/* The border's own colour. A pixel over it, so no seam shows between them. */
+.edge {
+  position: absolute;
+  z-index: -1;
+  inset: -1px 0 0 -1px;
+  background: var(--page-background);
+  border-bottom-right-radius: var(--corner-radius);
+  transform-origin: 0 0;
+}
+.corner[data-side="right"] .edge {
+  inset: -1px -1px 0 0;
+  border-radius: 0 0 0 var(--corner-radius);
+  transform-origin: 100% 0;
+}
+/* The frame's rounded corners, moved to where the border now turns. */
+.edge::before,
+.edge::after {
+  content: "";
+  position: absolute;
+  width: var(--corner-radius);
+  height: var(--corner-radius);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--corner-radius) - 0.5px),
+    var(--page-background) var(--corner-radius)
+  );
+}
+.edge::before {
+  top: 1px;
+  left: 100%;
+}
+.edge::after {
+  top: 100%;
+  left: 1px;
+}
+.corner[data-side="right"] .edge::before,
+.corner[data-side="right"] .edge::after {
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--corner-radius) - 0.5px),
+    var(--page-background) var(--corner-radius)
+  );
+}
+.corner[data-side="right"] .edge::before {
+  right: 100%;
+  left: auto;
+}
+.corner[data-side="right"] .edge::after {
+  right: 1px;
+  left: auto;
+}
