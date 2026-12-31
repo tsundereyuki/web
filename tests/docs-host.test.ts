@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NextRequest } from "next/server";
-import { docsHostRedirect, siteHost, siteHref } from "../lib/docs/docs-host";
+import {
+  docsHostRedirect,
+  docsHostScript,
+  siteHost,
+  siteHref,
+} from "../lib/docs/docs-host";
 import { proxy } from "../proxy";
 
 test("only hosts with docs. in front of a domain are docs hosts", () => {
@@ -39,6 +44,24 @@ test("links from the docs to the site leave the docs host", () => {
   const at = (host: string) => ({ host, protocol: "https:" });
   assert.equal(siteHref("/", at("docs.yuki.in.th")), "https://yuki.in.th/");
   assert.equal(siteHref("/?tab=more", at("yuki.in.th")), "/?tab=more");
+});
+
+test("the page is marked before paint on exactly the docs hosts", () => {
+  for (const hostname of [
+    "docs.yuki.in.th",
+    "docs.localhost",
+    "yuki.in.th",
+    "docs.com",
+    "mydocs.example.com",
+    "localhost",
+  ]) {
+    const dataset: Record<string, string> = {};
+    new Function("document", "location", docsHostScript)(
+      { documentElement: { dataset } },
+      { hostname },
+    );
+    assert.equal("docsHost" in dataset, siteHost(hostname) !== null, hostname);
+  }
 });
 
 test("the proxy redirects a docs host's home and doesn't loop on /docs", async () => {
