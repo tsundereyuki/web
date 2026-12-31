@@ -1,26 +1,16 @@
 "use client";
 
-import {
-  BookIcon,
-  CakeIcon,
-  MailIcon,
-  type IconProps,
-  UsersIcon,
-} from "@curet/icons";
 import FitToHeight from "../../components/layout/fit-to-height";
 import { useSiteSettings } from "../../components/settings/site-settings-provider";
 import { rememberDocsReturn } from "../../lib/docs/docs-return";
 import { docsHome } from "../../lib/i18n/i18n";
 import { MORE_PAGES, MORE_HREF, morePageHref } from "../../lib/more-pages";
-import MoreCard from "./more-card";
+import MoreTile from "./more-tile";
+import { AskArt, CakeArt, DocsArt, SocialsArt } from "./tile-art";
 
-const MailSolidIcon = (props: IconProps) => (
-  <MailIcon variant="solid" {...props} />
-);
+const ART = { birthday: <CakeArt />, ask: <AskArt />, socials: <SocialsArt /> };
 
-const ICONS = { birthday: CakeIcon, ask: MailSolidIcon, socials: UsersIcon };
-
-/** /more: the site's other pages, plus the docs. */
+/** /more: the site's other pages, plus the docs, as a grid of tiles. */
 export default function MoreHub() {
   const { language, t } = useSiteSettings();
   return (
@@ -28,45 +18,27 @@ export default function MoreHub() {
       className="flex min-h-0 w-full flex-1 flex-col justify-center"
       contentClassName="flex w-full flex-col items-center"
     >
-      <header
-        // Same width as the cards, so the heading lines up with their left edge.
-        className="vt-text mb-8 w-full max-w-sm shrink-0 text-left"
-        style={{ viewTransitionName: "page-header" }}
-      >
-        <h1
-          id="more-title"
-          className="text-3xl font-medium tracking-tight text-balance"
-        >
-          {t("More", "เพิ่มเติม")}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
-          {t(
-            "My birthday, a question box, my socials, and the docs.",
-            "วันเกิดของเรา กล่องคำถาม โซเชียล และเอกสาร",
-          )}
-        </p>
-      </header>
+      <h1 id="more-title" className="sr-only">
+        {t("More", "เพิ่มเติม")}
+      </h1>
       <nav
         aria-labelledby="more-title"
-        className="grid w-full max-w-sm grid-cols-1 gap-3"
+        className="grid w-full max-w-lg grid-cols-2 gap-2"
       >
         {MORE_PAGES.map((page) => (
-          <MoreCard
+          <MoreTile
             key={page.id}
             href={morePageHref(page.id)}
-            icon={ICONS[page.id]}
+            art={ART[page.id]}
             title={t(page.name.en, page.name.th)}
-            description={t(page.description.en, page.description.th)}
+            description={t(page.tile.en, page.tile.th)}
           />
         ))}
-        <MoreCard
+        <MoreTile
           href={docsHome(language)}
-          icon={BookIcon}
+          art={<DocsArt />}
           title={t("Docs", "เอกสาร")}
-          description={t(
-            "How this site is built, and its API.",
-            "วิธีสร้างเว็บนี้ และ API ของเว็บ",
-          )}
+          description={t("Guides & the API", "คู่มือ และ API")}
           onClick={() => rememberDocsReturn(MORE_HREF)}
         />
       </nav>
