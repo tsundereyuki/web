@@ -37,7 +37,7 @@ export default function RedirectScreen({
         role={destination ? "status" : undefined}
       >
         <CardHeader>
-          <span className="mb-2 grid size-9 place-items-center rounded-lg border bg-muted text-muted-foreground">
+          <span className="mb-2 grid size-9 place-items-center rounded-lg border bg-foreground/10 text-muted-foreground">
             <ArrowUpRightIcon size={16} aria-hidden="true" />
           </span>
           <p className="text-2xs font-medium tracking-[0.16em] text-muted-foreground lowercase">

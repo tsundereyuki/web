@@ -31,6 +31,11 @@
     color 150ms ease;
 }
 
+/* On a docs. address the docs are the site (docsHostScript). */
+[data-docs-host] .docs-back-button {
+  display: none;
+}
+
 .docs-back-button:hover {
   background: var(--color-fd-accent);
   color: var(--color-fd-accent-foreground);

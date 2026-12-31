@@ -172,8 +172,7 @@ export default function AskForm({
   if (embedded) return fields;
 
   return (
-    // The page heading above already says what this is, so the card holds
-    // just the form.
+    // The field's label says what this is, so the card holds just the form.
     <Card>{fields}</Card>
   );
 }

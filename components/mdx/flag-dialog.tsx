@@ -11,7 +11,6 @@ import { useTagPopover } from "./tag-popover";
 import styles from "./flag-dialog.module.css";
 import { gradientFor, IDENTITIES, type Identity } from "./identities";
 import { borderStyle } from "./dialog-border";
-import borderStyles from "./dialog-border.module.css";
 
 type Text = { en: string; th: string };
 
@@ -65,7 +64,7 @@ export default function FlagDialog({
             popover={popover}
             trigger={trigger}
             origin={origin}
-            className={`${styles.content} ${borderStyles.animatedBorder}`}
+            className={styles.content}
             overlayClassName={styles.overlay}
             style={borderStyle(
               gradientFor(IDENTITIES[identity].stripes).split(", "),

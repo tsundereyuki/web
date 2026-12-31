@@ -4,6 +4,7 @@ import {
   type NextRequest,
 } from "next/server";
 import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
+import { docsHostRedirect } from "./lib/docs/docs-host";
 import { i18n } from "./lib/i18n/i18n";
 import { languageRedirect } from "./lib/i18n/language-paths";
 import { htmlToMarkdown, prefersMarkdown, readHtml } from "./lib/markdown";
@@ -22,6 +23,14 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
       ((await docsI18n(request, event ?? ({} as NextFetchEvent))) as
         Response | null | undefined) ?? NextResponse.next()
     );
+
+  // docs.yuki.in.th (docs. in front of any domain) opens the docs.
+  const docs = docsHostRedirect(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+  );
+  if (docs) return NextResponse.redirect(new URL(docs, request.url));
 
   // /th, /en/profile, /th/birthday…: the page, in that language.
   const localized = languageRedirect(

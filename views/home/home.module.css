@@ -15,7 +15,7 @@
 .hero {
   position: relative;
   /* Wide enough that the first bio line holds both identities. */
-  width: min(640px, 100%);
+  width: min(44.2rem, 100%);
   margin-inline: 0;
   padding: 8px 24px;
 }
@@ -73,8 +73,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  flex: 0 0 32px;
-  height: 32px;
+  flex: 0 0 2.2rem;
+  /* Also as a width: Safari leaves a flex-basis out of max-content sizes. */
+  width: 2.2rem;
+  height: 2.2rem;
   border-radius: 50%;
   background: var(--surface-raised);
 }
@@ -143,6 +145,7 @@
   padding: 1px 5px;
   border-radius: 6px;
   background: rgb(255 255 255 / 7%);
+  backdrop-filter: var(--glass-blur);
   text-decoration: none;
   /* Each one stays whole: it moves to the next line rather than splitting. */
   white-space: nowrap;
@@ -198,6 +201,7 @@
   padding: 0 5px 0 3px;
   border-radius: 5px;
   background: color-mix(in srgb, var(--text) 12%, transparent);
+  backdrop-filter: var(--glass-blur);
   color: var(--text);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -210,6 +214,10 @@
   height: 14px;
 }
 
+/* The copy from the page's corner is flying in; this one shows once it lands. */
+:global(html[data-status-flying]) .status {
+  visibility: hidden;
+}
 .status {
   display: flex;
   flex-wrap: nowrap;
@@ -304,21 +312,6 @@
   .hero {
     padding-inline: 16px;
   }
-  /* Phones: the home text runs 2px under the site's scale, so it isn't cramped. */
-  .identity h1 {
-    font-size: calc(var(--text-2xl) - 2px);
-    line-height: calc(var(--text-2xl--line-height) - 2px);
-  }
-  .bio p {
-    font-size: calc(var(--text-base) - 2px);
-    line-height: calc(var(--text-base--line-height) - 2px);
-  }
-  .profile {
-    font-size: calc(var(--text-xs) - 2px);
-  }
-  .profileText strong {
-    font-size: calc(var(--text-base) - 2px);
-  }
   /* Top right inside the frame, level with Spotify on the left. */
   .discord {
     order: 2;
@@ -331,20 +324,20 @@
   }
   .activity {
     flex-direction: row-reverse;
-    font-size: calc(var(--text-xs) - 2px);
+    font-size: var(--text-xs);
     text-align: right;
   }
-  .profile {
+  .status .profile {
     /* The avatar sits on the outer edge, with the name right-aligned beside
        it. */
     flex-direction: row-reverse;
-    height: 32px;
+    height: 2.2rem;
     text-align: right;
     /* As wide as the name needs (it never shrinks or truncates: Safari sizes
        a shrinkable name by its smallest width and squeezes it away). The
        song takes what is left of the row. */
   }
-  .nameRow {
+  .status .nameRow {
     justify-content: flex-end;
   }
   /* Phones: the profile and what's playing share one row pinned to the

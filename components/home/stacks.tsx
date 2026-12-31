@@ -2,7 +2,6 @@
 
 import { cloneElement, memo, type ReactElement } from "react";
 import Image from "next/image";
-import { LayersIcon } from "@curet/icons";
 import { NextjsLogo } from "@/components/logos/nextjs";
 import { AstroLogo } from "@/components/logos/astro";
 import { ReactLogo } from "@/components/logos/react";
@@ -12,6 +11,7 @@ import { BunLogo } from "@/components/logos/bun";
 import { PythonLogo } from "@/components/logos/python";
 import { CloudflareLogo } from "@/components/logos/cloudflare";
 import { VercelLogo } from "@/components/logos/vercel";
+import Group from "../../views/developing/group";
 import { useSiteSettings } from "../settings/site-settings-provider";
 // Logos with light and dark versions get an explicit dark mode (one SVG) rather
 // than "auto" (both, swapped by the dark: variant). With "auto", the docs'
@@ -158,16 +158,9 @@ const tools: Tool[] = [
 function Stacks() {
   const { t } = useSiteSettings();
   return (
-    <section id="developer" aria-labelledby="stacks-title">
-      <h2
-        id="stacks-title"
-        className="mb-3 flex items-center gap-1.5 text-sm font-medium"
-      >
-        <LayersIcon size={14} strokeWidth={1.75} aria-hidden="true" />
-        {t("Most used stack", "สแต็กที่ใช้บ่อย")}
-      </h2>
+    <Group id="developer" title={t("Most used stack", "สแต็กที่ใช้บ่อย")}>
       <ul
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap gap-2 p-3.5"
         aria-label={t("My technology stack", "เทคโนโลยีที่เราใช้")}
       >
         {tools.map((tool) => (
@@ -176,7 +169,7 @@ function Stacks() {
               href={tool.href}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-8 items-center gap-2 rounded-lg border bg-card px-2.5 text-xs text-foreground no-underline transition-colors hover:bg-muted"
+              className="inline-flex h-8 items-center gap-2 rounded-lg border bg-foreground/5 px-2.5 text-xs text-foreground no-underline transition-colors hover:bg-foreground/10"
             >
               <span
                 className="grid size-4 place-items-center [&>img]:size-4 [&>svg]:size-4"
@@ -192,7 +185,7 @@ function Stacks() {
           </li>
         ))}
       </ul>
-    </section>
+    </Group>
   );
 }
 export default memo(Stacks);

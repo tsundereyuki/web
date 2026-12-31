@@ -10,11 +10,11 @@ import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "../lib/og/resolver";
 import { agentMetaTags } from "../lib/agent-discovery";
 import { bootScript, THEME_COLOR } from "../lib/theme/theme";
+import { docsHostScript } from "../lib/docs/docs-host";
 import { OG_IMAGE } from "../lib/og/metadata";
 import { prefetchDNS, preconnect, preload } from "react-dom";
 import { API_ORIGIN } from "../lib/api-origin";
 import Scrollbar from "../components/layout/scrollbar";
-import SoundEffects from "../components/layout/sound-effects";
 import InlineScript from "../components/layout/inline-script";
 import { backgroundPreloadScript } from "../lib/theme/backgrounds";
 import { thaiFontPreloadScript } from "../lib/i18n/thai-font";
@@ -117,6 +117,7 @@ export default function RootLayout({
     >
       <head>
         <InlineScript html={bootScript} />
+        <InlineScript html={docsHostScript} />
         <InlineScript html={thaiFontScript} />
         <InlineScript html={backgroundPreloadScript} />
       </head>
@@ -125,8 +126,6 @@ export default function RootLayout({
         <RouteShell>{children}</RouteShell>
         {/* The page's own scrollbar; the browser's is hidden (globals.css). */}
         <Scrollbar />
-        {/* Click and page-change sounds (React Bits' Sound Lab). */}
-        <SoundEffects />
         <DeferredAnalytics />
         {/* Analytics per live domain, served through this origin's /hub rewrite. */}
         <Script id="hub-analytics" strategy="lazyOnload">

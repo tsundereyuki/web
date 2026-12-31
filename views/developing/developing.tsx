@@ -1,20 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Stacks from "../../components/home/stacks";
 import {
   ContributionGraph,
+  GitHubStats,
+  Languages,
   SelectedProjects,
 } from "../../components/status/github-showcase";
 import WidgetPreloads from "../../components/status/widget-preloads";
-import FitToHeight from "../../components/layout/fit-to-height";
 import {
   readWidgetSnapshot,
   requestWidget,
 } from "../../lib/github/widget-request";
 import { useSiteSettings } from "../../components/settings/site-settings-provider";
+import { normalizeProfile } from "../../lib/github/github";
+import ProfileCard from "./profile-card";
 
-type GitHubPayload = { repos: unknown; contributions: unknown };
+type GitHubPayload = {
+  profile?: unknown;
+  repos: unknown;
+  languages?: unknown;
+  contributions: unknown;
+};
 
 export default function Developing() {
   const { t } = useSiteSettings();
@@ -58,53 +66,43 @@ export default function Developing() {
     };
   }, [loadGitHub]);
 
+  const profile = useMemo(
+    () => normalizeProfile(github.profile),
+    [github.profile],
+  );
+
+  // The GitHub profile and its numbers, with the stack and projects to its
+  // right, or below it on phones. Centred in the frame when it all fits.
   return (
     <main
-      className="mx-auto flex h-full w-[min(1100px,calc(100%-40px))] flex-col"
+      data-wide
+      className="mx-auto flex min-h-[calc(100svh-var(--header-space)-var(--footer-space))] w-[min(69rem,calc(100%-32px))] flex-col justify-center pb-8 md:pb-0"
       aria-label={t("Developing", "งานพัฒนา")}
-      data-no-scroll
     >
-      {/*
-        The page doesn't scroll: everything shrinks to fit the viewport instead,
-        centred in the frame like the other pages.
-      */}
-      <FitToHeight
-        className="flex min-h-0 w-full flex-1 flex-col justify-center"
-        contentClassName="w-full"
-      >
-        <header
-          className="vt-text mb-6 max-w-xl"
-          style={{ viewTransitionName: "page-header" }}
-        >
-          <h1 className="text-3xl font-medium tracking-tight">
-            {t("Developing", "งานพัฒนา")}
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {t(
-              "Discord bots, websites, and the tools I use to bring ideas to life.",
-              "บอท Discord เว็บไซต์ และเครื่องมือที่เราใช้สร้างไอเดียให้เป็นจริง",
-            )}
-          </p>
-        </header>
-        <WidgetPreloads />
-        {/*
-          Two columns on desktop: a compact contribution graph with the stack
-          under it, and the projects beside them. The graph's squares follow its
-          width, so half the page keeps it from towering over everything.
-          grid-cols-1 keeps the phone column at the page's width: long project
-          descriptions are cut short instead of pushing the cards off screen.
-        */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-start">
-          <div className="grid min-w-0 grid-cols-1 gap-6">
-            <ContributionGraph
+      <WidgetPreloads />
+      <h1 className="sr-only">{t("Developing", "งานพัฒนา")}</h1>
+      <div className="grid grid-cols-1 md:grid-cols-2 md:items-start md:gap-6">
+        <div className="min-w-0">
+          <div className="grid grid-cols-1 gap-2.5">
+            <ProfileCard profile={profile} />
+            <GitHubStats
+              profile={profile}
+              repos={github.repos}
               contributions={github.contributions}
-              loading={githubLoading}
             />
-            <Stacks />
           </div>
+          <ContributionGraph
+            contributions={github.contributions}
+            loading={githubLoading}
+          />
+          <Languages languages={github.languages} />
+        </div>
+        {/* Its first title lines up with the top of the profile. */}
+        <div className="min-w-0 md:[&>section:first-child>div:first-child]:pt-0">
+          <Stacks />
           <SelectedProjects repos={github.repos} loading={githubLoading} />
         </div>
-      </FitToHeight>
+      </div>
     </main>
   );
 }

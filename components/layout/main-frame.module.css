@@ -34,6 +34,44 @@
   --notch-radius: clamp(13px, 0.5vw + 12px, 22px);
   /* The notch's height above the frame's bottom edge (navbar included). */
   --notch-height: 41px;
+  /*
+   * Text, spacing and page widths follow the screen together: 14.5px (the
+   * site's body size) on tablets and laptops, up to 20px on large monitors,
+   * less on phones (below) and on short screens, such as a tablet on its side
+   * under Safari's toolbar. 1280px → 14.5, 1920×1080 → 16.25, 2560×1440 → 18.
+   */
+  font-size: clamp(
+    13px,
+    min(1.85svh, max(14.5px, 11px + min(0.2734vw, 0.4861vh))),
+    20px
+  );
+  /* type-scale.css's sizes, as multiples of that. */
+  --text-2xs: 0.7931rem;
+  --text-2xs--line-height: 1.1724rem;
+  --text-xs: 0.8621rem;
+  --text-xs--line-height: 1.1724rem;
+  --text-sm: 0.931rem;
+  --text-sm--line-height: 1.4483rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5862rem;
+  --text-lg: 1.1379rem;
+  --text-lg--line-height: 1.7241rem;
+  --text-xl: 1.2759rem;
+  --text-xl--line-height: 1.8621rem;
+  --text-2xl: 1.5517rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.8276rem;
+  --text-3xl--line-height: 2.2759rem;
+  --text-4xl: 2.2414rem;
+  --text-4xl--line-height: 2.6897rem;
+  --text-5xl: 2.7931rem;
+  --text-5xl--line-height: 3.1034rem;
+}
+/* Phones, either way up: 12px on the narrowest, 13px from 400px. */
+@media (max-width: 767px), (max-height: 499px) {
+  :global(html:has([data-main-frame])) {
+    font-size: clamp(12px, 3.25vw, 13px);
+  }
 }
 .frame {
   position: fixed;
@@ -275,14 +313,18 @@
 .songProgress {
   position: absolute;
   top: 0;
-  right: var(--frame-radius);
-  left: var(--frame-radius);
+  /* Between the corners' widgets where there are any (corner-status.tsx). */
+  right: calc(var(--corner-right, 0px) + var(--frame-radius));
+  left: calc(var(--corner-left, 0px) + var(--frame-radius));
   height: 2px;
   background: var(--song-accent);
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left;
-  transition: opacity 800ms ease;
+  transition:
+    opacity 800ms ease,
+    left 560ms cubic-bezier(0.32, 0.72, 0, 1),
+    right 560ms cubic-bezier(0.32, 0.72, 0, 1);
   pointer-events: none;
 }
 .songProgress[data-playing] {

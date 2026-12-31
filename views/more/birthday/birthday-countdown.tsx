@@ -136,39 +136,13 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
   return (
     <div className="flex w-full flex-col items-center gap-6">
       {celebrating ? <ConfettiBurst /> : null}
-      <header
-        // Same width as the wish box, so the heading lines up with its left edge.
-        className="vt-text w-full max-w-xl shrink-0 text-left"
-        style={{ viewTransitionName: "page-header" }}
-      >
-        <h1
-          id="birthday-title"
-          className="text-3xl font-medium tracking-tight text-balance"
-          aria-live="polite"
-        >
-          {countdown?.isBirthday
-            ? t("Happy birthday", "สุขสันต์วันเกิด")
-            : t("Until the next birthday", "นับถอยหลังถึงวันเกิด")}
-        </h1>
-        <p
-          className="mt-2 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground"
-          aria-live="polite"
-        >
-          {countdown
-            ? countdown.isBirthday
-              ? t(
-                  `${countdown.age} years of small moments. Another year starts today.`,
-                  `${countdown.age} ปีของช่วงเวลาเล็ก ๆ อีกปีเริ่มต้นวันนี้`,
-                )
-              : t(
-                  `Counting down to year ${countdown.age}.`,
-                  `นับถอยหลังสู่ปีที่ ${countdown.age}`,
-                )
-            : t("The next year is on its way.", "ปีถัดไปกำลังจะมาถึง")}
-        </p>
-      </header>
+      <h1 id="birthday-title" className="sr-only" aria-live="polite">
+        {countdown?.isBirthday
+          ? t("Happy birthday", "สุขสันต์วันเกิด")
+          : t("Until the next birthday", "นับถอยหลังถึงวันเกิด")}
+      </h1>
       {/*
-        One centred column: the countdown sits open under the heading as the
+        One centred column: the countdown sits open at the top as the
         page's centrepiece, and the wish box follows at the same width.
       */}
       <div className="flex min-h-0 w-full max-w-xl shrink-0 flex-col gap-8">
@@ -182,7 +156,7 @@ export default function BirthdayCountdown({ wishes }: { wishes?: ReactNode }) {
           // A grid of equal columns (the widest label sets the width) with the
           // colons in narrow columns between them, so the numbers sit evenly
           // spaced however wide their labels are.
-          className="mx-auto grid w-fit max-w-full items-center gap-x-1 gap-y-2 sm:gap-x-2"
+          className="mx-auto grid w-fit max-w-full items-center gap-x-0 gap-y-2 min-[440px]:gap-x-1 sm:gap-x-2"
           style={{
             gridTemplateColumns: units
               .map(() => "minmax(0, 1fr)")

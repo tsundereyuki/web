@@ -192,11 +192,14 @@ export default function SpotifyWidget({
   spotify,
   error,
   compact = false,
+  corner = false,
   syncedAt = 0,
 }: {
   spotify: SpotifyView;
   error?: string | null;
   compact?: boolean;
+  /** In a page's top right corner, with smaller lyrics (corner-status.tsx). */
+  corner?: boolean;
   syncedAt?: number;
 }) {
   const { t } = useSiteSettings();
@@ -282,60 +285,8 @@ export default function SpotifyWidget({
     !lyrics?.instrumental &&
     lines.length > 0;
 
-  return (
-    <section
-      className={`${styles.card} ${compact ? styles.compact : ""} normal-case`}
-      aria-labelledby="spotify-widget-title"
-    >
-      <div className={styles.track}>
-        <div className={styles.copy}>
-          <h2
-            // Re-mounted per song, so a new title fades in (see .copy h2).
-            key={spotify.isPlaying ? `${title}\u0000${artist}` : "idle"}
-            id="spotify-widget-title"
-            className={title.length > 45 ? styles.longTitle : undefined}
-            title={spotify.isPlaying ? `${title} — ${artist}` : title}
-          >
-            {spotify.isPlaying ? (
-              <>
-                <a
-                  className={styles.songTitle}
-                  href={spotifyPageUrl(spotify.url, `${title} ${artist}`)}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={title}
-                  aria-label={t(
-                    `Open ${title} on Spotify (opens in a new tab)`,
-                    `เปิด ${title} บน Spotify (แท็บใหม่)`,
-                  )}
-                >
-                  {title}
-                </a>{" "}
-                <span className={styles.artist}>
-                  {t("by", "โดย")}{" "}
-                  <a
-                    href={spotifyPageUrl(spotify.primaryArtistUrl, artist)}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={artist}
-                    aria-label={t(
-                      `Open ${artist} on Spotify (opens in a new tab)`,
-                      `เปิด ${artist} บน Spotify (แท็บใหม่)`,
-                    )}
-                  >
-                    {artist}
-                  </a>
-                </span>
-              </>
-            ) : (
-              title
-            )}
-          </h2>
-        </div>
-        <div className={styles.artwork}>
-          <SpotifyArtwork src={spotify.artwork} />
-        </div>
-      </div>
+  const preview = (
+    <>
       {showLyrics && gap && (
         <div className={styles.preview} key={`gap-${gap.nextIndex}`}>
           {before && (
@@ -380,6 +331,73 @@ export default function SpotifyWidget({
             />
           ))}
         </div>
+      )}
+    </>
+  );
+
+  return (
+    <section
+      className={`${styles.card} ${compact ? styles.compact : ""} normal-case`}
+      data-corner={corner || undefined}
+      aria-labelledby="spotify-widget-title"
+    >
+      <div className={styles.track}>
+        <div className={styles.copy} data-morph="song-copy" data-morph-fit>
+          <h2
+            // Re-mounted per song, so a new title fades in (see .copy h2).
+            key={spotify.isPlaying ? `${title}\u0000${artist}` : "idle"}
+            id="spotify-widget-title"
+            className={title.length > 45 ? styles.longTitle : undefined}
+            title={spotify.isPlaying ? `${title} — ${artist}` : title}
+          >
+            {spotify.isPlaying ? (
+              <>
+                <a
+                  className={styles.songTitle}
+                  data-morph-fit-to
+                  href={spotifyPageUrl(spotify.url, `${title} ${artist}`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={title}
+                  aria-label={t(
+                    `Open ${title} on Spotify (opens in a new tab)`,
+                    `เปิด ${title} บน Spotify (แท็บใหม่)`,
+                  )}
+                >
+                  {title}
+                </a>{" "}
+                <span className={styles.artist} data-morph-fit-to>
+                  {t("by", "โดย")}{" "}
+                  <a
+                    href={spotifyPageUrl(spotify.primaryArtistUrl, artist)}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={artist}
+                    aria-label={t(
+                      `Open ${artist} on Spotify (opens in a new tab)`,
+                      `เปิด ${artist} บน Spotify (แท็บใหม่)`,
+                    )}
+                  >
+                    {artist}
+                  </a>
+                </span>
+              </>
+            ) : (
+              title
+            )}
+          </h2>
+        </div>
+        <div className={styles.artwork} data-morph="song-cover">
+          <SpotifyArtwork src={spotify.artwork} />
+        </div>
+      </div>
+      {corner ? (
+        // Opens and closes with the lyrics, and the border around it.
+        <div className={styles.room} data-open={showLyrics || undefined}>
+          <div>{preview}</div>
+        </div>
+      ) : (
+        preview
       )}
       {error && (
         <p className={styles.error} role="status">

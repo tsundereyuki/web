@@ -46,13 +46,15 @@
 .prose code {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.9em;
-  background: var(--muted);
+  background: rgb(255 255 255 / 10%);
   border-radius: 0.35em;
   padding: 0.1em 0.35em;
 }
 .prose pre {
   overflow-x: auto;
-  background: var(--muted);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1em;
 }

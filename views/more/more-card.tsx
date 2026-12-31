@@ -10,7 +10,7 @@ import Link from "../../components/layout/intent-link";
 type Icon = ComponentType<any>;
 
 const CARD =
-  "group flex items-center gap-3 rounded-xl border bg-card/60 p-4 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "group flex items-center gap-3 rounded-xl border glass p-4 transition-colors hover:bg-(--glass-hover) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /**
  * One row on the More page: an icon, a name and a line about it. Site pages
@@ -43,7 +43,7 @@ export default function MoreCard({
         className={
           color
             ? "grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--card-brand)_16%,transparent)] text-(--card-brand)"
-            : "grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-foreground"
+            : "grid size-9 shrink-0 place-items-center rounded-lg bg-foreground/10 text-foreground"
         }
         style={color ? ({ "--card-brand": color } as CSSProperties) : undefined}
       >

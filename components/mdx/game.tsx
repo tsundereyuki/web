@@ -12,7 +12,6 @@ import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
 import { useTagPopover } from "./tag-popover";
 import styles from "./game.module.css";
 import { borderStyle, colorsAround } from "./dialog-border";
-import borderStyles from "./dialog-border.module.css";
 
 type Text = { en: string; th: string };
 
@@ -190,7 +189,7 @@ export default function Game({
             popover={popover}
             trigger={trigger}
             origin={origin}
-            className={`${styles.content} ${borderStyles.animatedBorder}`}
+            className={styles.content}
             overlayClassName={styles.overlay}
             style={borderStyle(border)}
             width={340}
