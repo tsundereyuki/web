@@ -11,6 +11,7 @@ import type * as PageTree from "fumadocs-core/page-tree";
 import { BrandGithubIcon } from "@curet/icons";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import DocsBackButton from "./docs-back-button";
+import { siteHref } from "@/lib/docs/docs-host";
 import { resolveDocsReturn } from "@/lib/docs/docs-return";
 import { docsHome } from "@/lib/i18n/i18n";
 import { rememberLanguage } from "@/components/settings/site-settings-provider";
@@ -32,7 +33,16 @@ export default function DocsShell({
   // The server snapshot keeps hydration on "/" until the browser value is known.
   const backHref = useSyncExternalStore(
     noopSubscribe,
-    () => resolveDocsReturn(document.referrer, window.location.origin, "/"),
+    () =>
+      siteHref(
+        resolveDocsReturn(document.referrer, window.location.origin, "/"),
+        window.location,
+      ),
+    () => "/",
+  );
+  const homeHref = useSyncExternalStore(
+    noopSubscribe,
+    () => siteHref("/", window.location),
     () => "/",
   );
 
@@ -70,8 +80,18 @@ export default function DocsShell({
         tree={tree}
         nav={{ title: "Rynnie / Docs", url: docsHome(lang) }}
         links={[
-          { text: th ? "← กลับ" : "← Back", url: backHref, on: "nav" },
-          { text: th ? "เว็บไซต์" : "Website", url: "/", on: "nav" },
+          {
+            text: th ? "← กลับ" : "← Back",
+            url: backHref,
+            external: false,
+            on: "nav",
+          },
+          {
+            text: th ? "เว็บไซต์" : "Website",
+            url: homeHref,
+            external: false,
+            on: "nav",
+          },
           // An icon link: the Docs layout puts these at the bottom of the
           // sidebar.
           {
