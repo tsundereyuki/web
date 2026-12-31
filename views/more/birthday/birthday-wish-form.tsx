@@ -71,7 +71,7 @@ export default function BirthdayWishForm() {
         <CardContent className="flex flex-1">
           <div
             role="status"
-            className="flex flex-1 items-center gap-3 rounded-lg bg-muted/60 px-4 py-4 text-sm text-pretty text-muted-foreground"
+            className="flex flex-1 items-center gap-3 rounded-lg bg-foreground/5 px-4 py-4 text-sm text-pretty text-muted-foreground"
           >
             <LockIcon size={18} strokeWidth={1.75} aria-hidden="true" />
             {date
