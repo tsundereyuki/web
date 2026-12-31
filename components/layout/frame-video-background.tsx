@@ -29,7 +29,8 @@ let lastData: unknown;
 let lastKey = "";
 function trackKey(): string {
   const { data } = spotifyStream.getSnapshot();
-  if (data !== lastData) {
+  // Nothing received yet, e.g. just back from the docs: still the same song.
+  if (data && data !== lastData) {
     lastData = data;
     const view = normalizeSpotify(data);
     const version =
@@ -51,7 +52,12 @@ const empty = () => "";
  * selection (/v3/usebg) is fetched at once; the rest waits until 0.1s after load; until a video is actually playing, the frame's own
  * gradient stays as it is.
  */
-export default function FrameVideoBackground() {
+export default function FrameVideoBackground({
+  parked = false,
+}: {
+  /** Hidden for now: hold the video where it is, and look nothing up. */
+  parked?: boolean;
+}) {
   const [started, setStarted] = useState(false);
   useEffect(() => {
     // On Data Saver or a slow link the music video, the page's largest
@@ -74,7 +80,7 @@ export default function FrameVideoBackground() {
 
   // Reuses the existing Spotify socket; only subscribed after the delay.
   const key = useSyncExternalStore(
-    started ? spotifyStream.subscribe : noop,
+    started && !parked ? spotifyStream.subscribe : noop,
     started ? trackKey : empty,
     empty,
   );
@@ -136,7 +142,7 @@ export default function FrameVideoBackground() {
   const missing = Boolean(key) && !target;
   const rechecks = useRef({ key: "", count: 0 });
   useEffect(() => {
-    if (!missing) return;
+    if (!missing || parked) return;
     if (rechecks.current.key !== key) rechecks.current = { key, count: 0 };
     const timer = window.setInterval(() => {
       if (document.hidden) return;
@@ -146,7 +152,7 @@ export default function FrameVideoBackground() {
       setRecheck((value) => value + 1);
     }, RECHECK_MS);
     return () => window.clearInterval(timer);
-  }, [missing, key]);
+  }, [missing, parked, key]);
 
   // The video on screen and the one fading out after it, so changes cross-fade.
   const [shown, setShown] = useState("");
@@ -175,6 +181,7 @@ export default function FrameVideoBackground() {
           key={leaving}
           src={leaving}
           leaving
+          parked={parked}
           onGone={() => setLeaving("")}
           onFail={() => setLeaving("")}
         />
@@ -183,6 +190,7 @@ export default function FrameVideoBackground() {
         <MusicVideo
           key={shown}
           src={shown}
+          parked={parked}
           onPlaying={() => setPlaying(shown)}
           onStopped={() =>
             setPlaying((current) => (current === shown ? "" : current))
@@ -286,6 +294,7 @@ function resumeAt(src: string, offset: number) {
 function MusicVideo({
   src,
   leaving = false,
+  parked,
   onFail,
   onGone,
   onPlaying,
@@ -293,6 +302,7 @@ function MusicVideo({
 }: {
   src: string;
   leaving?: boolean;
+  parked: boolean;
   onFail: () => void;
   onGone?: () => void;
   onPlaying?: () => void;
@@ -304,6 +314,7 @@ function MusicVideo({
   const gone = useRef(onGone);
   const stopped = useRef(onStopped);
   const errorHandler = useRef(() => fail.current());
+  const held = useRef(false);
   useEffect(() => {
     // Browsers pause or interrupt media in hidden tabs; that is not a failure.
     fail.current = () => {
@@ -356,7 +367,7 @@ function MusicVideo({
     // play button over a paused one, e.g. after a blocked play() or a reload),
     // until 'playing' shows it once more. A leaving video just fades out.
     const hide = () => {
-      if (leaving || (video.ended && offset)) return;
+      if (held.current || leaving || (video.ended && offset)) return;
       setVisible(false);
       stopped.current?.();
     };
@@ -398,6 +409,7 @@ function MusicVideo({
       if (video && video.paused && video.getAttribute("src")) play();
     }
     const play = () => {
+      if (held.current) return;
       video.muted = true;
       video.play().then(stopWaiting, (error: unknown) => {
         if ((error as Error)?.name === "AbortError") return;
@@ -423,7 +435,7 @@ function MusicVideo({
       Boolean(video.error) ||
       video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE;
     const resume = () => {
-      if (document.hidden || !video.getAttribute("src")) return;
+      if (held.current || document.hidden || !video.getAttribute("src")) return;
       returnedAt = performance.now();
       if (broken()) reload();
       else if (video.paused) play();
@@ -436,7 +448,7 @@ function MusicVideo({
     let lastTime = -1;
     let stuckFor = 0;
     const watch = window.setInterval(() => {
-      if (document.hidden || !video.getAttribute("src")) return;
+      if (held.current || document.hidden || !video.getAttribute("src")) return;
       if (video.paused) return play();
       const moving = video.currentTime !== lastTime;
       lastTime = video.currentTime;
@@ -484,6 +496,14 @@ function MusicVideo({
       video.load();
     };
   }, [src, leaving]);
+  // Held where it is while parked. After the effect above, which starts it.
+  useEffect(() => {
+    const wasHeld = held.current;
+    held.current = parked;
+    if (parked) ref.current?.pause();
+    // Blocked or interrupted: the watch above tries again.
+    else if (wasHeld) ref.current?.play().catch(() => {});
+  }, [parked]);
   return (
     <video
       ref={ref}

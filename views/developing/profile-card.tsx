@@ -18,7 +18,7 @@ export default function ProfileCard({
       className={`${glassCard} p-3.5 pt-4 text-center`}
       aria-label={t("GitHub profile", "โปรไฟล์ GitHub")}
     >
-      <div className="mx-auto size-18 overflow-hidden rounded-full bg-muted">
+      <div className="mx-auto size-18 overflow-hidden rounded-full bg-muted [@media(max-height:420px)]:hidden">
         {profile?.avatar ? (
           <Image
             src={profile.avatar}
