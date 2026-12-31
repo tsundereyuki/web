@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { SnowLedge } from "../../lib/theme/snow-ledge";
+import { findSurfaces, type Surface } from "../../lib/theme/snow-surfaces";
 import { CELL, Snowdrift, type Ground } from "../../lib/theme/snowdrift";
 import styles from "../layout/main-frame.module.css";
 
@@ -19,6 +21,12 @@ const MOUSE_REACH = 4;
 const TOUCH_REACH = 18;
 /** Snow shallower than this isn't worth breaking, or it would never build. */
 const DUSTING = 3;
+/** How often to look for new buttons and cards to snow on, in ms. */
+const SURFACE_SCAN = 600;
+/** How many of the flakes meeting a surface land; the rest fall in front. */
+const LANDING = 0.65;
+/** How far to each side the pointer brushes snow off a surface. */
+const BRUSH_REACH = 14;
 
 type Flake = {
   x: number;
@@ -28,6 +36,13 @@ type Flake = {
   sway: number;
   phase: number;
   alpha: number;
+};
+/** A button or card with snow on it, and where it is in the frame now. */
+type Ledge = Surface & {
+  snow: SnowLedge;
+  x: number;
+  y: number;
+  showing: boolean;
 };
 type Chunk = { x: number; y: number; vx: number; vy: number; radius: number };
 /** One end of a break, running outward from where the snow was touched. */
@@ -63,9 +78,14 @@ function snowPattern(context: CanvasRenderingContext2D) {
  * clumps that fall back onto the snow, and then it builds up again. Using
  * the navbar leaves it alone.
  *
+ * Flakes also land on the page's buttons, cards and pictures
+ * (lib/snow-surfaces.ts), leaving a thin layer that moves with them and that
+ * the pointer brushes off.
+ *
  * The notch is the element marked data-snow-ledge (bottom-navigation.tsx). It
  * is measured every frame, as it moves while the names and settings open.
- * With reduced motion, the snow is drawn settled and nothing moves.
+ * With reduced motion, the snow is drawn settled at the bottom only,
+ * and nothing moves.
  */
 export default function SnowCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -80,6 +100,10 @@ export default function SnowCanvas() {
     let flakes: Flake[] = [];
     let chunks: Chunk[] = [];
     let fronts: Front[] = [];
+    let ledges: Ledge[] = [];
+    let scanned = -Infinity;
+    // Kept while an element is scrolled away, so its snow is still there after.
+    const ledgeSnow = new WeakMap<Element, SnowLedge>();
     let width = 0;
     let height = 0;
     let corner = 0;
@@ -117,6 +141,73 @@ export default function SnowCanvas() {
         };
       }
       drift.setGround({ width, height, corner, notch });
+    };
+
+    /** Follows the page's surfaces as they scroll, move and come and go. */
+    const measureLedges = (now: number) => {
+      const origin = canvas.getBoundingClientRect();
+      if (now - scanned > SURFACE_SCAN) {
+        scanned = now;
+        ledges = findSurfaces(origin).map((surface) => ({
+          ...surface,
+          snow: ledgeSnow.get(surface.element) ?? new SnowLedge(0, 0, 0),
+          x: 0,
+          y: 0,
+          showing: false,
+        }));
+      }
+      for (const ledge of ledges) {
+        const box = ledge.element.getBoundingClientRect();
+        ledge.x = box.left - origin.left;
+        ledge.y = box.top - origin.top;
+        ledge.showing =
+          ledge.element.isConnected &&
+          box.width > 0 &&
+          ledge.y > 0 &&
+          ledge.y < height &&
+          ledge.clips.every((clip) => {
+            const edge = clip.getBoundingClientRect();
+            return (
+              box.top >= edge.top - 1 &&
+              box.top < edge.bottom &&
+              box.left >= edge.left - 1 &&
+              box.right <= edge.right + 1
+            );
+          });
+        const { snow } = ledge;
+        if (
+          ledge.showing &&
+          (Math.abs(snow.width - box.width) > 1 ||
+            Math.abs(snow.height - box.height) > 1 ||
+            snow.radius !== ledge.radius)
+        ) {
+          const resized = new SnowLedge(box.width, box.height, ledge.radius);
+          if (snow.width)
+            resized.depth.forEach((_, i) => {
+              resized.depth[i] = Math.min(
+                snow.depthAt((resized.xOf(i) / box.width) * snow.width),
+                resized.full[i],
+              );
+            });
+          ledge.snow = resized;
+          ledgeSnow.set(ledge.element, resized);
+        }
+      }
+    };
+
+    /** Lands a flake that fell by `fall` this frame on a surface it met. */
+    const landOnLedge = (flake: Flake, fall: number) => {
+      for (const { snow, x, y, showing } of ledges) {
+        if (!showing) continue;
+        const surface = snow.surfaceAt(flake.x - x);
+        if (surface === null) continue;
+        const top = y + surface;
+        if (flake.y < top || flake.y - fall >= top) continue;
+        if (Math.random() > LANDING) continue;
+        snow.add(flake.x - x, 10 + 14 * flake.radius);
+        return true;
+      }
+      return false;
     };
 
     const resize = () => {
@@ -200,6 +291,24 @@ export default function SnowCanvas() {
       for (let i = ground.length - 1; i >= 0; i--)
         context.lineTo(i * CELL, ground[i] + 0.5);
       context.fill();
+      for (const { snow: layer, x, y, showing } of ledges) {
+        if (!showing) continue;
+        context.save();
+        // The grain moves along with the element too.
+        context.translate(x, y);
+        context.beginPath();
+        const count = layer.depth.length;
+        for (let i = 0; i < count; i++)
+          context.lineTo(layer.xOf(i), layer.ground[i] - layer.depth[i]);
+        for (let i = count - 1; i >= 0; i--)
+          context.lineTo(
+            layer.xOf(i),
+            // Over the element's edge a little, where there is snow.
+            layer.ground[i] + Math.min(1, layer.depth[i]),
+          );
+        context.fill();
+        context.restore();
+      }
       context.fillStyle = "#ededeb";
       for (const chunk of chunks) {
         context.beginPath();
@@ -213,8 +322,10 @@ export default function SnowCanvas() {
       const seconds = Math.min((now - last) / 1000, 0.05);
       last = now;
       measure();
+      measureLedges(now);
       spreadBreaks(seconds);
       drift.step(seconds);
+      for (const ledge of ledges) if (ledge.showing) ledge.snow.step(seconds);
       // A slow breeze that changes direction, on top of each flake's sway.
       const breeze = 9 * Math.sin(now / 5200) + 5 * Math.sin(now / 1900);
       for (const flake of flakes) {
@@ -228,7 +339,8 @@ export default function SnowCanvas() {
         if (flake.y >= drift.surfaceAt(flake.x)) {
           drift.add(flake.x, 5 + 7 * flake.radius);
           Object.assign(flake, newFlake(-4));
-        }
+        } else if (landOnLedge(flake, flake.speed * seconds))
+          Object.assign(flake, newFlake(-4));
       }
       chunks = chunks.filter((chunk) => {
         chunk.vy += GRAVITY * seconds;
@@ -245,6 +357,8 @@ export default function SnowCanvas() {
     const drawStill = () => {
       chunks = [];
       fronts = [];
+      ledges = [];
+      scanned = -Infinity;
       measure();
       drift.fill();
       draw();
@@ -272,6 +386,15 @@ export default function SnowCanvas() {
       if (motion.matches || x < 0 || x > width) return;
       // The navbar is for navigating: using it leaves the snow alone.
       if (event.target instanceof Node && ledge?.contains(event.target)) return;
+      for (const { snow: layer, x: left, y: top, showing } of ledges) {
+        const surface = showing ? layer.surfaceAt(x - left) : null;
+        if (surface === null || layer.depthAt(x - left) < 1) continue;
+        if (Math.max(y, fromY) < top + surface - reach) continue;
+        if (Math.min(y, fromY) > top + MOUSE_REACH) continue;
+        for (const side of [-1, 1])
+          throwChunks(x + side * 4, top + surface, side, 0.5);
+        layer.brush(x - left, BRUSH_REACH);
+      }
       if (fronts.length > 6) return;
       if (drift.depthAt(x) < DUSTING) return;
       const top = drift.surfaceAt(x) - reach;
