@@ -44,3 +44,9 @@ export function siteHref(
   const site = siteHost(host);
   return site ? `${protocol}//${site}${path}` : path;
 }
+
+/**
+ * Marks <html data-docs-host> on a docs. address, by siteHost's rule, before
+ * anything is painted: the prebuilt docs hide "Back to site" there (docs.css).
+ */
+export const docsHostScript = `(function(){if(/^docs\\.(.+\\..+|localhost)$/i.test(location.hostname))document.documentElement.dataset.docsHost=""})();`;
