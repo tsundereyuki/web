@@ -8,27 +8,46 @@
   position: relative;
 }
 
-/* The modal card, placed by .floating instead of centred on the page. */
+/* The modal, centred with `translate`, so `transform` is free for opening. */
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 80;
+  width: min(420px, calc(100% - 32px));
+  translate: -50% -50%;
+  outline: none;
+}
+
+/* The glass and its ring, behind the card, which may scroll. */
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+
+/* The card's contents, placed by the popup or modal around them. */
 .card.card {
   position: relative;
   top: auto;
   left: auto;
   translate: none;
   z-index: auto;
+  width: 100%;
+  background: none;
+  box-shadow: none;
+}
+.floating .card {
   gap: 12px;
   padding: 14px;
   font-size: 13px;
-  width: 100%;
   max-height: min(70dvh, 560px);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent),
-    0 12px 40px rgb(0 0 0 / 45%);
 }
 
 /*
- * A small rotated square poking out of the card's edge, toward the tag. It
- * carries the card's turning outline on its two outer edges and covers the
- * card's own outline where it joins, so one line runs around both.
+ * A small rotated square poking out of the card's edge, toward the tag, cut
+ * to the half outside it. It carries the turning ring on its two outer edges.
  */
 .arrow.arrow {
   position: absolute;
@@ -41,13 +60,15 @@
 }
 
 .arrow.arrow[data-side="bottom"] {
+  --ring-width: 0 1.5px 1.5px 0;
   bottom: -7px;
-  border-width: 0 1.5px 1.5px 0;
   border-radius: 0 0 3px 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 .arrow.arrow[data-side="top"] {
+  --ring-width: 1.5px 0 0 1.5px;
   top: -7px;
-  border-width: 1.5px 0 0 1.5px;
   border-radius: 3px 0 0 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
