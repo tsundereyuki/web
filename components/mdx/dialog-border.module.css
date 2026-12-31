@@ -5,18 +5,30 @@
 }
 
 /*
- * A ring around a dialog that turns through --border-colors (set by
- * borderStyle in dialog-border.ts). It is the dialog's own border, painted
- * by a second background clipped to the border box, so it follows the
- * rounded corners exactly. Doubled to outrank the dialog's own class.
+ * Glass with a ring around it that turns through --border-colors (set by
+ * borderStyle in dialog-border.ts). The ring is a layer of its own with only
+ * its edge kept, so the glass stays see-through; the element has to be
+ * positioned. Doubled to outrank the dialog's own class.
  */
 .animatedBorder.animatedBorder {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--popover), var(--popover)) padding-box,
-    conic-gradient(from var(--border-angle), var(--border-colors, currentColor))
-      border-box;
-  box-shadow: none;
+  background: var(--glass-strong);
+  backdrop-filter: var(--glass-blur);
+}
+.animatedBorder.animatedBorder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: var(--ring-width, 1.5px);
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--border-angle),
+    var(--border-colors, currentColor)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
   animation: border-turn 4s linear infinite;
 }
 
@@ -27,7 +39,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animatedBorder.animatedBorder {
+  .animatedBorder.animatedBorder::before {
     animation: none;
   }
 }
