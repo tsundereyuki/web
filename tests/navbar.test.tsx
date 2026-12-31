@@ -115,8 +115,9 @@ test("the Socials view lists every social link and the links page", () => {
     "https://discord.com/users/969088519161139270",
     "https://github.com/tsundereyuki",
     "https://www.last.fm/user/iqrfumi",
-    "https://instagram.com/hanasaniscute",
-    "https://namemc.com/profile/Assendancy",
+    "https://instagram.com/sweetieyuuki",
+    "https://namemc.com/profile/tsundereyuki",
+    "https://namemc.com/profile/cuteyuka",
     "mailto:inquiries@yuki.in.th",
     "https://haunt.gg/rnn",
   ])
@@ -129,7 +130,7 @@ test("the Socials view lists every social link and the links page", () => {
   );
   assert.equal(
     document.querySelector('a[href="/?tab=more"]')?.textContent,
-    "More pages",
+    "More",
   );
 });
 
