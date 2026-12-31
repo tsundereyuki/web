@@ -20,7 +20,7 @@ import type { CollectionItem } from "../../lib/collections";
 const FIRST_COVERS = 8;
 /** A cover's width in Shelf's grid, to pick a file from its srcSet. */
 const COVER_SIZES =
-  "(min-width: 1024px) 130px, (min-width: 768px) 16vw, (min-width: 640px) 24vw, (min-width: 480px) 32vw, 46vw";
+  "(min-width: 1024px) 130px, (min-width: 768px) 16vw, (min-width: 640px) 19vw, (min-width: 480px) 24vw, 31vw";
 
 const TABS = ["books", "wishlist"] as const;
 
@@ -61,7 +61,7 @@ export default function CollectionsView({
     wishlist: { name: t("Wishlist", "ของที่อยากได้"), items: wishes },
   };
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-16">
+    <main data-wide className="mx-auto w-full max-w-6xl px-5 py-16">
       <h1 className="mb-2 text-3xl font-semibold tracking-tight">
         {t("Collections", "คอลเลกชัน")}
       </h1>
@@ -76,13 +76,13 @@ export default function CollectionsView({
       >
         <Tabs.List
           aria-label={t("Collections", "คอลเลกชัน")}
-          className="mb-6 inline-flex max-w-full gap-1 rounded-full border bg-card/60 p-1"
+          className="mb-6 inline-flex max-w-full gap-1 rounded-full border glass p-1"
         >
           {TABS.map((id) => (
             <Tabs.Trigger
               key={id}
               value={id}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=active]:bg-accent data-[state=active]:text-foreground"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=active]:bg-foreground/15 data-[state=active]:text-foreground"
             >
               {shelves[id].name}
               {shelves[id].items?.length ? (
@@ -146,7 +146,7 @@ function Filters({
           }
           data-chosen={selection[id] !== undefined || undefined}
           // 16px text on phones, or iOS zooms in on focus.
-          className="h-9 max-w-[calc(50%-4px)] min-w-0 rounded-lg border bg-card/60 px-2.5 text-base text-ellipsis text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-chosen:bg-accent data-chosen:text-foreground sm:max-w-56 sm:text-sm"
+          className="h-9 max-w-[calc(50%-4px)] min-w-0 rounded-lg border glass px-2.5 text-[16px] text-ellipsis text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-chosen:bg-accent data-chosen:text-foreground sm:max-w-56 sm:text-sm"
         >
           <option value="">{names[id].all}</option>
           {filterOptions(books, id, selection).map(({ value, count }) => (
@@ -182,7 +182,7 @@ function Filters({
 function Shelf({ items }: { items: CollectionItem[] | null }) {
   const { t } = useSiteSettings();
   return items?.length ? (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 min-[480px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+    <ul className="grid grid-cols-3 gap-x-3 gap-y-5 min-[480px]:grid-cols-4 sm:grid-cols-5 sm:gap-y-6 md:grid-cols-6 lg:grid-cols-8">
       {items.map((item, index) => (
         <li key={item.key} className="min-w-0">
           <Item item={item} first={index < FIRST_COVERS} />
@@ -210,7 +210,7 @@ function Item({ item, first }: { item: CollectionItem; first: boolean }) {
   ].filter(Boolean);
   const body = (
     <>
-      <span className="grid aspect-2/3 place-items-center overflow-hidden rounded-xl border bg-card/60">
+      <span className="grid aspect-2/3 place-items-center overflow-hidden rounded-xl border bg-foreground/5">
         {item.image ? (
           // The covers are on whichever bookshop had them, so next/image,
           // which needs every host listed, would break on a new one.
