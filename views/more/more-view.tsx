@@ -15,7 +15,7 @@ export default function MoreView({ page: param }: { page: PageParam }) {
     <main
       data-no-scroll
       // Developing's column width and heading style, centred on the screen.
-      className="mx-auto flex h-full w-[min(1100px,calc(100%-40px))] flex-col overflow-hidden"
+      className="mx-auto flex h-full w-[min(76rem,calc(100%-40px))] flex-col overflow-hidden"
     >
       <MoreTransition page={page?.id}>
         <View />
