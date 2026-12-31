@@ -216,7 +216,7 @@ export default function MdEditor() {
   const words = source.trim() ? source.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="flex min-h-dvh flex-col gap-4 bg-background p-4 text-foreground md:h-dvh md:p-6">
+    <div className="flex min-h-dvh flex-col gap-4 bg-background p-4 [--glass-strong:rgb(255_255_255/7%)] [--glass:rgb(255_255_255/7%)] text-foreground md:h-dvh md:p-6">
       <motion.header
         {...rise(0)}
         className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2"
@@ -258,7 +258,7 @@ export default function MdEditor() {
             transition={{ type: "spring", stiffness: 500, damping: 28 }}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => insertTag(tag)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-popover px-3 py-1.5 font-mono text-xs text-popover-foreground transition-colors hover:border-white/25"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 glass px-3 py-1.5 font-mono text-xs text-popover-foreground transition-colors hover:border-white/25"
           >
             <span className="text-muted-foreground">&lt;</span>
             {tag.label}
@@ -317,7 +317,7 @@ export default function MdEditor() {
         <motion.section
           {...rise(0.15)}
           aria-label="Preview"
-          className="flex min-h-[40dvh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-popover md:min-h-0"
+          className="flex min-h-[40dvh] flex-col overflow-hidden rounded-2xl border border-white/10 glass md:min-h-0"
         >
           <PaneTitle>Preview</PaneTitle>
           <div className="flex-1 overflow-y-auto px-5 py-4">
