@@ -103,7 +103,7 @@ export default function SuggestWidget({
       role="listbox"
       aria-label="Suggestions"
       style={position}
-      className="absolute z-20 normal-case max-h-[216px] w-[340px] max-w-[calc(100%-16px)] overflow-y-auto rounded-[3px] border border-[#454545] bg-[#252526] py-0 font-mono text-[12.5px] leading-6 text-[#cccccc] shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+      className="absolute z-20 normal-case max-h-[216px] w-[340px] max-w-[calc(100%-16px)] overflow-y-auto rounded-[3px] border border-[#454545] bg-[#252526b3] py-0 backdrop-blur-md font-mono text-[12.5px] leading-6 text-[#cccccc] shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
     >
       {items.map((item, i) => {
         const icon = ICONS[item.kind];
@@ -121,7 +121,7 @@ export default function SuggestWidget({
             className={`flex cursor-pointer items-center gap-1.5 px-1.5 ${
               i === active
                 ? "bg-[#04395e] text-white outline outline-1 -outline-offset-1 outline-[#007fd4]"
-                : "hover:bg-[#2a2d2e]"
+                : "hover:bg-white/10"
             }`}
           >
             <span
