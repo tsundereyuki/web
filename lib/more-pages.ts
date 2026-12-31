@@ -9,28 +9,19 @@ export const MORE_PAGES = [
   {
     id: "birthday",
     name: { en: "Birthday", th: "วันเกิด" },
-    description: {
-      en: "A countdown, and a place to leave a wish.",
-      th: "นับถอยหลัง และพื้นที่ฝากคำอวยพร",
-    },
+    tile: { en: "Countdown & wishes", th: "นับถอยหลัง และคำอวยพร" },
     meta: "Counting down to Yuki’s next birthday on December 31.",
   },
   {
     id: "ask",
     name: { en: "Ask", th: "ถามเรา" },
-    description: {
-      en: "Send me a question anonymously.",
-      th: "ส่งคำถามถึงเราแบบไม่ระบุชื่อ",
-    },
+    tile: { en: "Anonymous questions", th: "คำถามแบบไม่ระบุชื่อ" },
     meta: "Send me an anonymous question.",
   },
   {
     id: "socials",
     name: { en: "Socials", th: "โซเชียล" },
-    description: {
-      en: "Where to find me around the web.",
-      th: "ช่องทางติดตามเราบนโลกออนไลน์",
-    },
+    tile: { en: "Around the web", th: "ช่องทางติดตามเรา" },
     meta: "Where to find Yuki around the web.",
   },
 ] as const;
