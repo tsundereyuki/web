@@ -89,11 +89,14 @@
   --text-muted: var(--muted-foreground);
   --text-faint: #777;
   --border: oklch(1 0 0 / 10%);
-  /* Frosted glass, for what floats over the frame: the navbar and the credits
-     panel (--glass-strong, for its long text), in the colour of the border they
-     grow out of. Cards and dialogs stay solid. */
+  /* Frosted glass, for every card, button and panel, in the colour of the
+     border around the frame. --glass-strong is for what lies over other text:
+     dialogs, menus and the credits panel. Use the `glass` and `glass-strong`
+     utilities below. */
   --glass: color-mix(in srgb, var(--page-background) 38%, transparent);
   --glass-strong: color-mix(in srgb, var(--page-background) 62%, transparent);
+  /* Hovered: the same tint with a little light in it, not instead of it. */
+  --glass-hover: color-mix(in srgb, var(--foreground) 5%, var(--glass));
   --glass-blur: blur(12px) saturate(180%);
   --radius-xs: 4px;
   --ease-out: cubic-bezier(0.2, 0, 0.2, 1);
@@ -148,6 +151,23 @@
     --glass-strong: var(--page-background);
     --glass-blur: none;
   }
+}
+
+/* The docs keep solid surfaces, also in what they share with the site: the
+   markdown tags and their dialogs. */
+:root:has(.docs-root) {
+  --glass: var(--card);
+  --glass-strong: var(--popover);
+  --glass-blur: none;
+}
+
+@utility glass {
+  background-color: var(--glass);
+  backdrop-filter: var(--glass-blur);
+}
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  backdrop-filter: var(--glass-blur);
 }
 
 .font-app-ui {
@@ -422,6 +442,7 @@
   padding: 1px 5px;
   border-radius: 6px;
   background: rgb(255 255 255 / 7%);
+  backdrop-filter: var(--glass-blur);
   text-decoration: none;
   white-space: nowrap;
   transition:
