@@ -22,7 +22,7 @@ export default function Profile() {
     >
       {/* Centred in the space while it fits; from the top once it scrolls. */}
       <div className="flex min-h-full flex-col justify-center">
-        <div className="mx-auto w-[min(640px,100%)] px-6 py-2">
+        <div className="mx-auto w-[min(44rem,100%)] px-6 py-2">
           <header
             className="vt-text mb-6"
             style={{ viewTransitionName: "page-header" }}
