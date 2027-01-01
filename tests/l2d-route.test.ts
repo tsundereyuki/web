@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import sharp from "sharp";
+import { loadMoc } from "../lib/l2d/load-model";
 import { scrambler } from "../lib/l2d/scramble";
 import { GET } from "../app/api/l2d/[...path]/route";
 
@@ -92,4 +93,33 @@ test("a refused file is an error that isn't cached", async () => {
   const response = await get("fuyuka.moc3.bin");
   assert.equal(response.status, 502);
   assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("the page unscrambles the model and leaves the physics to the engine", async (t) => {
+  const model = Uint8Array.from({ length: 50 }, (_, i) => i);
+  const download = t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(scrambler("fuyuka.moc3")(model.slice())),
+  );
+  const settings = {
+    moc: "fuyuka.moc3",
+    physics: "fuyuka.physics3.json",
+    resolveURL: (file: string) => `https://site.test/api/l2d/${file}`,
+  };
+  const run = async (url: string) => {
+    let passedOn = false;
+    const context = { settings, url, type: "arraybuffer", result: undefined };
+    await loadMoc(context as never, async () => {
+      passedOn = true;
+    });
+    return { passedOn, result: context.result as ArrayBuffer | undefined };
+  };
+
+  const moc = await run(settings.moc);
+  assert.equal(moc.passedOn, false);
+  assert.deepEqual(new Uint8Array(moc.result!), model);
+  // Both are asked for as binary. Without physics, only her head moves.
+  assert.equal((await run(settings.physics)).passedOn, true);
+  assert.equal(download.mock.callCount(), 1);
 });

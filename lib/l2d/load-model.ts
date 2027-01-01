@@ -1,6 +1,7 @@
 import type { Ticker } from "pixi.js";
 import type {
   CubismInternalModel,
+  CubismModelSettings,
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
 import { SCRAMBLED, scrambler } from "./scramble";
@@ -20,13 +21,18 @@ async function unscrambled(url: string) {
   return scrambler(url.slice(url.lastIndexOf("/") + 1))(bytes);
 }
 
-/** The engine's own loader, but for the .moc3, the one binary file it asks for. */
-const loadMoc: Live2D["Live2DLoader"]["middlewares"][number] = async (
+/**
+ * The engine's own loader, but for the .moc3. It asks for the physics as binary
+ * too, and that isn't scrambled, so the type alone doesn't tell them apart.
+ */
+export const loadMoc: Live2D["Live2DLoader"]["middlewares"][number] = async (
   context,
   next,
 ) => {
-  if (context.type !== "arraybuffer") return next();
-  const url = context.settings?.resolveURL(context.url) ?? context.url;
+  const { settings, url: file } = context;
+  if (!settings || file !== (settings as CubismModelSettings).moc)
+    return next();
+  const url = settings.resolveURL(file);
   context.result = (await unscrambled(url)).buffer;
 };
 
