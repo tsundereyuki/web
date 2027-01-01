@@ -1,7 +1,6 @@
 import { unscrambled } from "./unscramble";
 
-/** `imageSize`: for an image, the most pixels it may be wide and high. */
-export type FileRequest = { url: string; imageSize?: number };
+export type FileRequest = { url: string; image?: boolean };
 export type FileReply = {
   url: string;
   bytes?: number;
@@ -11,20 +10,13 @@ export type FileReply = {
 
 /** Downloads and unscrambles a file, and decodes it if it's an image. */
 export async function getFile(
-  { url, imageSize }: FileRequest,
+  { url, image }: FileRequest,
   onBytes?: (bytes: number) => void,
 ): Promise<ArrayBuffer | ImageBitmap> {
   const response = await unscrambled(url, onBytes);
-  if (!imageSize) return response.arrayBuffer();
-  const image = await createImageBitmap(await response.blob());
-  if (image.width <= imageSize) return image;
-  const smaller = await createImageBitmap(image, {
-    resizeWidth: imageSize,
-    resizeHeight: imageSize,
-    resizeQuality: "high",
-  });
-  image.close();
-  return smaller;
+  return image
+    ? createImageBitmap(await response.blob())
+    : response.arrayBuffer();
 }
 
 /**
@@ -36,8 +28,8 @@ export function openFiles() {
     return {
       bytes: (url: string, onBytes: (bytes: number) => void) =>
         getFile({ url }, onBytes) as Promise<ArrayBuffer>,
-      image: (url: string, imageSize: number) =>
-        getFile({ url, imageSize }) as Promise<ImageBitmap>,
+      image: (url: string) =>
+        getFile({ url, image: true }) as Promise<ImageBitmap>,
       close: () => {},
     };
   const worker = new Worker(new URL("./files.worker.ts", import.meta.url));
@@ -71,8 +63,7 @@ export function openFiles() {
   return {
     bytes: (url: string, onBytes: (bytes: number) => void) =>
       get<ArrayBuffer>({ url }, onBytes),
-    image: (url: string, imageSize: number) =>
-      get<ImageBitmap>({ url, imageSize }),
+    image: (url: string) => get<ImageBitmap>({ url, image: true }),
     /** Also stops the downloads still running. */
     close: () => worker.terminate(),
   };

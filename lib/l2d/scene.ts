@@ -222,17 +222,15 @@ export async function createScene(
   let model: Live2DModel<CubismInternalModel> | undefined;
   let renderer: ReturnType<typeof createRenderer>;
   try {
-    const loaded = await loadModel(
-      live2d,
-      options.url,
+    const loaded = await loadModel(live2d, options.url, onProgress);
+    model = loaded.model;
+    renderer = createRenderer(gl, model.internalModel);
+    await renderer.upload(
+      loaded.textures,
       options.touch
         ? Math.ceil(options.height * options.resolution * TEXTURE_SCALE)
         : Infinity,
-      onProgress,
     );
-    model = loaded.model;
-    renderer = createRenderer(gl, model.internalModel);
-    await renderer.upload(loaded.textures);
     if (lost)
       throw new Error("The browser took the canvas's graphics memory back.");
   } catch (error) {

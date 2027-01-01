@@ -486,9 +486,14 @@ export function createRenderer(
   };
 
   return {
-    /** Hands over the textures one by one: all at once, they freeze the page. */
-    async upload(images: ImageBitmap[]) {
-      const { width, height } = images[0];
+    /**
+     * Hands over the textures one by one: all at once, they freeze the page.
+     * They end up at most `largest` pixels wide. The graphics card shrinks them:
+     * Safari darkens see-through edges if the images are shrunk before, which
+     * draws a line around every part.
+     */
+    async upload(images: ImageBitmap[], largest: number) {
+      const size = Math.min(images[0].width, largest);
       texture(0, gl.TEXTURE_2D_ARRAY, gl.LINEAR);
       gl.texParameteri(
         gl.TEXTURE_2D_ARRAY,
@@ -499,31 +504,62 @@ export function createRenderer(
         gl.TEXTURE_2D_ARRAY,
         MIP_LEVELS,
         gl.RGBA8,
-        width,
-        height,
+        size,
+        size,
         images.length,
       );
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      const layers = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY);
+      const whole = texture(0, gl.TEXTURE_2D, gl.LINEAR);
+      const from = gl.createFramebuffer();
+      const to = gl.createFramebuffer();
       for (const [layer, image] of images.entries()) {
+        const { width, height } = image;
         gl.activeTexture(gl.TEXTURE0);
-        gl.texSubImage3D(
-          gl.TEXTURE_2D_ARRAY,
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
           0,
-          0,
-          0,
-          layer,
-          width,
-          height,
-          1,
+          gl.RGBA,
           gl.RGBA,
           gl.UNSIGNED_BYTE,
           image,
         );
+        // It would count for the settings as well.
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         image.close();
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
+        gl.framebufferTexture2D(
+          gl.READ_FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_2D,
+          whole,
+          0,
+        );
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
+        gl.framebufferTextureLayer(
+          gl.DRAW_FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          layers,
+          0,
+          layer,
+        );
+        gl.blitFramebuffer(
+          0,
+          0,
+          width,
+          height,
+          0,
+          0,
+          size,
+          size,
+          gl.COLOR_BUFFER_BIT,
+          gl.LINEAR,
+        );
         await new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS));
       }
-      // It would count for the settings as well.
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.deleteFramebuffer(from);
+      gl.deleteFramebuffer(to);
+      gl.deleteTexture(whole);
       gl.activeTexture(gl.TEXTURE0);
       gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     },

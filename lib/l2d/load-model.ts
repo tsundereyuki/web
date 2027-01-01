@@ -30,13 +30,12 @@ export const loadMoc: Live2D["Live2DLoader"]["middlewares"][number] = async (
 /**
  * Loads the model at `url`, whose .moc3 and textures come scrambled. They are
  * handed over in memory: an object URL would list the real files in the
- * browser's tools again. Its textures come apart from it, for createRenderer(),
- * at most `textureSize` wide. `onProgress` gets the share downloaded, from 0 to 1.
+ * browser's tools again. Its textures come apart from it, for createRenderer().
+ * `onProgress` gets the share downloaded, from 0 to 1.
  */
 export async function loadModel(
   live2d: Live2D,
   url: string,
-  textureSize: number,
   onProgress?: (share: number) => void,
 ) {
   const { middlewares } = live2d.Live2DLoader;
@@ -69,7 +68,7 @@ export async function loadModel(
   mocs.set(settings, moc);
   const textures = Promise.all(
     files.map(async (file) => {
-      const image = await downloads.image(file, textureSize);
+      const image = await downloads.image(file);
       images++;
       report();
       return image;
