@@ -1,18 +1,21 @@
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
+const connection = () =>
+  typeof navigator === "undefined"
+    ? undefined
+    : (navigator as Navigator & { connection?: NetworkInformation }).connection;
+
+/** Data Saver on, where the browser reports it. */
+export const savesData = () => Boolean(connection()?.saveData);
+
 /**
  * Data Saver on, or a 2G/3G-class link, where optional downloads would compete
  * with the page itself. Safari and Firefox don't report either, so this is
  * false there; whenIdle() keeps such work out of the page's way instead.
  */
 export function onSlowConnection(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const { connection } = navigator as Navigator & {
-    connection?: NetworkInformation;
-  };
-  return Boolean(
-    connection?.saveData ||
-    /^(?:slow-2g|2g|3g)$/.test(connection?.effectiveType ?? ""),
+  return (
+    savesData() || /^(?:slow-2g|2g|3g)$/.test(connection()?.effectiveType ?? "")
   );
 }
 

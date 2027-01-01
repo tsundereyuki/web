@@ -10,7 +10,7 @@ import {
 } from "react";
 import { L2D_OPTIONS } from "@/config/l2d";
 import type { Stage } from "@/lib/l2d/stage";
-import { onSlowConnection, whenIdle } from "@/lib/network";
+import { savesData, whenIdle } from "@/lib/network";
 import { findTab } from "@/lib/tabs";
 import styles from "./main-frame.module.css";
 
@@ -53,7 +53,9 @@ function Mascot() {
   const [stage, setStage] = useState<Stage>();
 
   useEffect(() => {
-    if (!wanted || onSlowConnection()) return;
+    // Not onSlowConnection(): the browser judges that by past waits, and her own
+    // files are slow to start, so loading her once would hide her next time.
+    if (!wanted || savesData()) return;
     const abort = new AbortController();
     let created: Stage | undefined;
     // The model is large, so the page comes first.

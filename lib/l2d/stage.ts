@@ -3,6 +3,7 @@ import type {
   CubismInternalModel,
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
+import { loadModel } from "./load-model";
 import { ALWAYS_ON, CUBISM_CORE_URL, toggleTargets } from "./model";
 
 export type Framing = "portrait" | "full";
@@ -162,17 +163,13 @@ export async function createStage(
 
   let model: Live2DModel<CubismInternalModel>;
   try {
-    model = (await live2d.Live2DModel.from(url, {
-      autoFocus: false,
-      autoHitTest: false,
-      ticker: app.ticker,
-    })) as Live2DModel<CubismInternalModel>;
+    model = await loadModel(pixi, live2d, url, app.ticker);
   } catch (error) {
     discard();
     throw error;
   }
   if (signal.aborted) {
-    model.destroy();
+    model.destroy({ texture: true, baseTexture: true });
     discard();
     return;
   }
@@ -277,7 +274,7 @@ export async function createStage(
     destroy() {
       listeners.abort();
       // The model leaves the app's ticker, so it goes before the app does.
-      model.destroy();
+      model.destroy({ texture: true, baseTexture: true });
       discard();
     },
   };
