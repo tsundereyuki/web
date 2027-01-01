@@ -4,7 +4,7 @@ import type {
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
 import { skipUnseen } from "./culling";
-import { freeImages, loadModel } from "./load-model";
+import { loadModel, uploadTextures } from "./load-model";
 import { ALWAYS_ON, CUBISM_CORE_URL, toggleTargets } from "./model";
 
 export type Framing = "portrait" | "full";
@@ -194,6 +194,7 @@ export async function createStage(
     discard();
     throw error;
   }
+  if (!signal.aborted && !lost) await uploadTextures(app.renderer, model);
   if (signal.aborted || lost) {
     model.destroy({ texture: true, baseTexture: true });
     discard();
@@ -292,12 +293,6 @@ export async function createStage(
 
   host.append(app.canvas);
   ready = true;
-  // After the app's own drawing, which has a higher priority.
-  app.ticker.addOnce(
-    () => freeImages(model),
-    undefined,
-    pixi.UPDATE_PRIORITY.UTILITY,
-  );
 
   return {
     setToggles,

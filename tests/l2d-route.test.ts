@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import sharp from "sharp";
-import { loadMoc } from "../lib/l2d/load-model";
+import { loadMoc, mocs } from "../lib/l2d/load-model";
 import { scrambler } from "../lib/l2d/scramble";
+import { unscrambled } from "../lib/l2d/unscramble";
 import { GET } from "../app/api/l2d/[...path]/route";
 
 const secret = process.env.CMS_API_SECRET;
@@ -107,6 +108,11 @@ test("the page unscrambles the model and leaves the physics to the engine", asyn
     physics: "fuyuka.physics3.json",
     resolveURL: (file: string) => `https://site.test/api/l2d/${file}`,
   };
+  const response = unscrambled(settings.resolveURL(settings.moc));
+  mocs.set(
+    settings,
+    response.then((file) => file.arrayBuffer()),
+  );
   const run = async (url: string) => {
     let passedOn = false;
     const context = { settings, url, type: "arraybuffer", result: undefined };

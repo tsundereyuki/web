@@ -1,48 +1,22 @@
-import type { Ticker } from "pixi.js";
+import type { Renderer, Ticker } from "pixi.js";
 import type {
   CubismInternalModel,
   CubismModelSettings,
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
-import { SCRAMBLED, scrambler } from "./scramble";
+import { openFiles } from "./files";
 
 type Pixi = typeof import("pixi.js");
 type Live2D = typeof import("untitled-pixi-live2d-engine/cubism");
 
 const MASK_SIZE = 1024;
+/** About two frames. */
+const UPLOAD_GAP_MS = 32;
 /** For its progress: streamed as it is, the .moc3 comes without its length. */
 const MOC_BYTES = 26_004_992;
 
-/** How to download the .moc3, by the settings it is loaded for. */
-const mocDownloads = new WeakMap<
-  object,
-  { signal: AbortSignal; onBytes: (bytes: number) => void }
->();
-
-async function download(url: string, signal?: AbortSignal) {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`${url} responded ${response.status}`);
-  return response;
-}
-
-async function unscrambled(
-  url: string,
-  signal?: AbortSignal,
-  onBytes?: (bytes: number) => void,
-) {
-  const { body } = await download(url + SCRAMBLED, signal);
-  const unscramble = scrambler(url.slice(url.lastIndexOf("/") + 1));
-  // As it arrives: all 26 MB of the .moc3 at once would freeze the page.
-  const plain = body!.pipeThrough(
-    new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
-      transform(chunk, out) {
-        onBytes?.(chunk.length);
-        out.enqueue(unscramble(chunk));
-      },
-    }),
-  );
-  return new Response(plain);
-}
+/** The .moc3 being downloaded, by the settings it is loaded for. */
+export const mocs = new WeakMap<object, Promise<ArrayBuffer>>();
 
 /**
  * The engine's own loader, but for the .moc3. It asks for the physics as binary
@@ -55,20 +29,23 @@ export const loadMoc: Live2D["Live2DLoader"]["middlewares"][number] = async (
   const { settings, url: file } = context;
   if (!settings || file !== (settings as CubismModelSettings).moc)
     return next();
-  const url = settings.resolveURL(file);
-  const { signal, onBytes } = mocDownloads.get(settings) ?? {};
-  context.result = await (
-    await unscrambled(url, signal, onBytes)
-  ).arrayBuffer();
+  context.result = await mocs.get(settings);
 };
 
 /**
- * Frees the decoded textures, 16 MB each, once the graphics card has its copy:
- * after the first drawn frame.
+ * Hands the textures to the graphics card one by one, with time for the page
+ * in between: all in one frame, they freeze it. Their decoded copies, 16 MB
+ * each, are freed along the way.
  */
-export function freeImages(model: Live2DModel<CubismInternalModel>) {
-  for (const { source } of model.textures)
-    if (source.resource instanceof ImageBitmap) source.resource.close();
+export async function uploadTextures(
+  renderer: Renderer,
+  model: Live2DModel<CubismInternalModel>,
+) {
+  for (const { source } of model.textures) {
+    renderer.texture.initSource(source);
+    (source.resource as ImageBitmap).close();
+    await new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS));
+  }
 }
 
 /**
@@ -86,44 +63,42 @@ export async function loadModel(
   const { middlewares } = live2d.Live2DLoader;
   if (!middlewares.includes(loadMoc)) middlewares.unshift(loadMoc);
 
-  const json = await (await download(url)).json();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} responded ${response.status}`);
+  const json = await response.json();
   const settings = new live2d.CubismModelSettings({ ...json, url });
-  const files = settings.textures.map((file) => settings.resolveURL(file));
+  const absolute = (file: string) =>
+    new URL(settings.resolveURL(file), location.href).href;
+  const files = settings.textures.map((file) => absolute(file));
   // Left to the engine, these would be loaded by address.
   settings.textures = [];
 
   // Half for the .moc3, half for the textures: they take about as long.
   let bytes = 0;
   let images = 0;
-  // When one file fails, the rest stop too, or they'd run on beside the retry.
-  const attempt = new AbortController();
-  const { signal } = attempt;
-  const report = () => {
-    if (!signal.aborted)
-      onProgress?.(
-        Math.min(bytes / MOC_BYTES, 1) / 2 + images / files.length / 2,
-      );
-  };
+  const report = () =>
+    onProgress?.(
+      Math.min(bytes / MOC_BYTES, 1) / 2 + images / files.length / 2,
+    );
   report();
-  mocDownloads.set(settings, {
-    signal,
-    onBytes(more) {
-      bytes += more;
-      report();
-    },
-  });
 
+  const downloads = openFiles();
+  const moc = downloads.bytes(absolute(settings.moc), (more) => {
+    bytes += more;
+    report();
+  });
+  mocs.set(settings, moc);
   const textures = Promise.all(
     files.map(async (file) => {
-      const image = await (await unscrambled(file, signal)).blob();
+      const resource = await downloads.image(file);
       images++;
       report();
       const source = new pixi.ImageSource({
-        resource: await createImageBitmap(image),
+        resource,
         alphaMode: "premultiply-alpha-on-upload",
       });
       // Pixi would drop it while she's paused, but by then the image it would
-      // need to upload it again is gone (freeImages).
+      // need to upload it again is gone (uploadTextures).
       source.autoGarbageCollect = false;
       return new pixi.Texture({ source });
     }),
@@ -138,10 +113,9 @@ export async function loadModel(
       useHighPrecisionMask: false,
     }) as Promise<Live2DModel<CubismInternalModel>>,
     textures,
-  ]).catch((error) => {
-    attempt.abort();
-    throw error;
-  });
+    // Or its failure would only be noticed once the engine asks for it.
+    moc,
+  ]).finally(downloads.close);
   model.textures = loaded;
   // Each channel holds up to 3 by 3 masks, so a mask still gets more than the 256px
   // it would have had to itself.
