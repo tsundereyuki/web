@@ -43,6 +43,3 @@ next-env.d.ts
 
 # Fumadocs generated content
 /.source/
-
-# Live2D model files (licensed, see scripts/import-l2d.mjs)
-/public/l2d/

@@ -10,6 +10,8 @@ export type Framing = "portrait" | "full";
 export type Stage = {
   setToggles: (active: readonly string[]) => void;
   setFraming: (framing: Framing) => void;
+  /** Stops drawing, for while it can't be seen. */
+  setPaused: (paused: boolean) => void;
   destroy: () => void;
 };
 
@@ -135,8 +137,6 @@ export async function createStage(
   url: string,
   signal: AbortSignal,
 ): Promise<Stage | undefined> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error("missing-model");
   await loadCubismCore();
   const [pixi, live2d] = await Promise.all([
     import("pixi.js"),
@@ -269,6 +269,10 @@ export async function createStage(
       zoom = 1;
       pan = { x: 0, y: 0 };
       layout();
+    },
+    setPaused(paused) {
+      if (paused) app.ticker.stop();
+      else app.ticker.start();
     },
     destroy() {
       listeners.abort();

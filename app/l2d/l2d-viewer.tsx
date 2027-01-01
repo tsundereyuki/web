@@ -1,29 +1,49 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { MODEL_URL, TOGGLES, flip } from "./model";
-import { createStage, type Framing, type Stage } from "./stage";
+import { MODEL_URL, TOGGLES, flip } from "@/lib/l2d/model";
+import { saveOptions } from "./save";
+import { createStage, type Framing, type Stage } from "@/lib/l2d/stage";
 
 const FRAMINGS: { id: Framing; label: string }[] = [
   { id: "full", label: "Full body" },
   { id: "portrait", label: "Portrait" },
 ];
 
-type Status = "loading" | "ready" | "missing" | "error";
+type Status = "loading" | "ready" | "error";
 
 const MESSAGES: Record<Exclude<Status, "ready">, string> = {
   loading: "Loading model…",
-  missing: "No model here yet. Add one with: bun run l2d:import <folder>",
   error: "The model could not be loaded. Reload the page to try again.",
 };
 
-/** The Live2D model with controls for its expressions and framing. */
-export default function L2dViewer() {
+/**
+ * The Live2D model with controls for its expressions and framing. `initial` comes
+ * from the server: were config/l2d.ts imported here, saving it would reload the
+ * model.
+ */
+export default function L2dViewer({ initial }: { initial: string[] }) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage>(undefined);
   const [status, setStatus] = useState<Status>("loading");
-  const [active, setActive] = useState<string[]>([]);
+  const [active, setActive] = useState(initial);
+  const [saved, setSaved] = useState(initial);
+  const [saving, startSaving] = useTransition();
+  const [saveFailed, setSaveFailed] = useState(false);
+  const unsaved = [...active].sort().join() !== [...saved].sort().join();
+
+  const save = () =>
+    startSaving(async () => {
+      try {
+        await saveOptions(active);
+        setSaved(active);
+        setSaveFailed(false);
+      } catch (error) {
+        console.error(error);
+        setSaveFailed(true);
+      }
+    });
   const [framing, setFraming] = useState<Framing>("full");
 
   useEffect(() => {
@@ -37,7 +57,6 @@ export default function L2dViewer() {
       },
       (error: Error) => {
         if (abort.signal.aborted) return;
-        if (error.message === "missing-model") return setStatus("missing");
         console.error(error);
         setStatus("error");
       },
@@ -79,6 +98,26 @@ export default function L2dViewer() {
           <p className="text-xs text-muted-foreground">
             Drag to move, scroll to zoom.
           </p>
+        </div>
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            className="w-full"
+            disabled={!unsaved || saving}
+            onClick={save}
+          >
+            {saving
+              ? "Saving…"
+              : unsaved
+                ? "Save to config"
+                : "Saved to config"}
+          </Button>
+          {saveFailed && (
+            <p role="alert" className="mt-2 text-xs text-destructive">
+              Couldn&apos;t save to config/l2d.ts.
+            </p>
+          )}
         </div>
         <Group title="View">
           {FRAMINGS.map(({ id, label }) => (

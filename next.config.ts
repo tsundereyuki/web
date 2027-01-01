@@ -22,6 +22,10 @@ function getCommitHash() {
 }
 
 const nextConfig: NextConfig = {
+  // page.dev.tsx (/l2d) only exists in `next dev`; production builds leave it out.
+  ...(process.env.NODE_ENV === "development" && {
+    pageExtensions: ["dev.tsx", "tsx", "ts", "jsx", "js"],
+  }),
   images: {
     remotePatterns: [
       {
