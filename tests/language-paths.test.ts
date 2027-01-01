@@ -21,6 +21,20 @@ test("/<lang>/<page> opens that page in that language, keeping its query", () =>
   );
 });
 
+test("/<lang>/blog and its posts open in that language", () => {
+  assert.equal(languageRedirect("/th/blog", "?page=2"), "/blog?page=2#th");
+  assert.equal(languageRedirect("/th/blog/hi"), "/blog/hi#th");
+  assert.equal(languageRedirect("/en/blog/hi/"), "/blog/hi#en");
+  assert.equal(languageRedirect("/th/blog/hi/more"), null);
+});
+
+test("next=true is kept on the short New Year links", () => {
+  assert.equal(
+    languageRedirect("/th/ny", "?next=true"),
+    "/?tab=more&page=newyear&next=true#th",
+  );
+});
+
 test("other paths are left alone", () => {
   for (const path of [
     "/",

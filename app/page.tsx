@@ -34,7 +34,7 @@ export default async function RootPage({ searchParams }: Props) {
     case "dev":
       return <Developing />;
     case "more":
-      return <MoreView page={params.page} />;
+      return <MoreView page={params.page} next={params.next} />;
     default: {
       // eslint-disable-next-line react-hooks/purity -- Serialize one server clock snapshot for deterministic client hydration.
       const initialNow = Date.now();
