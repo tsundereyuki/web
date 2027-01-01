@@ -8,7 +8,7 @@ import {
 const NOT_THAI = /^\/(?:en|docs|newtab|nt|mdeditor|nf|_nf|r|redirect)(?:\/|$)/;
 
 /**
- * Runs in <head>: preloads the Thai font (Prompt) for visitors who will see
+ * Runs in <head>: preloads the Thai font (Noto Sans Thai) for visitors who will see
  * Thai, and nobody else. The language is only known in the browser, and picked
  * after hydration, so without this the font is found late, after the text has
  * already switched. The order is the one getSnapshot() uses in

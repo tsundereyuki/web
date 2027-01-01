@@ -241,9 +241,9 @@ export const CREDIT_SECTIONS: CreditSection[] = [
         license: "OFL-1.1",
       },
       {
-        name: "Prompt",
-        href: "https://github.com/cadsondemak/Prompt",
-        by: "Cadson Demak",
+        name: "Noto Sans Thai",
+        href: "https://github.com/notofonts/thai",
+        by: "The Noto Project",
         use: { en: "Thai text", th: "ภาษาไทย" },
         license: "OFL-1.1",
       },

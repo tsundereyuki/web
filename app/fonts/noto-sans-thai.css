@@ -1,0 +1,11 @@
+/* Noto Sans Thai, the Thai font. One variable file for every weight, Thai subset only: Latin text is Poppins. WOFF2 from Google Fonts; SIL OFL in files/noto-sans-thai/. */
+
+@font-face {
+  font-family: "Noto Sans Thai Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./files/noto-sans-thai/noto-sans-thai-thai-wght-normal.woff2")
+    format("woff2");
+  unicode-range: U+0303, U+0331, U+0E01-0E3A, U+0E3F-0E5B;
+}

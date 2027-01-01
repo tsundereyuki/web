@@ -1,12 +1,12 @@
 /*
- * Site fonts. Layout imports this file; the Latin (Poppins) and Thai (Prompt)
- * faces load up front. The CJK faces load on demand from
+ * Site fonts. Layout imports this file; the Latin (Poppins) and Thai (Noto
+ * Sans Thai) faces load up front. The CJK faces load on demand from
  * components/layout/deferred-fonts.tsx when CJK text appears: Japanese is
  * M PLUS Rounded 1c, Korean is LINE Seed Sans KR, Chinese is Noto Sans SC/TC.
  * The Noto Sans faces also fill in characters those fonts do not have.
  */
 @import "./poppins.css";
-@import "./prompt.css";
+@import "./noto-sans-thai.css";
 
 /*
  * Arial sized to Poppins' metrics (the values next/font uses), so text keeps
@@ -38,8 +38,8 @@
     "M PLUS Rounded 1c", "Noto Sans JP Variable", "LINE Seed Sans KR",
     "Noto Sans SC Variable", "Noto Sans TC Variable", "Noto Sans KR Variable";
   --font-app-ui:
-    "Poppins", "Poppins Fallback", "Prompt", var(--font-app-cjk), system-ui,
-    sans-serif;
+    "Poppins", "Poppins Fallback", "Noto Sans Thai Variable",
+    var(--font-app-cjk), system-ui, sans-serif;
   font-family: var(--font-app-ui);
 }
 

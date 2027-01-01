@@ -42,19 +42,13 @@ const POPPINS_PRELOADS = [
     import.meta.url,
   ),
 ];
-// The same weights of Prompt, preloaded only for visitors who will see Thai.
-const thaiFontScript = thaiFontPreloadScript(
-  [
-    new URL(
-      "./fonts/files/prompt/prompt-thai-400-normal.woff2",
-      import.meta.url,
-    ),
-    new URL(
-      "./fonts/files/prompt/prompt-thai-500-normal.woff2",
-      import.meta.url,
-    ),
-  ].map((font) => font.pathname),
-);
+// The Thai font, preloaded only for visitors who will see Thai.
+const thaiFontScript = thaiFontPreloadScript([
+  new URL(
+    "./fonts/files/noto-sans-thai/noto-sans-thai-thai-wght-normal.woff2",
+    import.meta.url,
+  ).pathname,
+]);
 export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
