@@ -12,7 +12,7 @@ export const L2D_OPTIONS = {
   tears: false,
   blood: false,
   tongue: false,
-  "no-piercing": false,
+  "no-piercing": true,
   "no-drool": false,
   "no-eye-mole": true,
   "no-mouth-mole": true,
@@ -22,7 +22,7 @@ export const L2D_OPTIONS = {
   stars: false,
   hearts: false,
   // any:
-  "round-pupils": false,
+  "round-pupils": true,
   "no-highlights": false,
   glasses: true,
   eyepatch: false,
@@ -36,7 +36,7 @@ export const L2D_OPTIONS = {
   // one of (hands):
   mic: false,
   tarot: false,
-  "tarot-reverse": false,
+  "tarot-reverse": true,
   "cotton-swab": false,
   "cotton-swab-plain": false,
   dagger: false,
@@ -68,8 +68,8 @@ export const L2D_OPTIONS = {
   "shorter-skirt": true,
   "longer-skirt": false,
   // any:
-  "no-back-skirt": true,
-  "no-sleeves": true,
+  "no-back-skirt": false,
+  "no-sleeves": false,
   "no-sleeve-ruffles": false,
   "no-chest-veil": false,
   "no-chest-strap": false,
@@ -95,6 +95,6 @@ export const L2D_OPTIONS = {
  * Moved up, she shows where the picture of her ends.
  */
 export const L2D_PLACEMENT = {
-  desktop: { size: 1, offset: { x: 0, y: 0 } },
-  phone: { size: 1, offset: { x: 0, y: 0 } },
+  desktop: { size: 1.32, offset: { x: 5, y: 9 } },
+  phone: { size: 1.25, offset: { x: 0, y: 14.5 } },
 };
