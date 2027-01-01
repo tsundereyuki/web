@@ -76,6 +76,7 @@ All variables are optional. Set them in `.env.local` or on the host, and restart
 | Variable                               | Purpose                                                                   |
 | -------------------------------------- | ------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_ORIGIN`               | Where the API lives (default `https://api.yktn.moe`). Read at build time. |
+| `CMS_API_SECRET`                       | The key for the blog, the collections and the Live2D model.               |
 | `GITHUB_TOKEN`                         | A read-only token, for higher GitHub API limits.                          |
 | `ASK_DISCORD_WEBHOOK_URL`              | The webhook anonymous questions are sent to.                              |
 | `BIRTHDAY_DISCORD_WEBHOOK_URL`         | The webhook birthday wishes are sent to.                                  |

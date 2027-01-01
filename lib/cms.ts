@@ -75,11 +75,33 @@ export function siblingApi<T>(app: "books" | "wishlist", path: string) {
   return contentApi<T>(new URL(`/-/${app}/api/v1/${path}`, CMS_URL).href, app);
 }
 
-async function contentApi<T>(url: string, tag: string): Promise<T> {
+/**
+ * One of the Live2D model's files, from the CMS's file store: same host and
+ * key. The time limit is for the store to answer, not for the whole download.
+ */
+export async function modelFile(path: string) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), CMS_TIMEOUT_MS);
+  try {
+    return await fetch(new URL(`/-/files/api/v1/raw/Fuyuka/${path}`, CMS_URL), {
+      headers: authorization(),
+      cache: "no-store",
+      signal: abort.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function authorization() {
   const secret = process.env.CMS_API_SECRET;
   if (!secret) throw new Error("CMS_API_SECRET is not set");
+  return { Authorization: `Bearer ${secret}` };
+}
+
+async function contentApi<T>(url: string, tag: string): Promise<T> {
   const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${secret}` },
+    headers: authorization(),
     next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
     // A stalled CMS must not hold a page render open indefinitely.
     signal: AbortSignal.timeout(CMS_TIMEOUT_MS),

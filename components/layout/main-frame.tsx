@@ -1,3 +1,4 @@
+import Live2dMascot from "./live2d-mascot";
 import LoadingProgress from "./loading-progress";
 import UnitChibis from "./unit-chibis";
 import WinterSnow from "./winter-snow";
@@ -11,6 +12,7 @@ import styles from "./main-frame.module.css";
 export default function MainFrame() {
   return (
     <>
+      <Live2dMascot />
       {/* In front of the pages: the outer border with the loading bar in it,
           and the snow lying on it. */}
       <div className={styles.border} aria-hidden="true">

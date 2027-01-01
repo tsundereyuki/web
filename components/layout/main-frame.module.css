@@ -195,6 +195,34 @@
 }
 
 /*
+ * The Live2D character (live2d-mascot.tsx), from the chest up in the frame's
+ * bottom right corner. Behind the pages' text, and never in the way of a click.
+ */
+.mascot {
+  position: fixed;
+  z-index: 0;
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  height: min(clamp(280px, 62svh, 860px), 39vw);
+  aspect-ratio: 6 / 5;
+  /* Some hair goes behind the outer border, keeping her face off the text. */
+  translate: 15% 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+.mascot[data-shown] {
+  opacity: 1;
+}
+/* Tablets held upright have room under the text instead. */
+@media (orientation: portrait) {
+  .mascot {
+    height: min(40svh, 60vw);
+  }
+}
+
+/*
  * The playing Project SEKAI unit (unit-chibis.tsx), on the frame's bottom edge
  * to either side of the navbar. The layer covers the frame, above the page so
  * they can be picked up but under the navbar; only they take the pointer.
