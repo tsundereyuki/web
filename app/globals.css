@@ -54,7 +54,7 @@
  * Fumadocs' shadcn preset.
  */
 /*
- * Colours picked from the playing song's cover (components/layout/song-accent.tsx).
+ * Colours picked from the playing song's cover (components/frame/song-accent.tsx).
  * Registered so they fade between songs and back to these defaults.
  */
 @property --song-accent {
@@ -220,7 +220,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    /* The outer border's colour: Safari's bars fall back on it. */
+    @apply bg-(--page-background) text-foreground;
   }
   html {
     @apply font-sans;
@@ -272,6 +273,12 @@
   .site-root :is(button, input, textarea, select) {
     font: inherit;
   }
+  /* Phones: iOS zooms the page in on focusing anything smaller. */
+  @media (max-width: 743px), (max-height: 499px) {
+    .site-root :is(input, textarea, select) {
+      font-size: max(16px, 1em);
+    }
+  }
   .site-root :is(a, button) {
     -webkit-tap-highlight-color: transparent;
   }
@@ -319,8 +326,23 @@
   }
 }
 
+/* <page> and <names> inside <color> take its color, icon included. */
+[data-color] :is([data-page-link], [data-names-link]) {
+  color: inherit;
+}
+[data-color="gradient"] :is([data-page-link], [data-names-link]) {
+  color: var(--color-edge);
+}
+[data-color="gradient"] [data-tag-text] {
+  background-image: var(--color-gradient);
+  background-size: var(--color-size, auto);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
 /* Animated <color gradient> text (components/mdx/color.tsx). */
-[data-color="gradient"][data-animated] {
+[data-color="gradient"][data-animated],
+[data-color="gradient"][data-animated] [data-tag-text] {
   animation: color-gradient-flow 6s linear infinite;
 }
 @keyframes color-gradient-flow {
@@ -332,13 +354,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-color="gradient"][data-animated] {
+  [data-color="gradient"][data-animated],
+  [data-color="gradient"][data-animated] [data-tag-text] {
     animation: none;
   }
 }
 
 /*
- * Smooth text changes (lib/view-transition.ts). When text changes length,
+ * Smooth text changes (lib/transitions/view-transition.ts). When text changes length,
  * e.g. switching language, the old and new text crossfade and each named block
  * (home title, bio and status, page headers, navbar) slides and resizes to its
  * new place, pushing what's below it along instead of jumping.

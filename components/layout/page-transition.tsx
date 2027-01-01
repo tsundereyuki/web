@@ -14,7 +14,7 @@ import { MotionConfig, motion } from "motion/react";
 import {
   markSection,
   sectionEntryDirection,
-} from "../../lib/section-transition";
+} from "../../lib/transitions/section-transition";
 import { findTab, TABS, tabIndex, type TabId } from "../../lib/tabs";
 
 const PageReadyContext = createContext(true);

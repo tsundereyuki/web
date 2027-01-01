@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { lazyPanel } from "../../../components/layout/lazy-panel";
 import { useSiteSettings } from "../../../components/settings/site-settings-provider";
 import Counter from "../../../components/ui/counter";
-import { getNewYearCountdown } from "../../../lib/newyear";
+import { getNewYearCountdown } from "../../../lib/more/newyear";
 import CountdownTimer, { DIGIT_STYLE } from "../countdown-timer";
 
 const units = ["days", "hours", "minutes", "seconds"] as const;
@@ -50,7 +50,7 @@ export default function NewYearCountdown({ next }: { next: boolean }) {
     <div className="flex w-full flex-col items-center gap-8 text-center">
       {isNewYear ? <Fireworks /> : null}
       <div className="flex flex-col items-center gap-3">
-        <div className="text-[88px] leading-none font-semibold tracking-tight sm:text-[136px]">
+        <div className="text-[min(11vw_+_35px,88px)] leading-none font-semibold tracking-tight sm:text-[136px]">
           {countdown ? (
             <Counter
               value={countdown.year}

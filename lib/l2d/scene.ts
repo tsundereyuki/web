@@ -16,11 +16,24 @@ export type View = {
   resolution: number;
 };
 
+/** How the model is from the first time it is drawn. */
+export type Start = { framing: Framing; toggles: readonly string[] };
+
 export type SceneOptions = View & {
   url: string;
+  start: Start;
   /** A phone or tablet. */
   touch: boolean;
   reducedMotion: boolean;
+};
+
+export type Callbacks = {
+  signal: AbortSignal;
+  onProgress?: (share: number) => void;
+  /** The browser took the graphics memory back (see createScene). */
+  onLost?: () => void;
+  /** Where the top of the head is on the canvas, each time it moves. */
+  onHead?: (x: number, y: number) => void;
 };
 
 /** What can be asked of the model, wherever it is drawn. */
@@ -76,6 +89,46 @@ function visibleBounds(internal: CubismInternalModel) {
     }
   }
   return { left, top, width: right - left, height: bottom - top };
+}
+
+/** The point of the model's meshes nearest to (x, y), in its own pixels. */
+function nearestPoint(internal: CubismInternalModel, x: number, y: number) {
+  const { coreModel } = internal;
+  const point = { part: 0, at: 0 };
+  let nearest = Infinity;
+  for (let part = 0; part < coreModel.getDrawableCount(); part++) {
+    if (
+      !coreModel.getDrawableDynamicFlagIsVisible(part) ||
+      coreModel.getDrawableOpacity(part) < 0.5
+    )
+      continue;
+    const vertices = internal.getDrawableVertices(part);
+    for (let at = 0; at < vertices.length; at += 2) {
+      const away = Math.hypot(vertices[at] - x, vertices[at + 1] - y);
+      if (away >= nearest) continue;
+      nearest = away;
+      Object.assign(point, { part, at });
+    }
+  }
+  return point;
+}
+
+/** How far down the canvas's middle the drawing starts, in its pixels. */
+function topOfDrawing(gl: WebGL2RenderingContext) {
+  const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
+  const column = new Uint8Array(height * 4);
+  gl.readPixels(
+    Math.floor(width / 2),
+    0,
+    1,
+    height,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    column,
+  );
+  // From the bottom up, as WebGL has it.
+  for (let row = height - 1; row >= 0; row--)
+    if (column[row * 4 + 3] > 128) return height - 1 - row;
 }
 
 /**
@@ -146,6 +199,10 @@ function animate(internal: CubismInternalModel, still: boolean) {
     hold(params: Record<string, number>) {
       held = params;
     },
+    /** Ends the change to the toggles at once. */
+    finish() {
+      Object.assign(amounts, targets);
+    },
   };
 }
 
@@ -183,9 +240,7 @@ function speedUpPhysics(
 export async function createScene(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   options: SceneOptions,
-  signal: AbortSignal,
-  onProgress?: (share: number) => void,
-  onLost?: () => void,
+  { signal, onProgress, onLost, onHead }: Callbacks,
 ): Promise<(Scene & { destroy: () => void }) | undefined> {
   const live2d = await import("untitled-pixi-live2d-engine/cubism");
   if (signal.aborted) return;
@@ -245,7 +300,10 @@ export async function createScene(
   }
   const { internalModel } = model;
 
-  const { setToggles, hold } = animate(internalModel, options.reducedMotion);
+  const { setToggles, hold, finish } = animate(
+    internalModel,
+    options.reducedMotion,
+  );
   speedUpPhysics(internalModel, options.touch);
   // One update settles which parts are visible before they are measured.
   internalModel.update(16, performance.now());
@@ -253,7 +311,17 @@ export async function createScene(
   // Held only now: the mark below the feet would stretch the bounds.
   hold(ALWAYS_ON);
 
-  let framing: Framing = "full";
+  setToggles(options.start.toggles);
+  finish();
+  // Puts the hair and cloth at rest, or they would swing into place.
+  internalModel.once("beforeModelUpdate", () =>
+    internalModel.physics?.stabilization(internalModel.coreModel),
+  );
+  internalModel.update(16, performance.now());
+
+  const middle = body.left + body.width / 2;
+
+  let { framing } = options.start;
   let zoom = 1;
   let pan = { x: 0, y: 0 };
   let placement: Placement;
@@ -269,12 +337,36 @@ export async function createScene(
       : (height - body.height * base) / 2;
     placement = {
       scale,
-      x: width / 2 + pan.x - (body.left + body.width / 2) * scale,
+      x: width / 2 + pan.x - middle * scale,
       // Zooming keeps the middle of the stage in place.
       y: height / 2 + pan.y + (top - height / 2) * zoom - body.top * scale,
     };
   };
   layout();
+  // The first drawing starts from this pose.
+  renderer.step(placement!, view);
+
+  // The top of her hair is found in a drawing, as meshes reach past what shows.
+  let crown: ReturnType<typeof nearestPoint> | undefined;
+  if (onHead) {
+    renderer.draw(placement!, view, 1);
+    const top = topOfDrawing(gl);
+    if (top !== undefined)
+      crown = nearestPoint(
+        internalModel,
+        middle,
+        (top / view.resolution - placement!.y) / placement!.scale,
+      );
+  }
+  const pose = () => {
+    renderer.step(placement, view);
+    if (!onHead || !crown) return;
+    const vertices = internalModel.getDrawableVertices(crown.part);
+    onHead(
+      placement.x + vertices[crown.at] * placement.scale,
+      placement.y + vertices[crown.at + 1] * placement.scale,
+    );
+  };
 
   let resized = false;
   let drawnAt = -Infinity;
@@ -293,7 +385,7 @@ export async function createScene(
       posedAt = since < every * 2 ? posedAt + every : now;
       const start = performance.now();
       internalModel.update(Math.min(since, POSE.max), now);
-      renderer.step(placement, view);
+      pose();
       const took = performance.now() - start;
       const wanted = Math.min(Math.max(took * POSE.rest, soonest), POSE.max);
       // Slowly, so one slow pose doesn't show.
@@ -331,7 +423,7 @@ export async function createScene(
       const { focusController } = internalModel;
       if (!at) return focusController.focus(0, 0);
       const { x, y, scale } = placement;
-      const headX = x + (body.left + body.width / 2) * scale;
+      const headX = x + middle * scale;
       const headY = y + (body.top + body.height * 0.14) * scale;
       focusController.focus(
         clamp((at.x - headX) / (view.width / 2)),

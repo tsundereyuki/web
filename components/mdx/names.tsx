@@ -5,7 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
-import { originAt } from "@/lib/dialog-origin";
+import { originAt } from "@/lib/transitions/dialog-origin";
 import { NAME_LISTS, type NameList } from "@/content/names";
 import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
 import { useTagPopover } from "./tag-popover";
@@ -49,7 +49,7 @@ export default function Names({
         className={styles.trigger}
         data-names-link={list}
       >
-        {children ?? t(data.title).toLowerCase()}
+        <span data-tag-text="">{children ?? t(data.title).toLowerCase()}</span>
       </Dialog.Trigger>
       <AnimatePresence>
         {open && (

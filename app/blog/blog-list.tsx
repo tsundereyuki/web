@@ -9,8 +9,8 @@ import {
   inLanguage,
   servedLanguage,
   type Localized,
-} from "../../lib/blog";
-import type { CmsPagination, CmsPost } from "../../lib/cms";
+} from "../../lib/cms/blog";
+import type { CmsPagination, CmsPost } from "../../lib/cms/cms";
 
 /** /blog in the site's language; posts without a translation keep their own. */
 export default function BlogList({

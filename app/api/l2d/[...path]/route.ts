@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { modelFile } from "@/lib/cms";
+import { modelFile } from "@/lib/cms/cms";
 import { SCRAMBLED, scrambler } from "@/lib/l2d/scramble";
 
 export const runtime = "nodejs";

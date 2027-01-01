@@ -15,14 +15,13 @@ async function start({ canvas, options }: SceneRequest & { type: "start" }) {
     [import("pixi.js"), import("./scene")],
   );
   DOMAdapter.set(WebWorkerAdapter);
-  const scene = await createScene(
-    canvas,
-    options,
+  const scene = await createScene(canvas, options, {
     // The page ends the worker instead.
-    new AbortController().signal,
-    (share) => reply({ type: "progress", share }),
-    () => reply({ type: "lost" }),
-  );
+    signal: new AbortController().signal,
+    onProgress: (share) => reply({ type: "progress", share }),
+    onLost: () => reply({ type: "lost" }),
+    onHead: (x, y) => reply({ type: "head", x, y }),
+  });
   reply({ type: "ready" });
   return scene!;
 }

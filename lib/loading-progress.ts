@@ -1,5 +1,5 @@
 /**
- * What the loading bar (components/layout/loading-progress.tsx) follows: the
+ * What the loading bar (components/frame/loading-progress.tsx) follows: the
  * first page load, then each page change. A browser gives no percentage for
  * either, only when they start and end, so the bar estimates in between.
  */

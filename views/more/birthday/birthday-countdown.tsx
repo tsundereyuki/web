@@ -7,7 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { getBirthdayCountdown } from "../../../lib/birthday";
+import { getBirthdayCountdown } from "../../../lib/more/birthday";
 import { useSiteSettings } from "../../../components/settings/site-settings-provider";
 import CountdownTimer from "../countdown-timer";
 

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { morePageIndex } from "../../lib/more-pages";
+import { morePageIndex } from "../../lib/more/more-pages";
 
 const SLIDE_DISTANCE = 40;
 

@@ -92,17 +92,20 @@ export function gradientStops(list: string) {
 
 const POSITION = /^-?\d*\.?\d+(%|px|em|rem)$/;
 
+/** A stop's color without its position. */
+function stopColor(stop: string) {
+  const parts = stop.split(/\s+/);
+  while (parts.length > 1 && POSITION.test(parts.at(-1)!)) parts.pop();
+  return parts.join(" ");
+}
+
 /**
  * The animated gradient is a tile twice the text's size holding the colors
  * there and back (A, B, C, B, A), so sliding it by one tile loops seamlessly.
  * Stop positions don't survive the mirroring, so they're dropped.
  */
 function loopStops(stops: string[]) {
-  const colors = stops.map((stop) => {
-    const parts = stop.split(/\s+/);
-    while (parts.length > 1 && POSITION.test(parts.at(-1)!)) parts.pop();
-    return parts.join(" ");
-  });
+  const colors = stops.map(stopColor);
   return [...colors, ...colors.slice(0, -1).reverse()];
 }
 
@@ -116,11 +119,13 @@ function flowStyle(angle: string): Record<string, string> {
   return vertical
     ? {
         backgroundSize: "100% 200%",
+        "--color-size": "100% 200%",
         "--color-flow-from": "0 0",
         "--color-flow-to": `0 ${shift}`,
       }
     : {
         backgroundSize: "200% 100%",
+        "--color-size": "200% 100%",
         "--color-flow-from": "0 0",
         "--color-flow-to": `${shift} 0`,
       };
@@ -166,13 +171,21 @@ export default function Color({
   if (stops.length >= 2) {
     const angle = gradientDirection(direction);
     const animated = flags.static !== true;
+    const image = `linear-gradient(${angle}, ${(animated ? loopStops(stops) : stops).join(", ")})`;
+    // For a tag inside, whose chip is a layer of its own that the gradient
+    // doesn't reach, and for its icon, which takes the color at the left end
+    // (see globals.css).
+    const passedOn: Record<string, string> = {
+      "--color-gradient": image,
+      "--color-edge": stopColor(stops.at(angle.includes("left") ? -1 : 0)!),
+    };
     return (
       <span
         data-color="gradient"
         data-preset={gradient ? undefined : presetName}
         data-animated={animated || undefined}
         style={{
-          backgroundImage: `linear-gradient(${angle}, ${(animated ? loopStops(stops) : stops).join(", ")})`,
+          backgroundImage: image,
           backgroundClip: "text",
           WebkitBackgroundClip: "text",
           color: "transparent",
@@ -180,6 +193,7 @@ export default function Color({
           // Each wrapped line gets the whole gradient, not a slice of it.
           boxDecorationBreak: "clone",
           WebkitBoxDecorationBreak: "clone",
+          ...passedOn,
           ...(animated ? flowStyle(angle) : {}),
         }}
       >

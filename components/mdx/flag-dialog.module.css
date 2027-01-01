@@ -116,3 +116,29 @@
 .credit a:hover {
   color: var(--popover-foreground);
 }
+
+/* Phones: closer to the size of the text around it. */
+@media (max-width: 743px), (max-height: 499px) {
+  .content {
+    gap: 14px;
+    padding: 14px;
+    font-size: max(13px, 1rem);
+  }
+  .title {
+    font-size: max(14.5px, 1.1rem);
+  }
+  .heading svg {
+    font-size: 18px;
+  }
+  .note {
+    font-size: max(11.5px, 0.87rem);
+  }
+  .aka,
+  .credit {
+    font-size: max(11px, 0.83rem);
+  }
+  .credit {
+    margin: 0 -14px -14px;
+    padding: 8px 14px;
+  }
+}

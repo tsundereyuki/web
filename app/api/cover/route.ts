@@ -1,6 +1,6 @@
 import sharp from "sharp";
-import { COVER_WIDTHS } from "@/lib/cover-sizes";
-import { isSignedCover } from "@/lib/cover-url";
+import { COVER_WIDTHS } from "@/lib/cms/cover-sizes";
+import { isSignedCover } from "@/lib/cms/cover-url";
 
 export const runtime = "nodejs";
 

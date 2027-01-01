@@ -28,19 +28,6 @@
   min-width: 0;
 }
 
-.identity {
-  min-width: 0;
-}
-
-.identity h1 {
-  margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  line-height: var(--text-2xl--line-height);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
 .overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -112,13 +99,23 @@
   margin-right: -5px;
 }
 
-.bio p {
-  margin: 0;
+.text {
   color: var(--text-muted);
   font-size: var(--text-base);
   font-weight: 400;
   line-height: var(--text-base--line-height);
   text-wrap: pretty;
+}
+
+/* The greeting, the "# " line in content/pages/home. */
+.bio h1 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--text-2xl--line-height);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 /* Paragraphs in the markdown bio (see inlineMdxComponents). */
@@ -160,7 +157,7 @@
   background: rgb(255 255 255 / 12%);
 }
 
-.bio a:not([data-location]):hover {
+.bio a:not([data-location], [data-color] a):hover {
   color: var(--site-accent);
 }
 
@@ -359,6 +356,27 @@
   .nowPlaying > section {
     width: 100%;
     height: auto;
+  }
+}
+
+/* Phones: tighter, to go with their smaller text. iPads start at 744px. */
+@media (max-width: 743px) {
+  .hero {
+    padding-inline: 14px;
+  }
+  .about {
+    gap: 14px;
+  }
+  .status {
+    top: calc(var(--frame-top) + 10px);
+    left: calc(var(--frame-left) + 14px);
+    right: calc(var(--frame-right) + 14px);
+    gap: 12px;
+  }
+  .activityIcon {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
   }
 }
 

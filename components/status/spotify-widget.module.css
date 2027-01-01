@@ -63,6 +63,11 @@
   text-align: right;
   animation: title-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* Already there when the widget appeared (spotify-widget.tsx). */
+.copy h2[data-settled],
+.preview[data-settled] p {
+  animation: none;
+}
 /* A new song's title and artist ease in rather than swapping instantly. */
 @keyframes title-enter {
   from {
@@ -317,7 +322,6 @@
   grid-template-columns: minmax(0, 1fr);
   padding-top: 6px;
   font-size: var(--text-xs);
-  transition: opacity 240ms ease;
 }
 .room .preview p {
   overflow: hidden;
@@ -325,9 +329,6 @@
   line-height: 1.45;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-:global([data-morphing]) .room .preview {
-  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .preview p,

@@ -1,0 +1,59 @@
+/*
+ * The Live2D character (live2d-mascot.tsx), from the chest up in the frame's
+ * bottom right corner, or its middle on phones. Behind the pages' text and the
+ * navbar, and never in the way of a click. The --mascot values are
+ * L2D_PLACEMENT in config/l2d.ts.
+ */
+.mascot {
+  position: fixed;
+  z-index: 0;
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  height: calc(min(clamp(280px, 62svh, 860px), 39vw) * var(--mascot-size));
+  aspect-ratio: 6 / 5;
+  /* Some hair goes behind the outer border, keeping her face off the text. */
+  translate: calc(15% + var(--mascot-x)) var(--mascot-y);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+.mascot[data-shown] {
+  opacity: 1;
+}
+/*
+ * Her head, for the chibis to stand on (chibi-perch.ts), moved to its top as she
+ * moves. Gone while she is, so they go home.
+ */
+.head {
+  position: absolute;
+  /* Feet sink into her hair a little. */
+  top: 1%;
+  left: -10%;
+  display: none;
+  width: 20%;
+  height: 20%;
+  /* As she is drawn: on her way from one pose to the next. */
+  transition: translate 50ms linear;
+}
+.mascot[data-shown] .head {
+  display: block;
+}
+/* Tablets held upright have room under the text instead. */
+@media (orientation: portrait) {
+  .mascot {
+    height: calc(min(40svh, 60vw) * var(--mascot-size));
+  }
+}
+/* Phones: in the middle, between the bio and the navbar. iPads start at 744px. */
+@media (orientation: portrait) and (max-width: 743px) {
+  .mascot {
+    right: auto;
+    left: 50%;
+    /* Of the visible page, like the frame; Safari's svh is much shorter. */
+    height: calc(min(44%, 80vw) * var(--mascot-phone-size));
+    /* Lower, so her head stays clear of the bio. */
+    translate: calc(-50% + var(--mascot-phone-x))
+      calc(9% + var(--mascot-phone-y));
+  }
+}

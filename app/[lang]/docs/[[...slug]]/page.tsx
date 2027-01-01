@@ -12,14 +12,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { APIPage } from "../../../../components/docs/api-page";
 import DocsGithubInfo from "../../../../components/docs/docs-github-info";
 import DocsLink from "../../../../components/docs/docs-link";
-import Color from "../../../../components/mdx/color";
-import Dere from "../../../../components/mdx/dere";
-import Flag from "../../../../components/mdx/flag";
-import { Languages, Proglang } from "../../../../components/mdx/known-list";
-import Lgbtq from "../../../../components/mdx/lgbtq";
-import Game from "../../../../components/mdx/game";
-import Location from "../../../../components/mdx/location";
-import Time from "../../../../components/mdx/time";
+import { siteMdxComponents } from "../../../../components/mdx/site-components";
 import { resolveDocsHref } from "../../../../lib/docs/docs-links";
 import { source } from "../../../../lib/docs/docs-source";
 import { docsHome, i18n } from "../../../../lib/i18n/i18n";
@@ -58,6 +51,7 @@ export default async function DocumentationPage({ params }: Props) {
         <MDX
           components={{
             ...defaultMdxComponents,
+            ...siteMdxComponents,
             a: ({ href, ...props }: ComponentProps<"a">) => (
               <DocsLink
                 href={href && resolveDocsHref(source, page, href)}
@@ -65,15 +59,6 @@ export default async function DocumentationPage({ params }: Props) {
               />
             ),
             GithubInfo: DocsGithubInfo,
-            Color,
-            Dere,
-            Flag,
-            Game,
-            Languages,
-            Lgbtq,
-            Location,
-            Proglang,
-            Time,
           }}
         />
       </DocsBody>

@@ -18,7 +18,7 @@ import {
   type SiteSettings,
 } from "../../lib/site-settings";
 import type { WinterMode } from "../../lib/theme/winter";
-import { withViewTransition } from "../../lib/view-transition";
+import { withViewTransition } from "../../lib/transitions/view-transition";
 
 const CHANGE_EVENT = "rynnie-settings-change";
 let snapshot: SiteSettings | undefined;

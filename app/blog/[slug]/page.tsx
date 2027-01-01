@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getLocalizedPost } from "../../../lib/cms";
+import { getLocalizedPost } from "../../../lib/cms/cms";
 import BlogPost from "./blog-post";
 
 const loadPost = cache(getLocalizedPost);

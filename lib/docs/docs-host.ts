@@ -1,4 +1,4 @@
-import { checkHost } from "../domain";
+import { checkHost } from "../discovery/domain";
 import { docsHome, i18n } from "../i18n/i18n";
 
 const LANGUAGE_HOME = new RegExp(`^/(${i18n.languages.join("|")})/?$`, "i");

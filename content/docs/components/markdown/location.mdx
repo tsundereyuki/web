@@ -1,6 +1,6 @@
 ---
 title: Location
-description: Shows a place as "Province, Country" and opens it in Google Maps.
+description: Shows a place as "Province, Country" and explains it in a dialog.
 ---
 
 ## Usage
@@ -16,7 +16,7 @@ description: Shows a place as "Province, Country" and opens it in Google Maps.
 
 Renders as <Location province="Chiang Mai" country="Thailand" />, <Location country="Japan" />, <Location province="Bangkok">home</Location> and <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>.
 
-Clicking one opens a Google Maps search for the place in a new tab, which shows that area.
+Clicking one opens a dialog with a short summary of the place and a button that opens it in Google Maps. The summaries are in `PLACES` in `components/mdx/places.ts`, in English and Thai; a place that isn't there shows just its name and the button. Opened in a new tab, or without JavaScript, the tag goes straight to Google Maps.
 
 ## Props
 
@@ -44,4 +44,4 @@ Where links get a background, as in the home bio, put `<color>` inside instead, 
 
 ## Source
 
-`components/mdx/location.tsx`
+`components/mdx/location.tsx`, `components/mdx/location-dialog.tsx` and `components/mdx/places.ts`.

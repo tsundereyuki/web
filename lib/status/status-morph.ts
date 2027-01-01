@@ -1,5 +1,3 @@
-import { frameBays } from "../frame-outline";
-
 /**
  * Moves the Discord profile and the song between Home and the corners they
  * sit in on every other page. The two places are separate copies of the same
@@ -13,12 +11,24 @@ const EDGE = "[data-morph-edge]";
 const FLYING = "data-status-flying";
 const TIMING = { duration: 560, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
 
-type Point = { x: number; y: number };
+/** Where a part is; `size` is its text's, for one that differs between the two. */
+type Place = { x: number; y: number; size?: number };
 
-let left: { at: number; parts: Map<string, Point> } | null = null;
+let left: { at: number; parts: Map<string, Place> } | null = null;
 
-/** Centre of what a part shows: its children's box if it asks for that. */
-function centre(part: HTMLElement): Point | null {
+/**
+ * Centre of what a part shows: its children's box if it asks for that. The
+ * lyrics go by the right end of their middle line, as the lines above and
+ * below it can take up more room in one place than in the other.
+ */
+function placeOf(part: HTMLElement): Place | null {
+  const line = part.querySelector("[data-morph-line]");
+  if (line) {
+    const { right, top } = line.getBoundingClientRect();
+    const scale = part.getBoundingClientRect().width / part.offsetWidth;
+    const size = parseFloat(getComputedStyle(line).fontSize) * scale;
+    return { x: right, y: top, size };
+  }
   const boxes = (
     part.dataset.morphFit === undefined
       ? [part]
@@ -39,10 +49,10 @@ const partsOf = (root: HTMLElement) => [
 ];
 
 function measure(root: HTMLElement) {
-  const parts = new Map<string, Point>();
+  const parts = new Map<string, Place>();
   for (const part of partsOf(root)) {
-    const point = centre(part);
-    if (point) parts.set(part.dataset.morph!, point);
+    const place = placeOf(part);
+    if (place) parts.set(part.dataset.morph!, place);
   }
   return parts;
 }
@@ -55,9 +65,18 @@ export function leaveHome(root: HTMLElement) {
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Glides a part between two offsets from where it's laid out. */
-function glide(part: HTMLElement, from: Point, to: Point) {
-  const at = ({ x, y }: Point) => `translate(${x}px, ${y}px)`;
+/** Glides a part, laid out at `base`, from one place to another. */
+function glide(part: HTMLElement, base: Place, from: Place, to: Place) {
+  const box = part.getBoundingClientRect();
+  // It scales around its centre, which moves `base` by this much per 1x.
+  const x = base.x - (box.left + box.width / 2);
+  const y = base.y - (box.top + box.height / 2);
+  const at = (place: Place) => {
+    const scale = place.size && base.size ? place.size / base.size : 1;
+    const dx = place.x - base.x + x * (1 - scale);
+    const dy = place.y - base.y + y * (1 - scale);
+    return `translate(${dx}px, ${dy}px) scale(${scale})`;
+  };
   return part.animate(
     { transform: [at(from), at(to)] },
     { ...TIMING, fill: "forwards" },
@@ -71,14 +90,11 @@ const edgeScale = (edge: HTMLElement) => {
   const { transform } = getComputedStyle(edge);
   return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
 };
-const growEdge = (edge: HTMLElement, from: number, to: number) => {
-  const animation = edge.animate(
+const growEdge = (edge: HTMLElement, from: number, to: number) =>
+  edge.animate(
     { transform: [`scale(${from})`, `scale(${to})`] },
     { ...TIMING, fill: "forwards" },
   );
-  frameBays.moved();
-  return animation;
-};
 
 function stop(root: HTMLElement) {
   for (const animation of root.getAnimations({ subtree: true }))
@@ -94,7 +110,7 @@ function stop(root: HTMLElement) {
 }
 
 /** Brings the corner copy in: from Home's spot, or fading in on a first load. */
-export function flyToCorner(root: HTMLElement, from?: Map<string, Point>) {
+export function flyToCorner(root: HTMLElement, from?: Map<string, Place>) {
   const start =
     from ?? (left && performance.now() - left.at < 1000 ? left.parts : null);
   document.documentElement.removeAttribute(FLYING);
@@ -107,13 +123,11 @@ export function flyToCorner(root: HTMLElement, from?: Map<string, Point>) {
     root.animate({ opacity: [0, 1] }, fade);
     return;
   }
-  root.dataset.morphing = "";
   const running = partsOf(root).map((part) => {
-    const target = centre(part);
+    const target = placeOf(part);
     const origin = start.get(part.dataset.morph!);
     if (!target || !origin) return part.animate({ opacity: [0, 1] }, fade);
-    const offset = { x: origin.x - target.x, y: origin.y - target.y };
-    return glide(part, offset, { x: 0, y: 0 });
+    return glide(part, target, origin, target);
   });
   edgesOf(root).forEach((edge, index) =>
     running.push(growEdge(edge, grown[index], 1)),
@@ -121,7 +135,6 @@ export function flyToCorner(root: HTMLElement, from?: Map<string, Point>) {
   void Promise.all(running.map((animation) => animation.finished)).then(
     () => {
       running.forEach((animation) => animation.cancel());
-      delete root.dataset.morphing;
     },
     // Cancelled: another switch has taken over.
     () => {},
@@ -154,10 +167,9 @@ export function flyHome(root: HTMLElement, onLanded: () => void) {
     const current = measure(root);
     const grown = edgesOf(root).map(edgeScale);
     stop(root);
-    root.dataset.morphing = "";
     const running = partsOf(root).map((part) => {
       const key = part.dataset.morph!;
-      const base = centre(part);
+      const base = placeOf(part);
       const now = current.get(key);
       const target = targets.get(key);
       if (!base || !now || !target)
@@ -165,11 +177,7 @@ export function flyHome(root: HTMLElement, onLanded: () => void) {
           { opacity: [1, 0] },
           { duration: 200, fill: "forwards" },
         );
-      return glide(
-        part,
-        { x: now.x - base.x, y: now.y - base.y },
-        { x: target.x - slide - base.x, y: target.y - base.y },
-      );
+      return glide(part, base, now, { ...target, x: target.x - slide });
     });
     edgesOf(root).forEach((edge, index) =>
       running.push(growEdge(edge, grown[index], 0)),

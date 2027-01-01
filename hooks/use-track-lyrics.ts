@@ -23,7 +23,11 @@ const empty: Result = {
 };
 
 export default function useTrackLyrics(query: string) {
-  const [result, setResult] = useState(empty);
+  // Lyrics another copy of the widget has loaded show from the first render.
+  const [result, setResult] = useState<Result>(() => {
+    const lyrics = requestLyrics.saved(query);
+    return lyrics === undefined ? empty : { ...empty, query, lyrics };
+  });
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(0);
   const retry = useCallback(() => {

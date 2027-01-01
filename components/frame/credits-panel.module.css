@@ -1,0 +1,215 @@
+/*
+ * The credits panel: a bay of the outer border that slides in from the
+ * frame's right edge, centred vertically, of glass and shaped like the
+ * navbar's notch turned on its side. Its inner corners are rounded, and
+ * where it meets the frame's right edge the frame curves into it.
+ */
+.creditsPanel {
+  --panel-radius: var(--notch-radius);
+  --panel-width: min(
+    380px,
+    calc(
+      100vw - var(--frame-left) - var(--frame-right) - 2 * var(--frame-radius) -
+        24px
+    )
+  );
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: 70;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  width: calc(var(--panel-width) + var(--frame-right));
+  max-height: min(
+    560px,
+    calc(
+      100dvh - var(--frame-top) - var(--frame-bottom) - 2 *
+        var(--frame-radius) - 2 * var(--panel-radius)
+    )
+  );
+  /* `translate`, leaving `transform` for the slide. */
+  translate: 0 -50%;
+  padding: 16px calc(var(--frame-right) + 4px) 16px 14px;
+  border-radius: var(--panel-radius) 0 0 var(--panel-radius);
+  color: var(--popover-foreground);
+  font-size: 14px;
+  outline: none;
+}
+/* Phones: closer to the size of the text around it, like the tags' dialogs. */
+@media (max-width: 743px), (max-height: 499px) {
+  .creditsPanel {
+    font-size: max(13px, 1rem);
+  }
+}
+/* Its glass, masked to that shape (the panel keeps its size, so it's drawn
+   once) and solid where it meets the frame's edge. */
+.creditsPanel::before {
+  --r: var(--panel-radius);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--r)) var(--frame-right) calc(-1 * var(--r)) 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    var(--page-background) 2px,
+    var(--glass-strong) calc(var(--r) * 2)
+  );
+  backdrop-filter: var(--glass-blur);
+  mask:
+    radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--r) - 0.5px),
+        #000 var(--r)
+      )
+      right top / var(--r) var(--r) no-repeat,
+    radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--r) - 0.5px),
+        #000 var(--r)
+      )
+      right bottom / var(--r) var(--r) no-repeat,
+    radial-gradient(
+        circle at 100% 100%,
+        #000 calc(var(--r) - 0.5px),
+        transparent var(--r)
+      )
+      left top var(--r) / var(--r) var(--r) no-repeat,
+    radial-gradient(
+        circle at 100% 0,
+        #000 calc(var(--r) - 0.5px),
+        transparent var(--r)
+      )
+      left bottom var(--r) / var(--r) var(--r) no-repeat,
+    linear-gradient(#000 0 0) left center / 100% calc(100% - 4 * var(--r) + 2px)
+      no-repeat,
+    linear-gradient(#000 0 0) right center / calc(100% - var(--r) + 1px)
+      calc(100% - 2 * var(--r)) no-repeat;
+}
+/* Behind the open panel: the page, blurred and dimmed a little. */
+.creditsBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 69;
+  background: rgb(0 0 0 / 25%);
+  /* The blur itself is Tailwind's backdrop-blur-md, on the element: this
+     CSS module's build drops backdrop-filter. */
+}
+.creditsHeader {
+  display: grid;
+  gap: 8px;
+  padding-right: 32px;
+}
+.creditsTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+}
+.creditsIntro {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.creditsClose {
+  position: absolute;
+  top: 8px;
+  right: var(--frame-right);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.creditsClose:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--popover-foreground);
+}
+/* Holds the list and its scrollbar (which sits on this box's right edge). */
+.creditsScroll {
+  position: relative;
+  display: grid;
+  min-height: 0;
+}
+.creditsBody {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-height: 0;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.creditsBody h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.creditsBody ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.creditsBody li {
+  display: grid;
+  gap: 1px;
+}
+.creditName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.creditName a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.creditName a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.creditName small {
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  opacity: 0.75;
+}
+.creditUse,
+.creditsBody p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.creditsBody section > p {
+  margin-top: 8px;
+  opacity: 0.75;
+}
+.creditsBody > p a {
+  color: var(--text);
+}
+/* A credit's extra sites (the Japan and Global servers), as small tags. */
+.creditServer {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  vertical-align: middle;
+  text-decoration: none;
+}
+.creditServer:hover {
+  color: var(--text);
+  background: rgb(255 255 255 / 14%);
+}

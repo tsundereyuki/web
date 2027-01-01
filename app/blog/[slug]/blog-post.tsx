@@ -8,8 +8,8 @@ import {
   inLanguage,
   servedLanguage,
   type Localized,
-} from "../../../lib/blog";
-import type { CmsPost } from "../../../lib/cms";
+} from "../../../lib/cms/blog";
+import type { CmsPost } from "../../../lib/cms/cms";
 import styles from "../blog.module.css";
 
 /** A post in the site's language, or in its own if it isn't translated. */

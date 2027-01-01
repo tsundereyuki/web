@@ -2,7 +2,8 @@ import type { Box } from "./chibi-stack";
 
 /**
  * The surfaces of the page a chibi (unit-chibis.tsx) can stand on: the frame's
- * bottom edge, the navbar, and anything clickable. All boxes are relative to
+ * bottom edge, the navbar, the Live2D character's head (live2d-mascot.tsx) and
+ * anything clickable. All boxes are relative to
  * the chibis' layer, which covers the frame.
  */
 
@@ -12,8 +13,8 @@ import type { Box } from "./chibi-stack";
  */
 export type Perch = { on: Element | "floor" | "navbar"; at?: number };
 
-const CLICKABLE =
-  "a[href], button, summary, [role='button'], [role='tab'], [role='switch']";
+const PERCHES =
+  "[data-chibi-perch], a[href], button, summary, [role='button'], [role='tab'], [role='switch']";
 /** Closer to the frame's top than this, a chibi would be mostly cut off. */
 const HEADROOM = 40;
 
@@ -38,7 +39,7 @@ export function surfacesIn(
   // Where the navbar is, it stands in front of the floor.
   if (!notch || centre < notch.x || centre > notch.x + notch.width)
     surfaces.push({ on: "floor", box: { x: 0, y: floor, width, height: 0 } });
-  for (const element of document.querySelectorAll(CLICKABLE)) {
+  for (const element of document.querySelectorAll(PERCHES)) {
     if (bar?.contains(element) || layer.contains(element)) continue;
     const box = boxIn(layer, element);
     if (box.width < 12 || box.height < 8) continue;

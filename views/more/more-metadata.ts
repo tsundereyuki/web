@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { generatePageMetadata } from "../../lib/og/metadata";
 import { SITE_URL } from "../../lib/og/resolver";
-import { findMorePage, morePageHref } from "../../lib/more-pages";
+import { findMorePage, morePageHref } from "../../lib/more/more-pages";
 
 // Kept apart from more-view.tsx so the root page can read the metadata
 // without pulling the More views' client code into every tab's bundle.

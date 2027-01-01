@@ -11,7 +11,7 @@ import Names from "./names";
 import PageLink from "./page-link";
 import Time from "./time";
 
-/** Components available to the site's own markdown (the home bio). */
+/** The custom tags of all the site's markdown: page text, the profile and docs. */
 export const siteMdxComponents = {
   // `<color>` is renamed to `<Color>` at compile time (see remark-color-tag).
   Color,

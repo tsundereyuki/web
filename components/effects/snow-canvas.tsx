@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { SnowLedge } from "../../lib/theme/snow-ledge";
 import { findSurfaces, type Surface } from "../../lib/theme/snow-surfaces";
 import { CELL, Snowdrift, type Ground } from "../../lib/theme/snowdrift";
-import styles from "../layout/main-frame.module.css";
+import styles from "../frame/main-frame.module.css";
 
 /** How fast a break runs along the snow, in px per second, and how far
     to each side of the pointer: only the snow right under it is cleared. */

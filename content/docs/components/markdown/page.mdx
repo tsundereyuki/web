@@ -1,0 +1,63 @@
+---
+title: page
+description: A link to one of the site's pages, with its icon.
+---
+
+## Usage
+
+```mdx
+<page dev />
+<page name="blog" />
+<page profile>about me</page>
+```
+
+Renders as <page dev />, <page name="blog" /> and <page profile>about me</page>.
+
+The link shows the page's icon and its name in the site's language (English or Thai). It opens without a full reload, like the navbar.
+
+## Props
+
+| Prop                    | Description                                                      |
+| ----------------------- | ---------------------------------------------------------------- |
+| _(bare name)_ or `name` | Which page to link to, from the list below. `name` ignores case. |
+| children                | Text to show instead of the page's name.                         |
+
+An unknown page, or none, renders nothing.
+
+## Pages
+
+| Name       | Preview           | Page       |
+| ---------- | ----------------- | ---------- |
+| `home`     | <page home />     | Home       |
+| `profile`  | <page profile />  | Profile    |
+| `dev`      | <page dev />      | Developing |
+| `blog`     | <page blog />     | Blog       |
+| `more`     | <page more />     | More       |
+| `newyear`  | <page newyear />  | New Year   |
+| `birthday` | <page birthday /> | Birthday   |
+| `ask`      | <page ask />      | Ask        |
+| `socials`  | <page socials />  | Socials    |
+| `docs`     | <page docs />     | Docs       |
+
+Add more in `PAGES` in `components/mdx/page-link.tsx`: a name in English and Thai, the address and an icon.
+
+## With color
+
+Wrap it in [`<color>`](./color) to color it, icon included. Named colors, gradients and presets all work:
+
+```mdx
+<color pink>
+  <page dev />
+</color>
+<color gradient="claude, pink">
+  <page profile />
+</color>
+```
+
+Renders as <color pink><page dev /></color> and <color gradient="claude, pink"><page profile /></color>. In a gradient, the icon is the color at its left end.
+
+With `<color>` inside instead, as in `<page dev><color pink>my projects</color></page>`, only the text is colored.
+
+## Source
+
+`components/mdx/page-link.tsx`. `<page>` is renamed to `<PageLink>` at compile time, by `lib/mdx/remark-color-tag.ts`.

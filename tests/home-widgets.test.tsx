@@ -6,8 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import SiteSettingsProvider from "../components/settings/site-settings-provider";
 import AgeCalculator, { ageText } from "../components/home/age-calculator";
 import Home from "../views/home/home";
-import { BIRTH_DATE } from "../lib/birthday";
-import PortfolioNavbar from "../components/layout/portfolio-navbar";
+import { BIRTH_DATE } from "../lib/more/birthday";
+import PortfolioNavbar from "../components/navbar/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import SpotifyWidget from "../components/status/spotify-widget";
 import usePortfolioStatus from "../hooks/use-portfolio-status";
@@ -145,6 +145,9 @@ test("home removes duplicate social actions and shows Discord display name above
   assert.ok(!document.querySelector('a[href^="https://discord.com/users/"]'));
   const profile = document.querySelector('[aria-label="Discord profile"]')!;
   const about = document.querySelector("article")!;
+  // The greeting comes from the bio's markdown.
+  assert.equal(document.querySelectorAll("h1").length, 1);
+  assert.equal(about.querySelector("h1")?.textContent, "hi, i'm yuki.");
   // The profile leads its column (activities go under it), then Spotify.
   const discordColumn = about.nextElementSibling?.firstElementChild;
   assert.equal(discordColumn?.firstElementChild, profile);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { listLocalizedPosts } from "../../lib/cms";
+import { listLocalizedPosts } from "../../lib/cms/cms";
 import BlogList from "./blog-list";
 
 export const metadata: Metadata = {

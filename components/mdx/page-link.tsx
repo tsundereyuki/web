@@ -17,7 +17,7 @@ import {
 import IntentLink from "@/components/layout/intent-link";
 import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
 import { docsHome } from "@/lib/i18n/i18n";
-import { morePageHref, MORE_HREF } from "@/lib/more-pages";
+import { morePageHref, MORE_HREF } from "@/lib/more/more-pages";
 import { tabHref } from "@/lib/tabs";
 
 type Text = { en: string; th: string };
@@ -126,7 +126,9 @@ export default function PageLink({
       }}
     >
       <Icon size="1em" strokeWidth={1.9} aria-hidden />
-      {children ?? page.name[language].toLowerCase()}
+      <span data-tag-text="">
+        {children ?? page.name[language].toLowerCase()}
+      </span>
     </IntentLink>
   );
 }

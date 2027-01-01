@@ -4,7 +4,7 @@ import {
   listBooks,
   listWishes,
   type CollectionItem,
-} from "../../lib/collections";
+} from "../../lib/cms/collections";
 import CollectionsView from "./collections-view";
 
 export const metadata: Metadata = {

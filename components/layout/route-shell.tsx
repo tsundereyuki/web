@@ -7,7 +7,7 @@ import { isDocsPath } from "../../lib/i18n/i18n";
 
 // Standalone routes never import the portfolio's animations or widgets.
 const PortfolioShell = dynamic(() => import("./portfolio-shell"));
-const SiteFrame = dynamic(() => import("./site-frame"));
+const SiteFrame = dynamic(() => import("../frame/site-frame"));
 
 export default function RouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();

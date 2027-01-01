@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import { StatusIcon } from "./status-icon";
 import type { SpotifyView } from "@/lib/status/status-types";
@@ -14,8 +14,8 @@ import {
   type LyricWord,
 } from "@/lib/lyrics/lyrics";
 import {
+  followPlayback,
   lyricsProgress,
-  reconcileLyricsPlayback,
   type LyricsPlayback,
 } from "@/lib/lyrics/lyrics-playback";
 import useTrackLyrics from "@/hooks/use-track-lyrics";
@@ -46,8 +46,9 @@ function LyricLine({
   const wordsRef = useRef<HTMLSpanElement>(null);
   const live = current && !!words;
   // The widget's clock ticks every 100ms; paint the fill every frame so it
-  // glides instead of stepping.
-  useEffect(() => {
+  // glides instead of stepping. Before the first paint, so a line that appears
+  // half sung doesn't start out dim.
+  useLayoutEffect(() => {
     if (!live || !words) return;
     let frame = 0;
     const paint = () => {
@@ -78,6 +79,7 @@ function LyricLine({
       aria-current={current || undefined}
       data-words={(current && words) || undefined}
       data-center={center || undefined}
+      data-morph-line={center || undefined}
       style={{ gridRow }}
       title={text}
     >
@@ -163,6 +165,7 @@ function LyricGap({
       role="img"
       aria-label="Instrumental"
       data-center
+      data-morph-line
       style={{ gridRow }}
     >
       <span />
@@ -203,8 +206,12 @@ export default function SpotifyWidget({
   syncedAt?: number;
 }) {
   const { t } = useSiteSettings();
-  const [clock, setClock] = useState(0);
-  const [playback, setPlayback] = useState<LyricsPlayback | null>(null);
+  const [playback, setPlayback] = useState<LyricsPlayback | null>(() =>
+    spotify.isPlaying
+      ? followPlayback(null, spotify, syncedAt, Date.now())
+      : null,
+  );
+  const [clock, setClock] = useState(playback?.receivedAt ?? 0);
   useEffect(() => {
     if (!spotify.isPlaying) return;
     const tick = () => {
@@ -212,7 +219,7 @@ export default function SpotifyWidget({
       const now = Date.now();
       setClock(now);
       setPlayback((previous) =>
-        reconcileLyricsPlayback(previous, spotify, syncedAt || now, now),
+        followPlayback(previous, spotify, syncedAt, now),
       );
     };
     const frame = window.requestAnimationFrame(tick);
@@ -285,10 +292,23 @@ export default function SpotifyWidget({
     !lyrics?.instrumental &&
     lines.length > 0;
 
+  // What the widget appears with was on screen already, in the copy it takes
+  // over from, so only what comes after eases in.
+  const song = spotify.isPlaying ? `${title}\u0000${artist}` : "idle";
+  const previewKey = gap ? `gap-${gap.nextIndex}` : `${windowStart}`;
+  const [first] = useState({ song, preview: showLyrics && previewKey });
+  const settled = first.song === song;
+  const settledPreview = settled && first.preview === previewKey;
+
   const preview = (
     <>
       {showLyrics && gap && (
-        <div className={styles.preview} key={`gap-${gap.nextIndex}`}>
+        <div
+          className={styles.preview}
+          key={previewKey}
+          data-settled={settledPreview || undefined}
+          data-morph={corner ? undefined : "lyrics"}
+        >
           {before && (
             <LyricLine
               text={before.text}
@@ -315,7 +335,9 @@ export default function SpotifyWidget({
       {showLyrics && !gap && (
         <div
           className={styles.preview}
-          key={windowStart}
+          key={previewKey}
+          data-settled={settledPreview || undefined}
+          data-morph={corner ? undefined : "lyrics"}
           style={{ "--lyric-speed": `${lineSpeed}ms` } as React.CSSProperties}
         >
           {visibleLines.map((line, slot) => (
@@ -345,7 +367,8 @@ export default function SpotifyWidget({
         <div className={styles.copy} data-morph="song-copy" data-morph-fit>
           <h2
             // Re-mounted per song, so a new title fades in (see .copy h2).
-            key={spotify.isPlaying ? `${title}\u0000${artist}` : "idle"}
+            key={song}
+            data-settled={settled || undefined}
             id="spotify-widget-title"
             className={title.length > 45 ? styles.longTitle : undefined}
             title={spotify.isPlaying ? `${title} — ${artist}` : title}
@@ -393,7 +416,11 @@ export default function SpotifyWidget({
       </div>
       {corner ? (
         // Opens and closes with the lyrics, and the border around it.
-        <div className={styles.room} data-open={showLyrics || undefined}>
+        <div
+          className={styles.room}
+          data-open={showLyrics || undefined}
+          data-morph="lyrics"
+        >
           <div>{preview}</div>
         </div>
       ) : (

@@ -5,8 +5,8 @@ import FitToHeight from "../../components/layout/fit-to-height";
 import { useSiteSettings } from "../../components/settings/site-settings-provider";
 import { rememberDocsReturn } from "../../lib/docs/docs-return";
 import { docsHome } from "../../lib/i18n/i18n";
-import { MORE_PAGES, MORE_HREF, morePageHref } from "../../lib/more-pages";
-import { isNewYearSeason } from "../../lib/newyear";
+import { MORE_PAGES, MORE_HREF, morePageHref } from "../../lib/more/more-pages";
+import { isNewYearSeason } from "../../lib/more/newyear";
 import MoreTile from "./more-tile";
 import { AskArt, CakeArt, DocsArt, RocketArt, SocialsArt } from "./tile-art";
 

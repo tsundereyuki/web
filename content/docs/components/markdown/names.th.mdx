@@ -1,0 +1,60 @@
+---
+title: names
+description: ปุ่มที่เปิดรายการชื่ออื่น ๆ ในหน้าต่างป๊อปอัป
+---
+
+## วิธีใช้
+
+```mdx
+<names />
+<names>ยูกิ</names>
+<names list="default">ชื่ออื่นของเรา</names>
+```
+
+จะแสดงเป็น <names />, <names>ยูกิ</names> และ <names list="default">ชื่ออื่นของเรา</names>
+
+เมื่อคลิกจะเปิดหน้าต่างที่มีหัวข้อและรายชื่อ พร้อมวิธีอ่านและหมายเหตุสั้น ๆ ถ้ามี หัวข้อและหมายเหตุเป็นภาษาเดียวกับเว็บ (อังกฤษหรือไทย)
+
+## Props
+
+| Prop        | คำอธิบาย                          |
+| ----------- | -------------------------------- |
+| `list`      | รายการที่จะเปิด ค่าเริ่มต้นคือ `default` |
+| ข้อความข้างใน | ข้อความบนปุ่มแทนหัวข้อของรายการ       |
+
+ถ้า `list` ไม่รู้จัก จะไม่แสดงอะไร
+
+## แก้ไขรายการ
+
+รายการทั้งหมดอยู่ใน `NAME_LISTS` ใน `content/names/index.ts` เพิ่มรายการใหม่ที่นั่น แล้ว `<names list="friends" />` จะเปิดรายการนั้น:
+
+```ts
+friends: {
+  title: { en: "Friends", th: "เพื่อน" },
+  names: [
+    { name: "Hana" },
+    { name: "雪", reading: "Yuki", note: { en: "In Japanese", th: "ภาษาญี่ปุ่น" } },
+  ],
+},
+```
+
+แต่ละชื่อต้องมีแค่ `name` ส่วน `reading` และ `note` จะใส่หรือไม่ก็ได้
+
+## ใส่สี
+
+ห่อด้วย [`<color>`](./color) เพื่อใส่สี ใช้ได้ทั้งสีที่มีชื่อ ไล่สี และ preset:
+
+```mdx
+<color pink>
+  <names />
+</color>
+<color nonbinary>
+  <names />
+</color>
+```
+
+จะแสดงเป็น <color pink><names /></color> และ <color nonbinary><names /></color>
+
+## ซอร์สโค้ด
+
+`components/mdx/names.tsx` และ `content/names/index.ts`

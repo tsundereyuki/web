@@ -7,7 +7,7 @@ import {
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import SiteSettingsProvider from "../components/settings/site-settings-provider";
-import PortfolioNavbar from "../components/layout/portfolio-navbar";
+import PortfolioNavbar from "../components/navbar/portfolio-navbar";
 import SocialsView from "../views/more/socials-page";
 import { Button } from "../components/ui/button";
 

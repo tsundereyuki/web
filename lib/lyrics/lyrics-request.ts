@@ -17,10 +17,14 @@ export function createLyricsRequester() {
   // missing (Retry-After: 3) is not asked for every few seconds on a slow link.
   let busy = 0;
   let busyQuery = "";
-  return function requestLyrics(query: string): Promise<LyricsRecord | null> {
-    const saved = cache.get(query);
-    if (saved && saved.expiresAt > Date.now())
-      return Promise.resolve(saved.lyrics);
+  /** A song's lyrics if they're here already; undefined if they aren't. */
+  function saved(query: string): LyricsRecord | null | undefined {
+    const entry = cache.get(query);
+    return entry && entry.expiresAt > Date.now() ? entry.lyrics : undefined;
+  }
+  function requestLyrics(query: string): Promise<LyricsRecord | null> {
+    const lyrics = saved(query);
+    if (lyrics !== undefined) return Promise.resolve(lyrics);
     if (Date.now() < retryAt)
       return Promise.reject(new LyricsRequestError(retryAt));
     const existing = pending.get(query);
@@ -55,7 +59,8 @@ export function createLyricsRequester() {
       .finally(() => pending.delete(query));
     pending.set(query, request);
     return request;
-  };
+  }
+  return Object.assign(requestLyrics, { saved });
 }
 
 export const requestLyrics = createLyricsRequester();

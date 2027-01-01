@@ -1,5 +1,12 @@
 import { CUBISM_CORE_URL } from "./model";
-import type { Framing, Scene, SceneOptions, View } from "./scene";
+import type {
+  Callbacks,
+  Framing,
+  Scene,
+  SceneOptions,
+  Start,
+  View,
+} from "./scene";
 
 export type { Framing };
 
@@ -14,15 +21,10 @@ export type SceneRequest =
   { type: "start"; canvas: OffscreenCanvas; options: SceneOptions } | Call;
 export type SceneReply =
   | { type: "progress"; share: number }
+  | { type: "head"; x: number; y: number }
   | { type: "ready" }
   | { type: "lost" }
   | { type: "failed"; error: string };
-
-type Callbacks = {
-  signal: AbortSignal;
-  onProgress?: (share: number) => void;
-  onLost: () => void;
-};
 
 /** Once a worker has failed, the next try draws on the page instead. */
 let workerFailed = false;
@@ -61,7 +63,7 @@ function canDrawInWorker() {
 function startWorker(
   canvas: HTMLCanvasElement,
   options: SceneOptions,
-  { signal, onProgress, onLost }: Callbacks,
+  { signal, onProgress, onLost, onHead }: Callbacks,
 ) {
   const worker = new Worker(new URL("./scene.worker.ts", import.meta.url));
   const send = (request: SceneRequest, transfer: Transferable[] = []) =>
@@ -86,7 +88,8 @@ function startWorker(
         fail(event.message || "The Live2D worker failed.");
       worker.onmessage = ({ data }: MessageEvent<SceneReply>) => {
         if (data.type === "progress") onProgress?.(data.share);
-        else if (data.type === "lost") onLost();
+        else if (data.type === "head") onHead?.(data.x, data.y);
+        else if (data.type === "lost") onLost?.();
         else if (data.type === "failed") fail(data.error);
         else
           resolve({
@@ -115,9 +118,8 @@ function startWorker(
 export async function createStage(
   host: HTMLElement,
   url: string,
-  signal: AbortSignal,
-  onProgress?: (share: number) => void,
-  onLost?: () => void,
+  start: Start,
+  given: Callbacks,
 ): Promise<Stage | undefined> {
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "display:block;width:100%;height:100%";
@@ -129,15 +131,15 @@ export async function createStage(
   const options: SceneOptions = {
     ...view(),
     url,
+    start,
     touch: matchMedia("(pointer: coarse)").matches,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
   const callbacks: Callbacks = {
-    signal,
-    onProgress,
+    ...given,
     onLost: () => {
       canvas.style.display = "none";
-      onLost?.();
+      given.onLost?.();
     },
   };
   let scene: (Scene & { destroy: () => void }) | undefined;
@@ -146,15 +148,9 @@ export async function createStage(
   else {
     await loadCubismCore();
     const { createScene } = await import("./scene");
-    scene = await createScene(
-      canvas,
-      options,
-      signal,
-      onProgress,
-      callbacks.onLost,
-    );
+    scene = await createScene(canvas, options, callbacks);
   }
-  if (!scene || signal.aborted) {
+  if (!scene || given.signal.aborted) {
     scene?.destroy();
     return;
   }

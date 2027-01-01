@@ -8,7 +8,7 @@ import DeferredAnalytics from "../components/layout/deferred-analytics";
 import "./fonts/index.css";
 import "./globals.css";
 import { HOME_CONTENT, SITE_URL } from "../lib/og/resolver";
-import { agentMetaTags } from "../lib/agent-discovery";
+import { agentMetaTags } from "../lib/discovery/agent-discovery";
 import { bootScript, THEME_COLOR } from "../lib/theme/theme";
 import { docsHostScript } from "../lib/docs/docs-host";
 import { OG_IMAGE } from "../lib/og/metadata";
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   title: HOME_CONTENT.title,
   description: HOME_CONTENT.description,
   metadataBase: new URL(SITE_URL),
-  // Points agents at the site-wide search (see lib/agent-discovery.ts).
+  // Points agents at the site-wide search (see lib/discovery/agent-discovery.ts).
   other: agentMetaTags,
   // Site-wide share image for pages without their own (docs, 404).
   openGraph: {

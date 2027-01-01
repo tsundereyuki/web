@@ -4,6 +4,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* A long list scrolls, under the title: the popup's height (tag-dialog.module.css)
+     less the title and padding. */
+  max-height: calc(min(70dvh, 560px) - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 8px;
 }
 
 .item {

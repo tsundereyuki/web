@@ -7,7 +7,7 @@ content/pages/<page>/en.mdx
 content/pages/<page>/th.mdx
 ```
 
-- `home/`: the bio on the home page.
+- `home/`: the bio on the home page; its `# ` line is the greeting on top.
 - `blog/`: the intro under the Blog heading.
 - `collections/`: the intro under the Collections heading.
 

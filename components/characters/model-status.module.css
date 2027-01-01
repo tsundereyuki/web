@@ -1,0 +1,158 @@
+/*
+ * The outer border wraps in behind it, as it does behind the top corners
+ * (corner-status.module.css), and a white line runs along that edge while the
+ * model loads.
+ */
+.status {
+  position: fixed;
+  z-index: 41;
+  /* A pixel over the border, so no seam shows between them. */
+  right: calc(var(--frame-right) - 1px);
+  bottom: calc(var(--frame-bottom) - 1px);
+  color: rgb(255 255 255 / 62%);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  height: 27px;
+  padding-inline: 12px;
+}
+/*
+ * model-status.tsx sets --r and animates the other two: --grown from 0 to 1,
+ * and --width to the content's. At 0 it's exactly the frame's own corner, flat
+ * in its bottom edge with the frame's rounding beside it, so the border bends
+ * from the one shape into the other.
+ */
+.edge {
+  --corner: calc(var(--r) * var(--grown));
+  --side: calc(
+    var(--frame-radius) + (var(--r) - var(--frame-radius)) * var(--grown)
+  );
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--frame-radius) * (1 - var(--grown)) + var(--width));
+  height: calc(1px + 26px * var(--grown));
+  border-top-left-radius: var(--corner);
+  background: var(--page-background);
+}
+/* The frame's rounded corners, moved to where the border now turns. */
+.edge::before,
+.edge::after {
+  content: "";
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--size) - 0.5px),
+    var(--page-background) var(--size)
+  );
+}
+.edge::before {
+  --size: var(--side);
+  right: 1px;
+  bottom: 100%;
+}
+.edge::after {
+  --size: var(--corner);
+  right: 100%;
+  bottom: 1px;
+}
+
+.line {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(255 255 255 / 18%);
+  stroke-width: 1.25px;
+  stroke-linecap: round;
+}
+.line path {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.status[data-loading] .line path {
+  opacity: 1;
+}
+/* A third of the edge, in at one end and out at the other. */
+.run {
+  stroke: #ffffff;
+  stroke-dasharray: 34 200;
+  stroke-dashoffset: 34;
+}
+.status[data-loading] .run {
+  animation: run 1.8s linear infinite;
+}
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* In px: text on phones is small enough to make it all but invisible. */
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: #ffffff;
+}
+/* A faint ring rather than dots, too small to see here: the arc alone looks off
+   centre. */
+.spinner path:first-child {
+  stroke-dasharray: none;
+  opacity: 0.25;
+  animation: none;
+}
+
+/* Room for two digits from the start, after the number, so that nothing moves
+   as it counts and the gaps stay even. */
+.status[data-loading] .value {
+  min-width: 3.4ch;
+}
+
+/* The navbar fills a phone's width, so there it's in the border under it, level
+   with the links in its corners (.frameLink in main-frame.module.css). */
+@media (max-width: 767px) {
+  .status {
+    right: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: 0;
+  }
+  .edge {
+    display: none;
+  }
+  .content {
+    height: var(--frame-bottom-gap);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  .spinner {
+    width: 12px;
+    height: 12px;
+  }
+}
+/* Keeps clear of the links on either side. */
+@media (max-width: 350px) {
+  .what {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .run {
+    display: none;
+  }
+}

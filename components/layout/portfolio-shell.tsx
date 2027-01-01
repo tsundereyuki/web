@@ -2,12 +2,12 @@
 
 import type { ReactNode } from "react";
 import PageTransition from "./page-transition";
-import MainFrame from "./main-frame";
-import PortfolioNavbar from "./portfolio-navbar";
+import MainFrame from "../frame/main-frame";
+import PortfolioNavbar from "../navbar/portfolio-navbar";
 import PortfolioPreloads from "./portfolio-preloads";
 import CornerStatus from "../status/corner-status";
 import SiteSettingsProvider from "../settings/site-settings-provider";
-import styles from "./portfolio-navbar.module.css";
+import styles from "../navbar/portfolio-navbar.module.css";
 export default function PortfolioShell({ children }: { children: ReactNode }) {
   return (
     <SiteSettingsProvider>

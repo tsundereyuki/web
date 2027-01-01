@@ -75,3 +75,26 @@ export function reconcileLyricsPlayback(
     sourceUpdatedAt,
   };
 }
+
+let last: LyricsPlayback | null = null;
+
+/**
+ * reconcileLyricsPlayback, where a copy of the widget that has just appeared
+ * (no `previous`) goes on from the copy it replaces. The song's last update can
+ * be minutes old by then, too old to tell the position from.
+ */
+export function followPlayback(
+  previous: LyricsPlayback | null,
+  track: SpotifyView,
+  updatedAt: number,
+  now: number,
+): LyricsPlayback {
+  const replaced = updatedAt && last?.sourceUpdatedAt === updatedAt;
+  last = reconcileLyricsPlayback(
+    previous ?? (replaced ? last : null),
+    track,
+    updatedAt,
+    now,
+  );
+  return last;
+}

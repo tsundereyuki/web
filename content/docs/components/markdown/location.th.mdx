@@ -1,6 +1,6 @@
 ---
 title: Location
-description: แสดงสถานที่เป็น "จังหวัด, ประเทศ" และเปิดใน Google Maps
+description: แสดงสถานที่เป็น "จังหวัด, ประเทศ" พร้อมคำอธิบายในหน้าต่างป๊อปอัป
 ---
 
 ## วิธีใช้
@@ -16,7 +16,7 @@ description: แสดงสถานที่เป็น "จังหวั�
 
 จะแสดงเป็น <Location province="Chiang Mai" country="Thailand" />, <Location country="Japan" />, <Location province="Bangkok">บ้าน</Location> และ <color nonbinary><Location province="Chiang Mai" country="Thailand" /></color>
 
-คลิกแล้วจะค้นหาสถานที่นั้นใน Google Maps ในแท็บใหม่ ซึ่งจะแสดงพื้นที่นั้น
+คลิกแล้วจะเปิดหน้าต่างที่มีสรุปสั้น ๆ ของสถานที่ และปุ่มเปิดใน Google Maps ข้อความสรุปอยู่ใน `PLACES` ใน `components/mdx/places.ts` ทั้งภาษาอังกฤษและไทย สถานที่ที่ไม่อยู่ในนั้นจะแสดงแค่ชื่อและปุ่ม ถ้าเปิดในแท็บใหม่หรือไม่มี JavaScript แท็กจะไปที่ Google Maps โดยตรง
 
 ## Props
 
@@ -44,4 +44,4 @@ description: แสดงสถานที่เป็น "จังหวั�
 
 ## ซอร์สโค้ด
 
-`components/mdx/location.tsx`
+`components/mdx/location.tsx`, `components/mdx/location-dialog.tsx` และ `components/mdx/places.ts`

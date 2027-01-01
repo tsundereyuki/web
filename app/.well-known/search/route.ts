@@ -1,4 +1,4 @@
-import { AGENT_SEARCH_ENDPOINT } from "../../../lib/agent-discovery";
+import { AGENT_SEARCH_ENDPOINT } from "../../../lib/discovery/agent-discovery";
 import { searchResultsMarkdown } from "../../../lib/docs/search-markdown";
 import { searchSite } from "../../../lib/docs/site-search";
 

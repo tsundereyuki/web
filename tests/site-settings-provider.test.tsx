@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createWindow } from "@mixmark-io/domino";
 import { act } from "react";
 import SiteSettingsProvider from "../components/settings/site-settings-provider";
-import PortfolioNavbar from "../components/layout/portfolio-navbar";
+import PortfolioNavbar from "../components/navbar/portfolio-navbar";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import ShapeGrid from "../components/effects/ShapeGrid";
 import { createRequire } from "node:module";
@@ -84,6 +84,10 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
       observe() {}
       unobserve() {}
       disconnect() {}
+    },
+    // The navbar follows the playing song over this; here nothing plays.
+    WebSocket: class {
+      close() {}
     },
     requestAnimationFrame: (callback: () => void) => setTimeout(callback, 0),
     cancelAnimationFrame: (id: ReturnType<typeof setTimeout>) =>

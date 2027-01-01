@@ -5,7 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
-import { originAt } from "@/lib/dialog-origin";
+import { originAt } from "@/lib/transitions/dialog-origin";
 import type { Place } from "./places";
 import flagStyles from "./flag-dialog.module.css";
 import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";

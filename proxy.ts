@@ -7,8 +7,15 @@ import { createI18nMiddleware } from "fumadocs-core/i18n/middleware";
 import { docsHostRedirect } from "./lib/docs/docs-host";
 import { i18n } from "./lib/i18n/i18n";
 import { languageRedirect } from "./lib/i18n/language-paths";
-import { htmlToMarkdown, prefersMarkdown, readHtml } from "./lib/markdown";
-import { AGENT_LINK_HEADER, withAgentFrontMatter } from "./lib/agent-discovery";
+import {
+  htmlToMarkdown,
+  prefersMarkdown,
+  readHtml,
+} from "./lib/discovery/markdown";
+import {
+  AGENT_LINK_HEADER,
+  withAgentFrontMatter,
+} from "./lib/discovery/agent-discovery";
 
 // Fumadocs i18n: serves /docs as English and /th/docs as Thai, and sends
 // /en/docs back to /docs.

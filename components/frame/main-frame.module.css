@@ -1,0 +1,346 @@
+/*
+ * Frame geometry, shared with the navbar (portfolio-navbar.module.css) and the
+ * home profile (home.module.css). Scoped to pages that show the frame, so the
+ * docs and standalone pages keep their own background.
+ */
+:global(html:has([data-main-frame])) {
+  /*
+   * Outside the frame: tinted by the playing song's cover (song-accent.tsx),
+   * pure black with nothing playing.
+   */
+  --page-background: var(--song-background);
+  /*
+   * The gap, corners and notch rounding scale with the screen: tight on
+   * phones (leaving the notch room for the opened menu), roomier on large
+   * monitors. 320px → 1440px → 2560px: gap 6 → 13 → 22, corners 14 → 21 → 26.
+   */
+  --frame-gap: clamp(6px, 0.8vw + 1.5px, 22px);
+  --frame-top: calc(var(--frame-gap) + env(safe-area-inset-top, 0px));
+  /* Taller than the other gaps, to hold the GitHub name (.copyright). */
+  --frame-bottom-gap: max(var(--frame-gap), 22px);
+  --frame-bottom: calc(
+    var(--frame-bottom-gap) + env(safe-area-inset-bottom, 0px)
+  );
+  --frame-left: max(var(--frame-gap), env(safe-area-inset-left, 0px));
+  --frame-right: max(var(--frame-gap), env(safe-area-inset-right, 0px));
+  --frame-radius: clamp(14px, 0.6vw + 12px, 26px);
+  /* The frame's surface: faint glows over a near-black gradient. */
+  --frame-glow-top: rgb(255 255 255 / 4.5%);
+  --frame-glow-bottom: rgb(255 232 214 / 2.5%);
+  --frame-fill-from: rgb(28 26 26 / 98%);
+  --frame-fill-to: rgb(12 12 12 / 98%);
+  --frame-edge-light: rgb(255 255 255 / 3%);
+  /* Rounding of the notch's top corners and of the frame where it meets it. */
+  --notch-radius: clamp(13px, 0.5vw + 12px, 22px);
+  /* The notch's height above the frame's bottom edge (navbar included). */
+  --notch-height: 41px;
+  /*
+   * Text, spacing and page widths follow the screen together: 14.5px (the
+   * site's body size) on tablets and laptops, up to 20px on large monitors,
+   * less on phones (below) and on short screens, such as a tablet on its side
+   * under Safari's toolbar. 1280px → 14.5, 1920×1080 → 16.25, 2560×1440 → 18.
+   */
+  font-size: clamp(
+    13px,
+    min(1.85svh, max(14.5px, 11px + min(0.2734vw, 0.4861vh))),
+    20px
+  );
+  /* type-scale.css's sizes, as multiples of that. */
+  --text-2xs: 0.7931rem;
+  --text-2xs--line-height: 1.1724rem;
+  --text-xs: 0.8621rem;
+  --text-xs--line-height: 1.1724rem;
+  --text-sm: 0.931rem;
+  --text-sm--line-height: 1.4483rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5862rem;
+  --text-lg: 1.1379rem;
+  --text-lg--line-height: 1.7241rem;
+  --text-xl: 1.2759rem;
+  --text-xl--line-height: 1.8621rem;
+  --text-2xl: 1.5517rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.8276rem;
+  --text-3xl--line-height: 2.2759rem;
+  --text-4xl: 2.2414rem;
+  --text-4xl--line-height: 2.6897rem;
+  --text-5xl: 2.7931rem;
+  --text-5xl--line-height: 3.1034rem;
+}
+/* Phones, either way up: 11px on the narrowest, 11.5px from 400px. The smallest
+   text stops shrinking before it gets hard to read. */
+@media (max-width: 767px), (max-height: 499px) {
+  :global(html:has([data-main-frame])) {
+    /* 11px to 11.5px, in % to grow with the reader's own font size. Not rem:
+       Safari takes that from the last frame's size while the song's colour
+       fades on <html>, so all text shrinks to nothing. */
+    font-size: clamp(68.75%, 2.875vw, 71.875%);
+    --text-2xs: max(0.7931rem, 10px);
+    --text-xs: max(0.8621rem, 10.5px);
+    --notch-height: 38px;
+  }
+}
+/* Shrinks with the navbar's buttons (--nav-item-size). iPads start at 744px. */
+@media (max-width: 743px) {
+  :global(html:has([data-main-frame])) {
+    --notch-height: clamp(32px, 1.82vw + 26.2px, 38px);
+  }
+}
+.frame {
+  position: fixed;
+  z-index: 0;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+  border-radius: var(--frame-radius);
+  /*
+   * Some browsers (iOS Safari above all) don't clip a playing <video> or a
+   * composited child to border-radius with overflow: hidden alone, leaving
+   * square corners; clip-path clips everything inside to the rounded shape.
+   */
+  clip-path: inset(0 round var(--frame-radius));
+  /* Restrained ambient light: a soft glow top left, a warmer one bottom right. */
+  background:
+    radial-gradient(ellipse at 20% 0%, var(--frame-glow-top), transparent 55%),
+    radial-gradient(
+      ellipse at 85% 100%,
+      var(--frame-glow-bottom),
+      transparent 60%
+    ),
+    linear-gradient(145deg, var(--frame-fill-from), var(--frame-fill-to));
+  /*
+   * Hidden under the 98%-opaque fill. iOS 26 Safari colours its status bar
+   * and toolbar from a fixed element's background-color (theme-color is
+   * ignored), so this gives the song colour there instead of transparent.
+   */
+  background-color: var(--song-background);
+  /* A hairline of light along the top edge, for a faint glassy surface. */
+  box-shadow: inset 0 1px 0 var(--frame-edge-light);
+  pointer-events: none;
+}
+/*
+ * The visit's first still, painted straight from the server HTML: the <head>
+ * script (backgroundPreloadScript) sets --first-still before anything renders,
+ * so the background shows without waiting for React. The <img> still below
+ * covers it once loaded, and StillBackground then clears the property.
+ */
+.frame {
+  /* How much of the background picture or video shows through; lower is darker. */
+  --background-strength: 0.27;
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--first-still, none) center / cover no-repeat;
+  opacity: var(--background-strength);
+  pointer-events: none;
+}
+/*
+ * The now-playing music video (frame-video-background.tsx), clipped to the
+ * frame and dimmed so the frame's gradient still reads over it. Hidden until
+ * it's actually playing, so a slow or failed load shows the plain frame.
+ */
+.frame {
+  overflow: hidden;
+}
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 800ms ease;
+  pointer-events: none;
+  /* Above the frame's fill, below everything drawn on the page. */
+  z-index: -1;
+}
+.video[data-visible] {
+  opacity: var(--background-strength);
+}
+/*
+ * Never a play button: WebKit (iOS/iPadOS Safari) draws its own start-playback
+ * button over a video it won't autoplay (Low Power Mode, a reload), even
+ * without `controls`. The video is decorative, so all native controls go.
+ */
+/* One rule each: an unknown pseudo-element would drop a whole selector list. */
+.video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls-enclosure {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.video::-webkit-media-controls {
+  display: none !important;
+  -webkit-appearance: none;
+}
+/* The random still (public/bg) shown while no video plays, under the video. */
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 800ms ease;
+  pointer-events: none;
+  z-index: -2;
+}
+.still[data-visible] {
+  opacity: var(--background-strength);
+}
+
+/* Winter mode's falling and settled snow (effects/snow-canvas.tsx). */
+.snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Flakes stay inside the frame's rounded corners. */
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/*
+ * Strips at the screen's top and bottom for Safari 26's bars (song-accent.tsx).
+ * It takes the colour of the fixed element it finds 4px in from the middle of
+ * each edge, if that is over 10px thick and nothing lies over or clips it. So
+ * they are in front of all but dialogs, which dim the bars themselves, and
+ * masked to never show.
+ */
+.safariTint {
+  position: fixed;
+  z-index: 79;
+  left: 0;
+  right: 0;
+  height: 12px;
+  /* Not the fading --song-background: Safari may sample mid-fade and keep it. */
+  background-color: var(--song-bar, #000000);
+  mask-image: linear-gradient(transparent, transparent);
+  pointer-events: none;
+}
+.safariTint[data-edge="top"] {
+  top: 0;
+}
+.safariTint[data-edge="bottom"] {
+  bottom: 0;
+}
+
+/*
+ * The outer border, in front of the pages, so what scrolls goes behind it
+ * rather than over it and around the navbar's notch. It's the shadow of a box
+ * the frame's shape, which also holds the snow (winter-snow.tsx), so it falls
+ * and settles in front of the pages too. Under the chibis, the links below and the navbar.
+ */
+.border {
+  position: fixed;
+  z-index: 40;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+  border-radius: var(--frame-radius);
+  box-shadow: 0 0 0 100px var(--page-background);
+  pointer-events: none;
+}
+
+/*
+ * Small links in the gap under the frame: "tsundereyuki" at its
+ * bottom-left corner (.copyright) and "credits" at its bottom-right
+ * (.credits, credits-dialog.tsx).
+ */
+.frameLink {
+  position: fixed;
+  z-index: 41;
+  bottom: env(safe-area-inset-bottom, 0px);
+  height: var(--frame-bottom-gap);
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 62%);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.frameLink:hover,
+.frameLink:focus-visible {
+  color: rgb(255 255 255 / 85%);
+}
+.copyright {
+  left: calc(var(--frame-left) + var(--frame-radius));
+}
+/* The name, in a light pink to light green gradient that brightens on hover. */
+.name {
+  background: linear-gradient(90deg, #ffc2dd, #c4f5d2);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-weight: 500;
+  opacity: 0.8;
+  transition: opacity 180ms ease;
+}
+.copyright:hover .name,
+.copyright:focus-visible .name {
+  opacity: 1;
+}
+.credits {
+  right: calc(var(--frame-right) + var(--frame-radius));
+}
+
+/*
+ * The loading bar (loading-progress.tsx), in the middle of the border's top
+ * side. It slows down towards 90% while something loads, then runs to the end
+ * and fades. The short delay keeps it away from loads that are over at once.
+ */
+.loadingProgress {
+  position: absolute;
+  top: calc(var(--frame-gap) / -2 - 1px);
+  right: var(--frame-radius);
+  left: var(--frame-radius);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--song-accent);
+  opacity: 0;
+  transform: scaleX(1);
+  transform-origin: left;
+  transition:
+    transform 200ms ease-out,
+    opacity 250ms ease 200ms;
+  pointer-events: none;
+}
+.loadingProgress[data-loading] {
+  opacity: 1;
+  transform: scaleX(0.9);
+  transition:
+    transform 12s cubic-bezier(0.05, 0.7, 0.1, 1),
+    opacity 150ms ease 150ms;
+}
+@starting-style {
+  .loadingProgress[data-loading] {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}

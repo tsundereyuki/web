@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import AskForm from "../ask/ask-form";
 import { useSiteSettings } from "../../../components/settings/site-settings-provider";
-import { getBirthdayWishWindow } from "../../../lib/birthday";
+import { getBirthdayWishWindow } from "../../../lib/more/birthday";
 
 export default function BirthdayWishForm() {
   const { language, t } = useSiteSettings();

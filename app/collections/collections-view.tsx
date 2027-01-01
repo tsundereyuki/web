@@ -12,9 +12,9 @@ import {
   thaiGenre,
   type FilterId,
   type Selection,
-} from "../../lib/collection-filters";
-import { coverSrcSet } from "../../lib/cover-sizes";
-import type { CollectionItem } from "../../lib/collections";
+} from "../../lib/cms/collection-filters";
+import { coverSrcSet } from "../../lib/cms/cover-sizes";
+import type { CollectionItem } from "../../lib/cms/collections";
 
 /** Covers likely on screen at once: loaded right away, the rest on scroll. */
 const FIRST_COVERS = 8;
@@ -146,7 +146,7 @@ function Filters({
           }
           data-chosen={selection[id] !== undefined || undefined}
           // 16px text on phones, or iOS zooms in on focus.
-          className="h-9 max-w-[calc(50%-4px)] min-w-0 rounded-lg border glass px-2.5 text-[16px] text-ellipsis text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-chosen:bg-accent data-chosen:text-foreground sm:max-w-56 sm:text-sm"
+          className="h-9 max-w-[calc(50%-4px)] max-[743px]:min-h-[28px] min-w-0 rounded-lg border glass px-2.5 text-[16px] text-ellipsis text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-chosen:bg-accent data-chosen:text-foreground sm:max-w-56 sm:text-sm"
         >
           <option value="">{names[id].all}</option>
           {filterOptions(books, id, selection).map(({ value, count }) => (

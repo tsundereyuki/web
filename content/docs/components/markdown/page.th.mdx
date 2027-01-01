@@ -1,0 +1,63 @@
+---
+title: page
+description: ลิงก์ไปหน้าต่าง ๆ ในเว็บ พร้อมไอคอนของหน้านั้น
+---
+
+## วิธีใช้
+
+```mdx
+<page dev />
+<page name="blog" />
+<page profile>เกี่ยวกับเรา</page>
+```
+
+จะแสดงเป็น <page dev />, <page name="blog" /> และ <page profile>เกี่ยวกับเรา</page>
+
+ลิงก์จะแสดงไอคอนและชื่อของหน้าเป็นภาษาเดียวกับเว็บ (อังกฤษหรือไทย) และเปิดโดยไม่โหลดทั้งหน้าใหม่ เหมือนแถบนำทาง
+
+## Props
+
+| Prop                  | คำอธิบาย                                            |
+| --------------------- | -------------------------------------------------- |
+| _(ชื่อเปล่า)_ หรือ `name` | หน้าที่จะลิงก์ไป จากรายการด้านล่าง `name` ไม่สนตัวพิมพ์เล็กใหญ่ |
+| ข้อความข้างใน           | ข้อความที่จะแสดงแทนชื่อหน้า                              |
+
+ถ้าไม่ระบุหน้า หรือไม่รู้จักหน้านั้น จะไม่แสดงอะไร
+
+## หน้าที่มี
+
+| ชื่อ         | ตัวอย่าง            | หน้า     |
+| ---------- | ----------------- | ------- |
+| `home`     | <page home />     | หน้าแรก  |
+| `profile`  | <page profile />  | โปรไฟล์  |
+| `dev`      | <page dev />      | งานพัฒนา |
+| `blog`     | <page blog />     | บล็อก    |
+| `more`     | <page more />     | เพิ่มเติม  |
+| `newyear`  | <page newyear />  | ปีใหม่    |
+| `birthday` | <page birthday /> | วันเกิด   |
+| `ask`      | <page ask />      | ถามเรา  |
+| `socials`  | <page socials />  | โซเชียล  |
+| `docs`     | <page docs />     | เอกสาร  |
+
+เพิ่มได้ใน `PAGES` ใน `components/mdx/page-link.tsx` โดยใส่ชื่อภาษาอังกฤษและไทย ที่อยู่ และไอคอน
+
+## ใส่สี
+
+ห่อด้วย [`<color>`](./color) เพื่อใส่สี รวมถึงไอคอน ใช้ได้ทั้งสีที่มีชื่อ ไล่สี และ preset:
+
+```mdx
+<color pink>
+  <page dev />
+</color>
+<color gradient="claude, pink">
+  <page profile />
+</color>
+```
+
+จะแสดงเป็น <color pink><page dev /></color> และ <color gradient="claude, pink"><page profile /></color> ถ้าเป็นไล่สี ไอคอนจะใช้สีทางซ้ายสุด
+
+ถ้าวาง `<color>` ไว้ข้างในแทน เช่น `<page dev><color pink>โปรเจกต์ของเรา</color></page>` จะใส่สีเฉพาะข้อความ
+
+## ซอร์สโค้ด
+
+`components/mdx/page-link.tsx` ส่วน `<page>` จะถูกเปลี่ยนชื่อเป็น `<PageLink>` ตอนคอมไพล์ โดย `lib/mdx/remark-color-tag.ts`

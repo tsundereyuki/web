@@ -17,7 +17,7 @@ import {
   shift,
   useFloating,
 } from "@floating-ui/react-dom";
-import { GROW_SPRING } from "@/lib/dialog-origin";
+import { GROW_SPRING } from "@/lib/transitions/dialog-origin";
 import borderStyles from "./dialog-border.module.css";
 import styles from "./tag-dialog.module.css";
 

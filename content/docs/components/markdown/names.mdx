@@ -1,0 +1,60 @@
+---
+title: names
+description: A button that opens a list of other names in a dialog.
+---
+
+## Usage
+
+```mdx
+<names />
+<names>yuki</names>
+<names list="default">my other names</names>
+```
+
+Renders as <names />, <names>yuki</names> and <names list="default">my other names</names>.
+
+Clicking it opens a dialog with the list's title and its names, each with how to read it and a short note where there is one. The title and notes follow the site's language (English or Thai).
+
+## Props
+
+| Prop     | Description                                             |
+| -------- | ------------------------------------------------------- |
+| `list`   | Which list to open. Defaults to `default`.              |
+| children | Text to show on the button instead of the list's title. |
+
+An unknown `list` renders nothing.
+
+## Editing the lists
+
+The lists are in `NAME_LISTS` in `content/names/index.ts`. Add one there and `<names list="friends" />` opens it:
+
+```ts
+friends: {
+  title: { en: "Friends", th: "เพื่อน" },
+  names: [
+    { name: "Hana" },
+    { name: "雪", reading: "Yuki", note: { en: "In Japanese", th: "ภาษาญี่ปุ่น" } },
+  ],
+},
+```
+
+Only `name` is needed for each entry; `reading` and `note` are optional.
+
+## With color
+
+Wrap it in [`<color>`](./color) to color it. Named colors, gradients and presets all work:
+
+```mdx
+<color pink>
+  <names />
+</color>
+<color nonbinary>
+  <names />
+</color>
+```
+
+Renders as <color pink><names /></color> and <color nonbinary><names /></color>.
+
+## Source
+
+`components/mdx/names.tsx` and `content/names/index.ts`.

@@ -189,3 +189,34 @@
   background: rgb(0 0 0 / 45%);
   color: #fff;
 }
+
+/* Phones: closer to the size of the text around it. */
+@media (max-width: 743px), (max-height: 499px) {
+  .content {
+    gap: 14px;
+    padding: 14px;
+    font-size: max(13px, 1rem);
+  }
+  .title {
+    font-size: max(14.5px, 1.1rem);
+  }
+  .banner {
+    width: calc(100% + 28px);
+    margin: -14px -14px 0;
+  }
+  .headingIcon {
+    width: 38px;
+    height: 38px;
+  }
+  .facts {
+    font-size: max(11.5px, 0.87rem);
+  }
+  .byline,
+  .credit {
+    font-size: max(11px, 0.83rem);
+  }
+  .credit {
+    margin: 0 -14px -14px;
+    padding: 8px 14px;
+  }
+}

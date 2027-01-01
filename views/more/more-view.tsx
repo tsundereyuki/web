@@ -1,5 +1,5 @@
-import { findMorePage } from "../../lib/more-pages";
-import { isNewYearSeason } from "../../lib/newyear";
+import { findMorePage } from "../../lib/more/more-pages";
+import { isNewYearSeason } from "../../lib/more/newyear";
 import AskView from "./ask/ask-page";
 import BirthdayView from "./birthday/birthday-page";
 import NewYearView from "./newyear/newyear-page";

@@ -84,3 +84,17 @@ export const L2D_OPTIONS = {
   flash: false,
   "flying-head": false,
 };
+
+/**
+ * How big the model is on Home, and where. Phones have their own values, as the
+ * bio leaves her less room there.
+ *
+ * size: 1 is the usual size, 1.5 half as big again.
+ * offset: from her usual place, in percent of her own width (x) and height (y),
+ * so it looks the same on every screen. Positive x is right, positive y is down.
+ * Moved up, she shows where the picture of her ends.
+ */
+export const L2D_PLACEMENT = {
+  desktop: { size: 1, offset: { x: 0, y: 0 } },
+  phone: { size: 1, offset: { x: 0, y: 0 } },
+};

@@ -45,10 +45,12 @@ export default function L2dViewer({ initial }: { initial: string[] }) {
       }
     });
   const [framing, setFraming] = useState<Framing>("full");
+  // Kept, as saving changes `initial` and a new start would reload the model.
+  const [start] = useState({ framing, toggles: initial });
 
   useEffect(() => {
     const abort = new AbortController();
-    createStage(host.current!, MODEL_URL, abort.signal).then(
+    createStage(host.current!, MODEL_URL, start, { signal: abort.signal }).then(
       (created) => {
         if (!created) return;
         if (abort.signal.aborted) return created.destroy();
@@ -66,7 +68,7 @@ export default function L2dViewer({ initial }: { initial: string[] }) {
       stage.current?.destroy();
       stage.current = undefined;
     };
-  }, []);
+  }, [start]);
 
   useEffect(() => stage.current?.setToggles(active), [active, status]);
   useEffect(() => stage.current?.setFraming(framing), [framing, status]);

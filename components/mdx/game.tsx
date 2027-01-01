@@ -5,7 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { Dialog } from "radix-ui";
 import { GamepadIcon, XIcon } from "@curet/icons";
 import { useOptionalSiteSettings } from "@/components/settings/site-settings-provider";
-import { originAt } from "@/lib/dialog-origin";
+import { originAt } from "@/lib/transitions/dialog-origin";
 import type { GameInfo } from "@/lib/games";
 import { readWidgetSnapshot, requestWidget } from "@/lib/github/widget-request";
 import { TagDialogContent, tagDialogWarmers } from "./tag-dialog-lazy";
