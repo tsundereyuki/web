@@ -62,7 +62,7 @@ export default function ModelStatus({ status }: { status: Status }) {
         <path d={path} />
         <path d={path} pathLength={100} className={styles.run} />
       </svg>
-      {loading && <Spinner className="size-3 text-white" label={null} />}
+      {loading && <Spinner className={styles.spinner} label={null} />}
       <span className={styles.name}>{loading ? "loading model" : "model"}</span>
       <span className={styles.value}>{loading ? `${status}%` : status}</span>
     </motion.div>

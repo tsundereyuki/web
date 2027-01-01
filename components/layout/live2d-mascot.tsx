@@ -27,18 +27,21 @@ const subscribe = (update: () => void) => {
 const RETRY_MS = 5_000;
 /** How long the status stays once she is there, or has failed to load. */
 const DONE_MS = 2_000;
+/** Times she's put back after the browser took her graphics memory. */
+const MAX_REBUILDS = 2;
 
 /** Loads the model, once more if its host drops the first download. */
 async function load(
   host: HTMLElement,
   signal: AbortSignal,
   onProgress: (share: number) => void,
+  onLost: () => void,
 ) {
   const [{ createStage }, { MODEL_URL, startingToggles }] = await Promise.all([
     import("@/lib/l2d/stage"),
     import("@/lib/l2d/model"),
   ]);
-  const create = () => createStage(host, MODEL_URL, signal, onProgress);
+  const create = () => createStage(host, MODEL_URL, signal, onProgress, onLost);
   const stage = await create().catch(async () => {
     await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
     return signal.aborted ? undefined : create();
@@ -61,6 +64,7 @@ function Mascot() {
   const host = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>();
   const [status, setStatus] = useState<Status>();
+  const [rebuilds, setRebuilds] = useState(0);
 
   useEffect(() => {
     // Not onSlowConnection(): the browser judges that by past waits, and her own
@@ -77,10 +81,20 @@ function Mascot() {
       // She still has to be set up once it's all there, so never 100.
       if (!abort.signal.aborted) setStatus(Math.floor(share * 99));
     };
+    const onLost = () => {
+      if (rebuilds === MAX_REBUILDS) return;
+      // Browsers often take it from a page in the background.
+      if (document.hidden)
+        document.addEventListener("visibilitychange", onLost, {
+          once: true,
+          signal: abort.signal,
+        });
+      else setRebuilds(rebuilds + 1);
+    };
     // The model is large, so the page comes first.
     const cancel = whenIdle(() => {
       onProgress(0);
-      load(host.current!, abort.signal, onProgress).then(
+      load(host.current!, abort.signal, onProgress, onLost).then(
         (loaded) => {
           if (abort.signal.aborted) return loaded?.destroy();
           created = loaded;
@@ -102,7 +116,7 @@ function Mascot() {
       setStage(undefined);
       setStatus(undefined);
     };
-  }, [wanted]);
+  }, [wanted, rebuilds]);
 
   useEffect(() => stage?.setPaused(!home), [stage, home]);
 

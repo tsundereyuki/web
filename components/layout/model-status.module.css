@@ -78,11 +78,19 @@
   }
 }
 
+/* In px: text on phones is small enough to make it all but invisible. */
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: #ffffff;
+}
+
 /* The navbar leaves room for the number alone, or on the narrowest, neither. */
 @media (max-width: 767px) {
   .status {
     gap: 4px;
-    padding-inline: 7px;
+    padding-inline: 6px;
   }
   .name {
     display: none;

@@ -8,7 +8,7 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import ShapeGrid from "../components/effects/ShapeGrid";
 import { createRequire } from "node:module";
 
-const { mock } = createRequire(import.meta.url)("bun:test");
+const { mock, setSystemTime } = createRequire(import.meta.url)("bun:test");
 import { SETTINGS_KEY } from "../lib/site-settings";
 
 test("language controls, locale preferences, and ShapeGrid hover colors follow the site accent", async (context) => {
@@ -162,6 +162,17 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
     browser.document.querySelector<HTMLButtonElement>(
       `button[data-winter-mode="${mode}"]`,
     )!;
+  // The winter setting only shows in December.
+  context.after(() => setSystemTime());
+  const reopenOn = async (date: Date) => {
+    setSystemTime(date);
+    await act(async () => settings.click());
+    await act(async () => settings.click());
+  };
+  await reopenOn(new Date(2027, 0, 2));
+  assert.ok(toggleLanguage());
+  assert.equal(winter("auto"), null);
+  await reopenOn(new Date(2026, 11, 15));
   assert.equal(winter("auto").getAttribute("aria-checked"), "true");
   await act(async () => winter("off").click());
   assert.equal(winter("off").getAttribute("aria-checked"), "true");

@@ -13,17 +13,24 @@ const MASK_SIZE = 1024;
 /** For its progress: streamed as it is, the .moc3 comes without its length. */
 const MOC_BYTES = 26_004_992;
 
-/** Told of the .moc3's arriving bytes, by the settings it is loaded for. */
-const mocProgress = new WeakMap<object, (bytes: number) => void>();
+/** How to download the .moc3, by the settings it is loaded for. */
+const mocDownloads = new WeakMap<
+  object,
+  { signal: AbortSignal; onBytes: (bytes: number) => void }
+>();
 
-async function download(url: string) {
-  const response = await fetch(url);
+async function download(url: string, signal?: AbortSignal) {
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`${url} responded ${response.status}`);
   return response;
 }
 
-async function unscrambled(url: string, onBytes?: (bytes: number) => void) {
-  const { body } = await download(url + SCRAMBLED);
+async function unscrambled(
+  url: string,
+  signal?: AbortSignal,
+  onBytes?: (bytes: number) => void,
+) {
+  const { body } = await download(url + SCRAMBLED, signal);
   const unscramble = scrambler(url.slice(url.lastIndexOf("/") + 1));
   // As it arrives: all 26 MB of the .moc3 at once would freeze the page.
   const plain = body!.pipeThrough(
@@ -49,10 +56,20 @@ export const loadMoc: Live2D["Live2DLoader"]["middlewares"][number] = async (
   if (!settings || file !== (settings as CubismModelSettings).moc)
     return next();
   const url = settings.resolveURL(file);
+  const { signal, onBytes } = mocDownloads.get(settings) ?? {};
   context.result = await (
-    await unscrambled(url, mocProgress.get(settings))
+    await unscrambled(url, signal, onBytes)
   ).arrayBuffer();
 };
+
+/**
+ * Frees the decoded textures, 16 MB each, once the graphics card has its copy:
+ * after the first drawn frame.
+ */
+export function freeImages(model: Live2DModel<CubismInternalModel>) {
+  for (const { source } of model.textures)
+    if (source.resource instanceof ImageBitmap) source.resource.close();
+}
 
 /**
  * Loads the model at `url`, whose .moc3 and textures come scrambled. They are
@@ -78,27 +95,37 @@ export async function loadModel(
   // Half for the .moc3, half for the textures: they take about as long.
   let bytes = 0;
   let images = 0;
-  const report = () =>
-    onProgress?.(
-      Math.min(bytes / MOC_BYTES, 1) / 2 + images / files.length / 2,
-    );
+  // When one file fails, the rest stop too, or they'd run on beside the retry.
+  const attempt = new AbortController();
+  const { signal } = attempt;
+  const report = () => {
+    if (!signal.aborted)
+      onProgress?.(
+        Math.min(bytes / MOC_BYTES, 1) / 2 + images / files.length / 2,
+      );
+  };
   report();
-  mocProgress.set(settings, (more) => {
-    bytes += more;
-    report();
+  mocDownloads.set(settings, {
+    signal,
+    onBytes(more) {
+      bytes += more;
+      report();
+    },
   });
 
   const textures = Promise.all(
     files.map(async (file) => {
-      const image = await (await unscrambled(file)).blob();
+      const image = await (await unscrambled(file, signal)).blob();
       images++;
       report();
-      return new pixi.Texture({
-        source: new pixi.ImageSource({
-          resource: await createImageBitmap(image),
-          alphaMode: "premultiply-alpha-on-upload",
-        }),
+      const source = new pixi.ImageSource({
+        resource: await createImageBitmap(image),
+        alphaMode: "premultiply-alpha-on-upload",
       });
+      // Pixi would drop it while she's paused, but by then the image it would
+      // need to upload it again is gone (freeImages).
+      source.autoGarbageCollect = false;
+      return new pixi.Texture({ source });
     }),
   );
   const [model, loaded] = await Promise.all([
@@ -111,7 +138,10 @@ export async function loadModel(
       useHighPrecisionMask: false,
     }) as Promise<Live2DModel<CubismInternalModel>>,
     textures,
-  ]);
+  ]).catch((error) => {
+    attempt.abort();
+    throw error;
+  });
   model.textures = loaded;
   // Each channel holds up to 3 by 3 masks, so a mask still gets more than the 256px
   // it would have had to itself.

@@ -4,7 +4,7 @@ import type {
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
 import { skipUnseen } from "./culling";
-import { loadModel } from "./load-model";
+import { freeImages, loadModel } from "./load-model";
 import { ALWAYS_ON, CUBISM_CORE_URL, toggleTargets } from "./model";
 
 export type Framing = "portrait" | "full";
@@ -135,12 +135,18 @@ function animate(internal: CubismInternalModel, still: boolean) {
   };
 }
 
-/** Draws the model into `host`, which it follows in size. */
+/**
+ * Draws the model into `host`, which it follows in size. The browser can take
+ * the canvas's graphics memory back, as iPads do when short of it. The engine
+ * doesn't recover from that, so the canvas is hidden and `onLost` called: what
+ * is left of the stage can only be destroyed.
+ */
 export async function createStage(
   host: HTMLElement,
   url: string,
   signal: AbortSignal,
   onProgress?: (share: number) => void,
+  onLost?: () => void,
 ): Promise<Stage | undefined> {
   await loadCubismCore();
   const [pixi, live2d] = await Promise.all([
@@ -155,12 +161,27 @@ export async function createStage(
     resizeTo: host,
     preference: "webgl",
     backgroundAlpha: 0,
-    antialias: true,
+    // Costs four times the canvas's memory, and sharp screens don't need it.
+    antialias: window.devicePixelRatio < 2,
     autoDensity: true,
     resolution: Math.min(window.devicePixelRatio, 2),
   });
   if (matchMedia("(pointer: coarse)").matches) app.ticker.maxFPS = TOUCH_FPS;
-  const discard = () => app.destroy({ removeView: true }, { children: true });
+  const { canvas } = app;
+  let ready = false;
+  let lost = false;
+  const lose = () => {
+    lost = true;
+    app.ticker.stop();
+    canvas.style.display = "none";
+    if (ready) onLost?.();
+  };
+  canvas.addEventListener("webglcontextlost", lose);
+  const discard = () => {
+    // Destroying the app gives the memory back too.
+    canvas.removeEventListener("webglcontextlost", lose);
+    app.destroy({ removeView: true }, { children: true });
+  };
   if (signal.aborted) {
     discard();
     return;
@@ -173,10 +194,11 @@ export async function createStage(
     discard();
     throw error;
   }
-  if (signal.aborted) {
+  if (signal.aborted || lost) {
     model.destroy({ texture: true, baseTexture: true });
     discard();
-    return;
+    if (signal.aborted) return;
+    throw new Error("The browser took the canvas's graphics memory back.");
   }
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -269,6 +291,13 @@ export async function createStage(
   );
 
   host.append(app.canvas);
+  ready = true;
+  // After the app's own drawing, which has a higher priority.
+  app.ticker.addOnce(
+    () => freeImages(model),
+    undefined,
+    pixi.UPDATE_PRIORITY.UTILITY,
+  );
 
   return {
     setToggles,
@@ -279,7 +308,7 @@ export async function createStage(
       layout();
     },
     setPaused(paused) {
-      if (paused) app.ticker.stop();
+      if (paused || lost) app.ticker.stop();
       else app.ticker.start();
     },
     destroy() {

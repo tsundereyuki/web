@@ -319,6 +319,7 @@
 }
 @media (max-width: 767px) {
   .navigationGroup {
+    --nav-item-size: 29px;
     padding-inline: 6px;
   }
   /* Phones open the menu beside the routes; pack the bar a little tighter so

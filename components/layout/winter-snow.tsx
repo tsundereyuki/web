@@ -11,7 +11,7 @@ const { Panel: SnowCanvas } = lazyPanel(() =>
 );
 const subscribe = () => () => {};
 
-/** Winter mode: snow in the main frame, in December or when switched on. */
+/** Winter mode: snow in the main frame, in December unless switched off. */
 export default function WinterSnow() {
   const { winter } = useSiteSettings();
   // The month is the visitor's, so it is only known in the browser.

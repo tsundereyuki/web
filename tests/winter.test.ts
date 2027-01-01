@@ -10,8 +10,9 @@ test("automatic winter mode snows in December only", () => {
   assert.equal(isWinter("auto", new Date(2027, 0, 1, 0, 0)), false);
 });
 
-test("an explicit winter choice overrides the month", () => {
-  assert.equal(isWinter("on", new Date(2026, 6, 1)), true);
+test("winter mode can be switched off, but never snows outside December", () => {
+  assert.equal(isWinter("on", new Date(2026, 11, 25)), true);
+  assert.equal(isWinter("on", new Date(2026, 6, 1)), false);
   assert.equal(isWinter("off", new Date(2026, 11, 25)), false);
 });
 

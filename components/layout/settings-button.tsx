@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { profileImages } from "@/generated/pfp-images";
-import { WINTER_MODES, type WinterMode } from "@/lib/theme/winter";
+import {
+  isWinterSeason,
+  WINTER_MODES,
+  type WinterMode,
+} from "@/lib/theme/winter";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import styles from "./portfolio-navbar.module.css";
 
+const subscribe = () => () => {};
 const LANGUAGES = [
   { value: "en", label: "English" },
   { value: "th", label: "ไทย" },
@@ -62,9 +67,15 @@ export function SettingsButton({
   );
 }
 
-/** The site's settings, shown in the notch above the navigation: language and winter mode. */
+/** The site's settings, shown in the notch above the navigation: language, and winter mode in December. */
 export function SettingsPanel({ id }: { id: string }) {
   const { language, setLanguage, winter, setWinter, t } = useSiteSettings();
+  // The month is the visitor's, so it is only known in the browser.
+  const winterSeason = useSyncExternalStore(
+    subscribe,
+    () => isWinterSeason(new Date()),
+    () => false,
+  );
   return (
     <div
       id={id}
@@ -94,28 +105,30 @@ export function SettingsPanel({ id }: { id: string }) {
           ))}
         </div>
       </div>
-      <div className={styles.settingsRow}>
-        <span>{t("Winter", "ฤดูหนาว")}</span>
-        <div
-          role="radiogroup"
-          aria-label={t("Winter mode", "โหมดฤดูหนาว")}
-          title={t("Auto snows in December", "อัตโนมัติ: หิมะตกในเดือนธันวาคม")}
-          className={styles.segmented}
-        >
-          {WINTER_MODES.map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              role="radio"
-              aria-checked={winter === mode}
-              data-winter-mode={mode}
-              onClick={() => setWinter(mode)}
-            >
-              {t(...WINTER_LABELS[mode])}
-            </button>
-          ))}
+      {winterSeason && (
+        <div className={styles.settingsRow}>
+          <span>{t("Winter", "ฤดูหนาว")}</span>
+          <div
+            role="radiogroup"
+            aria-label={t("Winter mode", "โหมดฤดูหนาว")}
+            title={t("Auto snows in December", "อัตโนมัติ: หิมะตกในเดือนธันวาคม")}
+            className={styles.segmented}
+          >
+            {WINTER_MODES.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                role="radio"
+                aria-checked={winter === mode}
+                data-winter-mode={mode}
+                onClick={() => setWinter(mode)}
+              >
+                {t(...WINTER_LABELS[mode])}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
