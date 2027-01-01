@@ -5,6 +5,10 @@ export type SiteSettings = {
   language: Language;
   /** Left out while automatic. */
   winter?: WinterMode;
+  /** Left out while on: whether the Live2D character is there. */
+  model?: false;
+  /** Left out while she does: whether the Live2D character looks at the cursor. */
+  followCursor?: false;
 };
 // Earlier settings saved automatic defaults; only explicit choices belong here.
 export const SETTINGS_KEY = "rynnie.site-settings.v2";
@@ -58,6 +62,8 @@ export function parseSettings(
       ...(isWinterMode(settings.winter) && settings.winter !== "auto"
         ? { winter: settings.winter }
         : {}),
+      ...(settings.model === false ? { model: false } : {}),
+      ...(settings.followCursor === false ? { followCursor: false } : {}),
     };
   } catch {
     return { language: fallback };

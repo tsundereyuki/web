@@ -11,6 +11,8 @@ import type {
 export type { Framing };
 
 export type Stage = Pick<Scene, "setToggles" | "setFraming" | "setPaused"> & {
+  /** Whether she looks at the pointer, as she does to begin with, or ahead. */
+  setFollowing: (following: boolean) => void;
   destroy: () => void;
 };
 
@@ -159,6 +161,7 @@ export async function createStage(
   const listeners = new AbortController();
   const listen = { signal: listeners.signal };
   let drag: { x: number; y: number } | undefined;
+  let following = true;
   window.addEventListener(
     "pointermove",
     ({ clientX: x, clientY: y }) => {
@@ -167,6 +170,7 @@ export async function createStage(
         drag = { x, y };
         return;
       }
+      if (!following) return;
       const box = host.getBoundingClientRect();
       look({ x: x - box.left, y: y - box.top });
     },
@@ -201,6 +205,10 @@ export async function createStage(
 
   return {
     ...controls,
+    setFollowing(next) {
+      following = next;
+      if (!following) look(null);
+    },
     destroy() {
       listeners.abort();
       observer.disconnect();

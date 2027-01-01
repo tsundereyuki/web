@@ -111,6 +111,10 @@ const SettingsContext = createContext<{
   setLanguage: (language: Language) => void;
   winter: WinterMode;
   setWinter: (winter: WinterMode) => void;
+  model: boolean;
+  setModel: (shown: boolean) => void;
+  followCursor: boolean;
+  setFollowCursor: (follow: boolean) => void;
   t: (english: string, thai: string) => string;
 } | null>(null);
 
@@ -143,6 +147,12 @@ export default function SiteSettingsProvider({
         winter: settings.winter ?? "auto",
         setWinter: (winter) =>
           updateSettings({ winter: winter === "auto" ? undefined : winter }),
+        model: settings.model ?? true,
+        setModel: (shown) =>
+          updateSettings({ model: shown ? undefined : false }),
+        followCursor: settings.followCursor ?? true,
+        setFollowCursor: (follow) =>
+          updateSettings({ followCursor: follow ? undefined : false }),
         // Every piece of text changes at once; animate it rather than jump.
         setLanguage: (language) =>
           withViewTransition(() => updateSettings({ language })),
@@ -184,6 +194,10 @@ export function LanguageOverride({
         setLanguage: () => {},
         winter: "auto",
         setWinter: () => {},
+        model: true,
+        setModel: () => {},
+        followCursor: true,
+        setFollowCursor: () => {},
         t: (english, thai) => (language === "th" ? thai : english),
       }}
     >

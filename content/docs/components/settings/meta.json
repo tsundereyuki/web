@@ -3,6 +3,7 @@
   "pages": [
     "index",
     "language-switcher",
+    "live2d-model",
     "localized-text",
     "site-settings-provider",
     "winter-mode"

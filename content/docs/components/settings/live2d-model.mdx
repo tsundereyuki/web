@@ -1,0 +1,29 @@
+---
+title: Live2D Model
+description: Whether the Live2D character is shown, and whether she follows the cursor.
+---
+
+## Purpose
+
+The Live2D character on Home turns her head and eyes toward the cursor, or toward a finger dragged on a touchscreen. Visitors can stop that, or turn her off.
+
+## Source
+
+- `components/navbar/settings-button.tsx` shows the settings.
+- `components/characters/live2d-mascot.tsx` loads her and passes the settings on.
+- `lib/l2d/stage.ts` follows the cursor.
+
+## Usage
+
+Open the settings from the profile picture in the navbar. Both settings are on by default, and turning one off is remembered:
+
+- **Model** shows the character. While it is off she isn't downloaded or drawn.
+- **Follow cursor** has her look at the cursor. While it is off she looks ahead. It only shows while the model is on.
+
+## Group
+
+Settings
+
+## Notes
+
+Chibis standing on her head go back to their places when she is turned off.

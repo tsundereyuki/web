@@ -15,6 +15,7 @@ import type { Callbacks } from "@/lib/l2d/scene";
 import type { Stage } from "@/lib/l2d/stage";
 import { savesData, whenIdle } from "@/lib/network";
 import { findTab } from "@/lib/tabs";
+import { useSiteSettings } from "../settings/site-settings-provider";
 import styles from "./live2d-mascot.module.css";
 import ModelStatus, { type Status } from "./model-status";
 
@@ -70,6 +71,7 @@ function Mascot() {
   const home = path === "/" && tab === "home";
   const [wanted, setWanted] = useState(home);
   if (home && !wanted) setWanted(true);
+  const { followCursor } = useSiteSettings();
   const host = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLSpanElement>(null);
   const [stage, setStage] = useState<Stage>();
@@ -136,6 +138,7 @@ function Mascot() {
   }, [wanted, rebuilds]);
 
   useEffect(() => stage?.setPaused(!home), [stage, home]);
+  useEffect(() => stage?.setFollowing(followCursor), [stage, followCursor]);
 
   return (
     <>
@@ -156,14 +159,18 @@ function Mascot() {
   );
 }
 
-/** The Live2D character at the bottom of Home (.mascot in live2d-mascot.module.css). */
+/**
+ * The Live2D character at the bottom of Home (.mascot in
+ * live2d-mascot.module.css). Turned off in the settings, she isn't loaded.
+ */
 export default function Live2dMascot() {
+  const { model } = useSiteSettings();
   const shown = useSyncExternalStore(
     subscribe,
     () => matchMedia(ROOMY).matches,
     () => false,
   );
-  return shown ? (
+  return shown && model ? (
     <Suspense fallback={null}>
       <Mascot />
     </Suspense>

@@ -67,9 +67,61 @@ export function SettingsButton({
   );
 }
 
-/** The site's settings, shown in the notch above the navigation: language, and winter mode in December. */
+function OnOffRow({
+  name,
+  label,
+  description,
+  on,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  description: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useSiteSettings();
+  return (
+    <div className={styles.settingsRow}>
+      <span>{label}</span>
+      <div
+        role="radiogroup"
+        aria-label={description}
+        className={styles.segmented}
+      >
+        {[true, false].map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            role="radio"
+            aria-checked={on === value}
+            data-setting={`${name}-${value ? "on" : "off"}`}
+            onClick={() => onChange(value)}
+          >
+            {value ? t("On", "เปิด") : t("Off", "ปิด")}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The site's settings, shown in the notch above the navigation: language, the
+ * Live2D character and whether she follows the cursor, and winter mode in December.
+ */
 export function SettingsPanel({ id }: { id: string }) {
-  const { language, setLanguage, winter, setWinter, t } = useSiteSettings();
+  const {
+    language,
+    setLanguage,
+    winter,
+    setWinter,
+    model,
+    setModel,
+    followCursor,
+    setFollowCursor,
+    t,
+  } = useSiteSettings();
   // The month is the visitor's, so it is only known in the browser.
   const winterSeason = useSyncExternalStore(
     subscribe,
@@ -105,6 +157,25 @@ export function SettingsPanel({ id }: { id: string }) {
           ))}
         </div>
       </div>
+      <OnOffRow
+        name="model"
+        label={t("Model", "โมเดล")}
+        description={t("Show the character", "แสดงตัวละคร")}
+        on={model}
+        onChange={setModel}
+      />
+      {model && (
+        <OnOffRow
+          name="follow-cursor"
+          label={t("Follow cursor", "มองตามเคอร์เซอร์")}
+          description={t(
+            "Character follows the cursor",
+            "ตัวละครมองตามเคอร์เซอร์",
+          )}
+          on={followCursor}
+          onChange={setFollowCursor}
+        />
+      )}
       {winterSeason && (
         <div className={styles.settingsRow}>
           <span>{t("Winter", "ฤดูหนาว")}</span>

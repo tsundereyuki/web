@@ -162,6 +162,31 @@ test("language controls, locale preferences, and ShapeGrid hover colors follow t
   });
   assert.equal(browser.document.documentElement.lang, "th");
   assert.equal(JSON.parse(entries.get(SETTINGS_KEY)!).language, "th");
+  const setting = (name: string) =>
+    browser.document.querySelector<HTMLButtonElement>(
+      `button[data-setting="${name}"]`,
+    )!;
+  const follow = (value: "on" | "off") => setting(`follow-cursor-${value}`);
+  assert.equal(follow("on").getAttribute("aria-checked"), "true");
+  await act(async () => follow("off").click());
+  assert.equal(follow("off").getAttribute("aria-checked"), "true");
+  assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)!), {
+    language: "th",
+    followCursor: false,
+  });
+  await act(async () => follow("on").click());
+  assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)!), { language: "th" });
+  assert.equal(setting("model-on").getAttribute("aria-checked"), "true");
+  await act(async () => setting("model-off").click());
+  assert.equal(setting("model-off").getAttribute("aria-checked"), "true");
+  assert.equal(follow("on"), null, "nothing to follow the cursor");
+  assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)!), {
+    language: "th",
+    model: false,
+  });
+  await act(async () => setting("model-on").click());
+  assert.ok(follow("on"));
+  assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)!), { language: "th" });
   const winter = (mode: string) =>
     browser.document.querySelector<HTMLButtonElement>(
       `button[data-winter-mode="${mode}"]`,

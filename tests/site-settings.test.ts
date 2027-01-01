@@ -34,6 +34,22 @@ test("explicit saved English preferences are preserved", () => {
   assert.deepEqual(parseSettings("{}"), { language: "en" });
 });
 
+test("only turning the character or her cursor following off is kept", () => {
+  assert.deepEqual(parseSettings('{"model":false}'), {
+    language: "en",
+    model: false,
+  });
+  assert.deepEqual(parseSettings('{"model":"no"}'), { language: "en" });
+  assert.deepEqual(parseSettings('{"followCursor":false}'), {
+    language: "en",
+    followCursor: false,
+  });
+  for (const value of ["true", "null", '"false"', "0"])
+    assert.deepEqual(parseSettings(`{"followCursor":${value}}`), {
+      language: "en",
+    });
+});
+
 test("language hashes accept Thai and English without consuming section anchors", () => {
   for (const hash of ["#th", "#TH", "#lang=th", "#%74h"])
     assert.equal(languageFromHash(hash), "th");
