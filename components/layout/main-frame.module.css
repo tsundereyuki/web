@@ -196,7 +196,8 @@
 
 /*
  * The Live2D character (live2d-mascot.tsx), from the chest up in the frame's
- * bottom right corner. Behind the pages' text, and never in the way of a click.
+ * bottom right corner, or its middle on phones. Behind the pages' text and the
+ * navbar, and never in the way of a click.
  */
 .mascot {
   position: fixed;
@@ -219,6 +220,15 @@
 @media (orientation: portrait) {
   .mascot {
     height: min(40svh, 60vw);
+  }
+}
+/* Phones: in the middle, between the bio and the navbar. iPads start at 744px. */
+@media (orientation: portrait) and (max-width: 743px) {
+  .mascot {
+    right: auto;
+    left: 50%;
+    height: min(36svh, 80vw);
+    translate: -50% 0;
   }
 }
 

@@ -3,6 +3,7 @@ import type {
   CubismInternalModel,
   Live2DModel,
 } from "untitled-pixi-live2d-engine/cubism";
+import { skipUnseen } from "./culling";
 import { loadModel } from "./load-model";
 import { ALWAYS_ON, CUBISM_CORE_URL, toggleTargets } from "./model";
 
@@ -20,6 +21,8 @@ export type Stage = {
 const PORTRAIT = { height: 0.42, top: -0.02 };
 const ZOOM = { min: 0.6, max: 4 };
 const BLINK_MS = 180;
+/** On phones and tablets, leaving the page time to scroll and answer taps. */
+const TOUCH_FPS = 30;
 
 let core: Promise<void> | undefined;
 
@@ -137,6 +140,7 @@ export async function createStage(
   host: HTMLElement,
   url: string,
   signal: AbortSignal,
+  onProgress?: (share: number) => void,
 ): Promise<Stage | undefined> {
   await loadCubismCore();
   const [pixi, live2d] = await Promise.all([
@@ -155,6 +159,7 @@ export async function createStage(
     autoDensity: true,
     resolution: Math.min(window.devicePixelRatio, 2),
   });
+  if (matchMedia("(pointer: coarse)").matches) app.ticker.maxFPS = TOUCH_FPS;
   const discard = () => app.destroy({ removeView: true }, { children: true });
   if (signal.aborted) {
     discard();
@@ -163,7 +168,7 @@ export async function createStage(
 
   let model: Live2DModel<CubismInternalModel>;
   try {
-    model = await loadModel(pixi, live2d, url, app.ticker);
+    model = await loadModel(pixi, live2d, url, app.ticker, onProgress);
   } catch (error) {
     discard();
     throw error;
@@ -205,6 +210,12 @@ export async function createStage(
   };
   layout();
   app.renderer.on("resize", layout);
+  skipUnseen(model.internalModel, () => ({
+    left: -model.x / model.scale.x,
+    top: -model.y / model.scale.y,
+    right: (app.screen.width - model.x) / model.scale.x,
+    bottom: (app.screen.height - model.y) / model.scale.y,
+  }));
 
   const listeners = new AbortController();
   const options = { signal: listeners.signal };

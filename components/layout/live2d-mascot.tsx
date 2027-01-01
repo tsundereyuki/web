@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Suspense,
@@ -13,23 +14,31 @@ import type { Stage } from "@/lib/l2d/stage";
 import { savesData, whenIdle } from "@/lib/network";
 import { findTab } from "@/lib/tabs";
 import styles from "./main-frame.module.css";
+import ModelStatus, { type Status } from "./model-status";
 
-/** Tablets, either way up, and larger. The smallest iPad is 744px wide. */
-const ROOMY = "(min-width: 744px) and (min-height: 500px)";
+/** All but phones on their side, where the bio fills the screen. */
+const ROOMY =
+  "(orientation: portrait), (min-width: 744px) and (min-height: 500px)";
 const subscribe = (update: () => void) => {
   const query = matchMedia(ROOMY);
   query.addEventListener("change", update);
   return () => query.removeEventListener("change", update);
 };
 const RETRY_MS = 5_000;
+/** How long the status stays once she is there, or has failed to load. */
+const DONE_MS = 2_000;
 
 /** Loads the model, once more if its host drops the first download. */
-async function load(host: HTMLElement, signal: AbortSignal) {
+async function load(
+  host: HTMLElement,
+  signal: AbortSignal,
+  onProgress: (share: number) => void,
+) {
   const [{ createStage }, { MODEL_URL, startingToggles }] = await Promise.all([
     import("@/lib/l2d/stage"),
     import("@/lib/l2d/model"),
   ]);
-  const create = () => createStage(host, MODEL_URL, signal);
+  const create = () => createStage(host, MODEL_URL, signal, onProgress);
   const stage = await create().catch(async () => {
     await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
     return signal.aborted ? undefined : create();
@@ -51,6 +60,7 @@ function Mascot() {
   if (home && !wanted) setWanted(true);
   const host = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>();
+  const [status, setStatus] = useState<Status>();
 
   useEffect(() => {
     // Not onSlowConnection(): the browser judges that by past waits, and her own
@@ -58,40 +68,61 @@ function Mascot() {
     if (!wanted || savesData()) return;
     const abort = new AbortController();
     let created: Stage | undefined;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    const finish = (result: "ready" | "failed") => {
+      setStatus(result);
+      hide = setTimeout(() => setStatus(undefined), DONE_MS);
+    };
+    const onProgress = (share: number) => {
+      // She still has to be set up once it's all there, so never 100.
+      if (!abort.signal.aborted) setStatus(Math.floor(share * 99));
+    };
     // The model is large, so the page comes first.
     const cancel = whenIdle(() => {
-      load(host.current!, abort.signal).then(
+      onProgress(0);
+      load(host.current!, abort.signal, onProgress).then(
         (loaded) => {
           if (abort.signal.aborted) return loaded?.destroy();
           created = loaded;
           setStage(loaded);
+          finish("ready");
         },
         // Decorative: the page is the same without her.
-        (error) => console.warn("The Live2D model didn't load:", error),
+        (error) => {
+          console.warn("The Live2D model didn't load:", error);
+          if (!abort.signal.aborted) finish("failed");
+        },
       );
     });
     return () => {
       cancel();
       abort.abort();
+      clearTimeout(hide);
       created?.destroy();
       setStage(undefined);
+      setStatus(undefined);
     };
   }, [wanted]);
 
   useEffect(() => stage?.setPaused(!home), [stage, home]);
 
   return (
-    <div
-      ref={host}
-      className={styles.mascot}
-      data-shown={(stage && home) || undefined}
-      data-snow-ignore
-      aria-hidden="true"
-    />
+    <>
+      <div
+        ref={host}
+        className={styles.mascot}
+        data-shown={(stage && home) || undefined}
+        data-snow-ignore
+        aria-hidden="true"
+      />
+      <AnimatePresence>
+        {home && status !== undefined && <ModelStatus status={status} />}
+      </AnimatePresence>
+    </>
   );
 }
 
-/** The Live2D character in Home's bottom right corner. Not on phones yet. */
+/** The Live2D character at the bottom of Home (.mascot in main-frame.module.css). */
 export default function Live2dMascot() {
   const shown = useSyncExternalStore(
     subscribe,
