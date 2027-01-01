@@ -356,7 +356,8 @@
    corners. Thin and see-through, to be there only when looked for. */
 .songProgress {
   position: absolute;
-  top: 0;
+  /* Clear of the accent line that runs along the edge (frame-line.tsx). */
+  top: 5px;
   /* Between the corners' widgets where there are any (corner-status.tsx). */
   right: calc(var(--corner-right, 0px) + var(--frame-radius));
   left: calc(var(--corner-left, 0px) + var(--frame-radius));
@@ -412,6 +413,54 @@
   pointer-events: none;
 }
 
+/*
+ * The accent line around the frame (frame-line.tsx, which cuts it to the
+ * frame's outline), over the border and what sits in it, under the chibis.
+ */
+.frameLine {
+  position: fixed;
+  z-index: 42;
+  top: var(--frame-top);
+  right: var(--frame-right);
+  bottom: var(--frame-bottom);
+  left: var(--frame-left);
+  overflow: hidden;
+  border-radius: var(--frame-radius);
+  background: color-mix(in srgb, var(--song-accent) 22%, transparent);
+  visibility: hidden;
+  pointer-events: none;
+}
+.frameLine[data-drawn] {
+  visibility: visible;
+}
+/* A small square scaled up to cover the frame at any angle: a gradient loses
+   nothing by it, and the layer stays small. */
+.frameLine span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 256px;
+  height: 256px;
+  margin: -128px 0 0 -128px;
+  background: conic-gradient(
+    transparent 55%,
+    var(--song-accent) 97%,
+    transparent
+  );
+  scale: calc(var(--reach, 0) / 256);
+  animation: frame-line-run 8s linear infinite;
+  will-change: transform;
+}
+@keyframes frame-line-run {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frameLine span {
+    display: none;
+  }
+}
 /*
  * Small links in the gap under the frame: "tsundereyuki" at its
  * bottom-left corner (.copyright) and "credits" at its bottom-right

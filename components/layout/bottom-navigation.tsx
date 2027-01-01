@@ -22,6 +22,7 @@ import Link from "./intent-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSiteSettings } from "../settings/site-settings-provider";
 import { findMorePage, MORE_HREF } from "../../lib/more-pages";
+import { frameBays } from "../../lib/frame-outline";
 import { findTab, tabHref } from "../../lib/tabs";
 import { SettingsButton, SettingsPanel } from "./settings-button";
 import styles from "./portfolio-navbar.module.css";
@@ -76,6 +77,7 @@ function Navigation({
   const [settle, setSettle] = useState(false);
   // Folds the names away after a click, until the pointer leaves the bar.
   const group = useRef<HTMLDivElement>(null);
+  useEffect(() => frameBays.add("bottom", group.current!), []);
   // The settings open inside the notch, above the navigation, which grows up
   // to hold them. Escape or a click outside the notch closes them.
   const [settingsOpen, setSettingsOpen] = useState(false);

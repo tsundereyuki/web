@@ -23,6 +23,12 @@ test("<lgbtq> shows the gender it's given, by bare prop or `gender`", () => {
   }
 });
 
+test("<lgbtq enby /> is non-binary by its short name", () => {
+  const html = renderToStaticMarkup(<Lgbtq enby />);
+  assert.match(html, /title="What Non-binary means"/);
+  assert.match(html, /data-preset="enby"[^>]*>enby<\/span>/);
+});
+
 test("<lgbtq> text replaces the name, and `static` stills the gradient", () => {
   const html = renderToStaticMarkup(
     <Lgbtq transgender static>

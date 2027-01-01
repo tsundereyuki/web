@@ -13,10 +13,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import usePortfolioStatus from "../../hooks/use-portfolio-status";
 import { flyHome, flyToCorner } from "../../lib/status/status-morph";
+import { frameBays } from "../../lib/frame-outline";
 import { findTab } from "../../lib/tabs";
 import DiscordIdentity from "./discord-identity";
 import SpotifyWidget from "./spotify-widget";
 import styles from "./corner-status.module.css";
+
+// The frame's accent line goes around each corner (layout/frame-line.tsx).
+const leftBay = (edge: HTMLSpanElement) => frameBays.add("top-left", edge);
+const rightBay = (edge: HTMLSpanElement) => frameBays.add("top-right", edge);
 
 const FADE = {
   initial: { opacity: 0 },
@@ -89,7 +94,12 @@ function Corners({
             data-side="left"
             {...FADE}
           >
-            <span className={styles.edge} data-morph-edge aria-hidden="true" />
+            <span
+              ref={leftBay}
+              className={styles.edge}
+              data-morph-edge
+              aria-hidden="true"
+            />
             <DiscordIdentity discord={discord} />
           </motion.div>
         )}
@@ -101,7 +111,12 @@ function Corners({
             aria-label="Live Spotify status"
             {...FADE}
           >
-            <span className={styles.edge} data-morph-edge aria-hidden="true" />
+            <span
+              ref={rightBay}
+              className={styles.edge}
+              data-morph-edge
+              aria-hidden="true"
+            />
             <SpotifyWidget
               compact
               corner

@@ -13,6 +13,7 @@ import { APIPage } from "../../../../components/docs/api-page";
 import DocsGithubInfo from "../../../../components/docs/docs-github-info";
 import DocsLink from "../../../../components/docs/docs-link";
 import Color from "../../../../components/mdx/color";
+import Dere from "../../../../components/mdx/dere";
 import Flag from "../../../../components/mdx/flag";
 import { Languages, Proglang } from "../../../../components/mdx/known-list";
 import Lgbtq from "../../../../components/mdx/lgbtq";
@@ -65,6 +66,7 @@ export default async function DocumentationPage({ params }: Props) {
             ),
             GithubInfo: DocsGithubInfo,
             Color,
+            Dere,
             Flag,
             Game,
             Languages,

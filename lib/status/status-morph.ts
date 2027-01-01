@@ -1,3 +1,5 @@
+import { frameBays } from "../frame-outline";
+
 /**
  * Moves the Discord profile and the song between Home and the corners they
  * sit in on every other page. The two places are separate copies of the same
@@ -69,11 +71,14 @@ const edgeScale = (edge: HTMLElement) => {
   const { transform } = getComputedStyle(edge);
   return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
 };
-const growEdge = (edge: HTMLElement, from: number, to: number) =>
-  edge.animate(
+const growEdge = (edge: HTMLElement, from: number, to: number) => {
+  const animation = edge.animate(
     { transform: [`scale(${from})`, `scale(${to})`] },
     { ...TIMING, fill: "forwards" },
   );
+  frameBays.moved();
+  return animation;
+};
 
 function stop(root: HTMLElement) {
   for (const animation of root.getAnimations({ subtree: true }))

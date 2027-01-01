@@ -59,7 +59,7 @@ class PreviewBoundary extends Component<
 
 /**
  * Markdown on the left, rendered on the right, with the site's custom tags
- * (`<color>`, `<lgbtq>`, `<Flag>`, `<Game>`, `<Location>`, `<Time>`).
+ * (`<color>`, `<lgbtq>`, `<dere>`, `<Flag>`, `<Game>`, `<Location>`, `<Time>`).
  * The text is kept in this browser.
  */
 export default function MdEditor() {

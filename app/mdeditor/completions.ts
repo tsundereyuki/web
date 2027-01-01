@@ -1,4 +1,5 @@
 import { PAGES } from "@/components/mdx/page-link";
+import { DERES } from "@/components/mdx/deres";
 import { IDENTITIES } from "@/components/mdx/identities";
 import { ALL_LANGUAGES } from "@/generated/languages";
 import { ALL_PROGRAMMING_LANGUAGES } from "@/generated/proglangs";
@@ -35,6 +36,12 @@ export const TAGS: Completion[] = [
     kind: "tag",
     detail: "identity term",
     insert: "<lgbtq ${nonbinary} />",
+  },
+  {
+    label: "dere",
+    kind: "tag",
+    detail: "anime dere type",
+    insert: "<dere ${tsundere} />",
   },
   {
     label: "Flag",
@@ -149,6 +156,11 @@ const ATTRIBUTES: Record<string, Completion[]> = {
   lgbtq: [
     ...identities.map(flagWord("identity")),
     attr("name", "identity"),
+    STATIC,
+  ],
+  dere: [
+    ...Object.keys(DERES).map(flagWord("dere type")),
+    attr("type", "dere type"),
     STATIC,
   ],
   Flag: [...identities.map(flagWord("identity")), attr("name", "identity")],

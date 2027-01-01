@@ -128,7 +128,7 @@
 
 .bio strong,
 .bio a,
-.bio [data-flag-text] {
+.bio [data-term-text] {
   color: var(--text);
   font-weight: 500;
 }
@@ -139,7 +139,7 @@
  * lines.
  */
 .bio a,
-.bio [data-flag-text],
+.bio [data-term-text],
 .bio :global(.time-tag) {
   margin-inline: 1px;
   padding: 1px 5px;
@@ -155,7 +155,7 @@
 }
 
 .bio a:hover,
-.bio [data-flag-text]:hover,
+.bio [data-term-text]:hover,
 .bio :global(.time-tag):hover {
   background: rgb(255 255 255 / 12%);
 }

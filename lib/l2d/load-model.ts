@@ -1,4 +1,3 @@
-import type { Renderer, Ticker } from "pixi.js";
 import type {
   CubismInternalModel,
   CubismModelSettings,
@@ -6,12 +5,8 @@ import type {
 } from "untitled-pixi-live2d-engine/cubism";
 import { openFiles } from "./files";
 
-type Pixi = typeof import("pixi.js");
 type Live2D = typeof import("untitled-pixi-live2d-engine/cubism");
 
-const MASK_SIZE = 1024;
-/** About two frames. */
-const UPLOAD_GAP_MS = 32;
 /** For its progress: streamed as it is, the .moc3 comes without its length. */
 const MOC_BYTES = 26_004_992;
 
@@ -33,31 +28,15 @@ export const loadMoc: Live2D["Live2DLoader"]["middlewares"][number] = async (
 };
 
 /**
- * Hands the textures to the graphics card one by one, with time for the page
- * in between: all in one frame, they freeze it. Their decoded copies, 16 MB
- * each, are freed along the way.
- */
-export async function uploadTextures(
-  renderer: Renderer,
-  model: Live2DModel<CubismInternalModel>,
-) {
-  for (const { source } of model.textures) {
-    renderer.texture.initSource(source);
-    (source.resource as ImageBitmap).close();
-    await new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS));
-  }
-}
-
-/**
  * Loads the model at `url`, whose .moc3 and textures come scrambled. They are
  * handed over in memory: an object URL would list the real files in the
- * browser's tools again. `onProgress` gets the share downloaded, from 0 to 1.
+ * browser's tools again. Its textures come apart from it, for createRenderer(),
+ * at most `textureSize` wide. `onProgress` gets the share downloaded, from 0 to 1.
  */
 export async function loadModel(
-  pixi: Pixi,
   live2d: Live2D,
   url: string,
-  ticker: Ticker,
+  textureSize: number,
   onProgress?: (share: number) => void,
 ) {
   const { middlewares } = live2d.Live2DLoader;
@@ -90,35 +69,21 @@ export async function loadModel(
   mocs.set(settings, moc);
   const textures = Promise.all(
     files.map(async (file) => {
-      const resource = await downloads.image(file);
+      const image = await downloads.image(file, textureSize);
       images++;
       report();
-      const source = new pixi.ImageSource({
-        resource,
-        alphaMode: "premultiply-alpha-on-upload",
-      });
-      // Pixi would drop it while she's paused, but by then the image it would
-      // need to upload it again is gone (uploadTextures).
-      source.autoGarbageCollect = false;
-      return new pixi.Texture({ source });
+      return image;
     }),
   );
   const [model, loaded] = await Promise.all([
     live2d.Live2DModel.from(settings, {
       autoFocus: false,
       autoHitTest: false,
-      ticker,
-      // On, every masked part (174 here) gets a render target switch of its own
-      // each frame, which phones are slow at. Off, they share a few.
-      useHighPrecisionMask: false,
+      autoUpdate: false,
     }) as Promise<Live2DModel<CubismInternalModel>>,
     textures,
     // Or its failure would only be noticed once the engine asks for it.
     moc,
   ]).finally(downloads.close);
-  model.textures = loaded;
-  // Each channel holds up to 3 by 3 masks, so a mask still gets more than the 256px
-  // it would have had to itself.
-  model.internalModel.renderer.setClippingMaskBufferSize(MASK_SIZE);
-  return model;
+  return { model, textures: loaded };
 }

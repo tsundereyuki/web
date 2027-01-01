@@ -1,0 +1,58 @@
+---
+title: dere
+description: Any anime dere type with its heart and name, explained in a dialog.
+---
+
+## Usage
+
+```mdx
+<dere tsundere />
+<dere type="yandere" />
+<dere kuudere>kuu</dere>
+```
+
+Renders as <dere tsundere />, <dere type="yandere" /> and <dere kuudere>kuu</dere>.
+
+Each one shows a two-colored heart and the type's name in the same colors. Clicking it opens a dialog with what the word is made of and a short summary, crediting its source at the bottom, in the site's language (English or Thai).
+
+## Props
+
+| Prop                    | Description                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| _(bare name)_ or `type` | Which type to show, from the list below. Case and dashes are ignored. Without one, it's `deredere`. |
+| children                | Text to show instead of the type's name.                                                            |
+| `direction`             | The gradient's direction, as on [`<color>`](./color).                                               |
+| `static`                | Keeps the gradient still.                                                                           |
+
+An unknown `type` renders nothing.
+
+## Types
+
+| Name       | Preview                  | Dialog title |
+| ---------- | ------------------------ | ------------ |
+| `tsundere` | <dere tsundere static /> | Tsundere     |
+| `yandere`  | <dere yandere static />  | Yandere      |
+| `kuudere`  | <dere kuudere static />  | Kuudere      |
+| `dandere`  | <dere dandere static />  | Dandere      |
+| `deredere` | <dere deredere static /> | Deredere     |
+| `himedere` | <dere himedere static /> | Himedere     |
+| `oujidere` | <dere oujidere static /> | Oujidere     |
+| `kamidere` | <dere kamidere static /> | Kamidere     |
+| `bakadere` | <dere bakadere static /> | Bakadere     |
+| `hajidere` | <dere hajidere static /> | Hajidere     |
+| `hinedere` | <dere hinedere static /> | Hinedere     |
+| `goudere`  | <dere goudere static />  | Goudere      |
+| `mayadere` | <dere mayadere static /> | Mayadere     |
+| `undere`   | <dere undere static />   | Undere       |
+| `sadodere` | <dere sadodere static /> | Sadodere     |
+| `darudere` | <dere darudere static /> | Darudere     |
+| `shundere` | <dere shundere static /> | Shundere     |
+| `utsudere` | <dere utsudere static /> | Utsudere     |
+| `dorodere` | <dere dorodere static /> | Dorodere     |
+| `nyandere` | <dere nyandere static /> | Nyandere     |
+
+Add more in `DERES` in `components/mdx/deres.ts`: a name, where the word comes from, the summary in English and Thai, its source and the heart's two colors.
+
+## Source
+
+`components/mdx/dere.tsx` and `components/mdx/deres.ts`.

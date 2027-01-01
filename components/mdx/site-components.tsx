@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import IntentLink from "@/components/layout/intent-link";
 import Color from "./color";
+import Dere from "./dere";
 import Flag from "./flag";
 import Game from "./game";
 import { Languages, Proglang } from "./known-list";
@@ -19,6 +20,9 @@ export const siteMdxComponents = {
   // `<lgbtq />`, `<lgbtq nonbinary />`, `<lgbtq gender="genderfluid" />`: a
   // flag and its identity's name in its colors (renamed like `<color>`).
   Lgbtq,
+  // `<dere tsundere />`, `<dere type="yandere" />`: a dere type from anime with
+  // its heart, opening what it means (renamed like `<color>`).
+  Dere,
   // `<Game name="Celeste" />`, `<Game steam="504230" />`: a game's icon and
   // name, opening its info from IGDB, RAWG and Steam.
   Game,

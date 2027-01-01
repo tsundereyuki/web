@@ -4,6 +4,7 @@ type Node = { type: string; name?: string | null; children?: Node[] };
 const RENAMES: Record<string, string> = {
   color: "Color",
   lgbtq: "Lgbtq",
+  dere: "Dere",
   game: "Game",
   names: "Names",
   page: "PageLink",

@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { frameBays } from "@/lib/frame-outline";
 import { Spinner } from "@/components/ui/spinner";
 import styles from "./model-status.module.css";
 
@@ -42,7 +43,11 @@ export default function ModelStatus({ status }: { status: Status }) {
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     measure();
-    return () => observer.disconnect();
+    const closeBay = frameBays.add("bottom-right", element);
+    return () => {
+      observer.disconnect();
+      closeBay();
+    };
   }, []);
 
   return (

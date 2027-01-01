@@ -1,17 +1,13 @@
-import type { FileReply, FileRequest } from "./files";
-import { unscrambled } from "./unscramble";
+import { getFile, type FileReply, type FileRequest } from "./files";
 
 // Typed for a page, whose postMessage takes an origin.
 const reply = (message: FileReply, transfer: Transferable[] = []) =>
   postMessage(message, { transfer });
 
 addEventListener("message", async (event: MessageEvent<FileRequest>) => {
-  const { url, image } = event.data;
+  const { url } = event.data;
   try {
-    const response = await unscrambled(url, (bytes) => reply({ url, bytes }));
-    const file = image
-      ? await createImageBitmap(await response.blob())
-      : await response.arrayBuffer();
+    const file = await getFile(event.data, (bytes) => reply({ url, bytes }));
     reply({ url, file }, [file]);
   } catch (error) {
     reply({ url, error: String(error) });

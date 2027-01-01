@@ -16,6 +16,18 @@ export type IdentityInfo = {
 
 const entry = (term: string) => `https://en.pronouns.page/terminology#${term}`;
 
+const NONBINARY = {
+  name: { en: "Non-binary", th: "นอนไบนารี (Non-binary)" },
+  word: "non-binary",
+  aka: { en: "Also: nonbinary, enby", th: "หรือเรียกว่า nonbinary, enby" },
+  summary: {
+    en: "Non-binary describes genders outside the man–woman binary: someone who isn't only, strictly or entirely a man or a woman. It's both a gender of its own and an umbrella for many others.",
+    th: "นอนไบนารีหมายถึงเพศที่อยู่นอกกรอบชาย–หญิง คือคนที่ไม่ได้เป็นชายหรือหญิงเพียงอย่างเดียว อย่างเคร่งครัด หรือทั้งหมด ใช้ได้ทั้งในฐานะเพศหนึ่งโดยตัวเอง และเป็นคำร่มที่ครอบคลุมเพศอื่นอีกมากมาย",
+  },
+  href: entry("nonbinary"),
+  stripes: ["#fcf434", "#ffffff", "#9c59d1", "#2c2c2c"],
+} as const satisfies IdentityInfo;
+
 /**
  * Every identity a flag, a `<color>` preset and `<lgbtq>` know, from
  * pronouns.page's dictionary of queer terminology. Add one here and all three
@@ -37,17 +49,9 @@ export const IDENTITIES = {
     // The six-stripe rainbow flag.
     stripes: ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24408e", "#732982"],
   },
-  nonbinary: {
-    name: { en: "Non-binary", th: "นอนไบนารี (Non-binary)" },
-    word: "non-binary",
-    aka: { en: "Also: nonbinary, enby", th: "หรือเรียกว่า nonbinary, enby" },
-    summary: {
-      en: "Non-binary describes genders outside the man–woman binary: someone who isn't only, strictly or entirely a man or a woman. It's both a gender of its own and an umbrella for many others.",
-      th: "นอนไบนารีหมายถึงเพศที่อยู่นอกกรอบชาย–หญิง คือคนที่ไม่ได้เป็นชายหรือหญิงเพียงอย่างเดียว อย่างเคร่งครัด หรือทั้งหมด ใช้ได้ทั้งในฐานะเพศหนึ่งโดยตัวเอง และเป็นคำร่มที่ครอบคลุมเพศอื่นอีกมากมาย",
-    },
-    href: entry("nonbinary"),
-    stripes: ["#fcf434", "#ffffff", "#9c59d1", "#2c2c2c"],
-  },
+  nonbinary: NONBINARY,
+  // The same identity by its short name.
+  enby: { ...NONBINARY, word: "enby" },
   genderfluid: {
     name: { en: "Genderfluid", th: "เจนเดอร์ฟลูอิด (Genderfluid)" },
     word: "genderfluid",
@@ -272,24 +276,33 @@ export const isIdentity = (name: string): name is Identity =>
   Object.hasOwn(IDENTITIES, name);
 
 /**
- * Finds the identity named by `name`, or by a bare prop (`<Flag nonbinary />`),
- * ignoring case, dashes and "+" so "Non-Binary" and "LGBTQ+" work too.
+ * Finds the entry of `table` named by `name`, or by a bare prop
+ * (`<Flag nonbinary />`, `<dere tsundere />`), ignoring case, dashes and "+"
+ * so "Non-Binary" and "LGBTQ+" work too.
  */
-export function identityFrom(
+export function termFrom<Key extends string>(
+  table: Record<Key, unknown>,
   name: string | undefined,
   props: Record<string, unknown>,
-): Identity | undefined {
+): Key | undefined {
   const normalize = (value: string) =>
     value.toLowerCase().replace(/[-_\s+]/g, "");
+  const isKey = (key: string): key is Key => Object.hasOwn(table, key);
   if (name) {
     const key = normalize(name);
-    return isIdentity(key) ? key : undefined;
+    return isKey(key) ? key : undefined;
   }
   return Object.keys(props)
     .filter((prop) => props[prop] === true)
     .map(normalize)
-    .find(isIdentity);
+    .find(isKey);
 }
+
+/** The identity named by `name` or by a bare prop. */
+export const identityFrom = (
+  name: string | undefined,
+  props: Record<string, unknown>,
+) => termFrom(IDENTITIES, name, props);
 
 /** True for black and near-black greys, which vanish against the dark page. */
 function isDarkNeutral(hex: string) {

@@ -1,4 +1,5 @@
 import Live2dMascot from "./live2d-mascot";
+import FrameLine from "./frame-line";
 import LoadingProgress from "./loading-progress";
 import UnitChibis from "./unit-chibis";
 import WinterSnow from "./winter-snow";
@@ -6,7 +7,7 @@ import CreditsDialog from "./credits-dialog";
 import styles from "./main-frame.module.css";
 
 /**
- * What sits on the frame (site-frame.tsx): its border, the snow, the
+ * What sits on the frame (site-frame.tsx): its border and accent line, the snow, the
  * characters and the links under it.
  */
 export default function MainFrame() {
@@ -19,6 +20,7 @@ export default function MainFrame() {
         <LoadingProgress />
         <WinterSnow />
       </div>
+      <FrameLine />
       <UnitChibis />
       {/* In the gap under the frame: the GitHub name at its bottom-left
           corner, the credits at its bottom-right. */}

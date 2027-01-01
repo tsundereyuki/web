@@ -1,0 +1,58 @@
+---
+title: dere
+description: ประเภทเดเระจากอนิเมะ พร้อมหัวใจ ชื่อ และคำอธิบายในหน้าต่างป๊อปอัป
+---
+
+## วิธีใช้
+
+```mdx
+<dere tsundere />
+<dere type="yandere" />
+<dere kuudere>kuu</dere>
+```
+
+จะแสดงเป็น <dere tsundere />, <dere type="yandere" /> และ <dere kuudere>kuu</dere>
+
+แต่ละอันแสดงหัวใจสองสีและชื่อประเภทในสีเดียวกัน เมื่อคลิกจะเปิดหน้าต่างที่บอกที่มาของคำและสรุปสั้น ๆ พร้อมเครดิตแหล่งที่มาไว้ด้านล่าง เป็นภาษาเดียวกับเว็บ (อังกฤษหรือไทย)
+
+## Props
+
+| Prop                  | คำอธิบาย                                                                   |
+| --------------------- | ------------------------------------------------------------------------- |
+| _(ชื่อเปล่า)_ หรือ `type` | ประเภทที่จะแสดง จากรายการด้านล่าง ไม่สนตัวพิมพ์เล็กใหญ่และขีด ถ้าไม่ใส่จะเป็น `deredere` |
+| ข้อความข้างใน           | ข้อความที่จะแสดงแทนชื่อประเภท                                                  |
+| `direction`           | ทิศของไล่สี เหมือนใน [`<color>`](./color)                                     |
+| `static`              | ให้ไล่สีอยู่นิ่ง                                                                 |
+
+ถ้า `type` ไม่รู้จัก จะไม่แสดงอะไร
+
+## ประเภทที่มี
+
+| ชื่อ         | ตัวอย่าง                   | หัวข้อในหน้าต่าง          |
+| ---------- | ------------------------ | --------------------- |
+| `tsundere` | <dere tsundere static /> | ซึนเดเระ (Tsundere)    |
+| `yandere`  | <dere yandere static />  | ยันเดเระ (Yandere)     |
+| `kuudere`  | <dere kuudere static />  | คูเดเระ (Kuudere)      |
+| `dandere`  | <dere dandere static />  | ดันเดเระ (Dandere)     |
+| `deredere` | <dere deredere static /> | เดเระเดเระ (Deredere) |
+| `himedere` | <dere himedere static /> | ฮิเมะเดเระ (Himedere)  |
+| `oujidere` | <dere oujidere static /> | โอจิเดเระ (Oujidere)   |
+| `kamidere` | <dere kamidere static /> | คามิเดเระ (Kamidere)   |
+| `bakadere` | <dere bakadere static /> | บากะเดเระ (Bakadere)  |
+| `hajidere` | <dere hajidere static /> | ฮาจิเดเระ (Hajidere)   |
+| `hinedere` | <dere hinedere static /> | ฮิเนะเดเระ (Hinedere)  |
+| `goudere`  | <dere goudere static />  | โกเดเระ (Goudere)     |
+| `mayadere` | <dere mayadere static /> | มายาเดเระ (Mayadere)  |
+| `undere`   | <dere undere static />   | อุนเดเระ (Undere)      |
+| `sadodere` | <dere sadodere static /> | ซาโดเดเระ (Sadodere)  |
+| `darudere` | <dere darudere static /> | ดารุเดเระ (Darudere)   |
+| `shundere` | <dere shundere static /> | ชุนเดเระ (Shundere)    |
+| `utsudere` | <dere utsudere static /> | อุตสึเดเระ (Utsudere)   |
+| `dorodere` | <dere dorodere static /> | โดโรเดเระ (Dorodere)  |
+| `nyandere` | <dere nyandere static /> | เนียนเดเระ (Nyandere)  |
+
+เพิ่มได้ใน `DERES` ใน `components/mdx/deres.ts` โดยใส่ชื่อ ที่มาของคำ สรุปภาษาอังกฤษและไทย แหล่งที่มา และสีสองสีของหัวใจ
+
+## ซอร์สโค้ด
+
+`components/mdx/dere.tsx` และ `components/mdx/deres.ts`

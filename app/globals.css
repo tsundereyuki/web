@@ -429,11 +429,12 @@
 }
 
 /*
- * Every markdown tag that opens a dialog (<Flag>, <lgbtq>, <Location>,
+ * Every markdown tag that opens a dialog (<Flag>, <lgbtq>, <dere>, <Location>,
  * <game>, <names>), and <page> links, sit on a soft background, wherever it's used
  * (the home bio's own, more specific rules still win there).
  */
 [data-flag-link],
+[data-dere-link],
 [data-location],
 [data-game],
 [data-names-link],
@@ -451,84 +452,10 @@
 }
 
 [data-flag-link]:hover,
+[data-dere-link]:hover,
 [data-location]:hover,
 [data-game]:hover,
 [data-names-link]:hover,
 [data-page-link]:hover {
   background: rgb(255 255 255 / 12%);
-}
-
-/*
- * Their borders take the color of their text. Text in a <color> draws the
- * border itself, so a gradient goes around the whole tag, flowing in step with
- * the letters. Drawn as an overlay, so it takes no room in the line.
- */
-:is(
-  [data-flag-link],
-  [data-location],
-  [data-game],
-  [data-names-link],
-  [data-page-link],
-  .time-tag
-) {
-  position: relative;
-}
-:is(
-    [data-flag-link],
-    [data-location],
-    [data-game],
-    [data-names-link],
-    [data-page-link],
-    .time-tag
-  ):not(:has([data-color]))::after,
-:is(
-    [data-flag-link],
-    [data-location],
-    [data-game],
-    [data-names-link],
-    [data-page-link],
-    .time-tag
-  )
-  [data-color]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  opacity: 0.5;
-  pointer-events: none;
-}
-:is(
-    [data-flag-link],
-    [data-location],
-    [data-game],
-    [data-names-link],
-    [data-page-link],
-    .time-tag
-  )
-  [data-color="gradient"]::after {
-  padding: 1px;
-  border: 0;
-  background-image: inherit;
-  background-size: inherit;
-  /* Only the 1px ring of padding is kept. */
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-:is(
-    [data-flag-link],
-    [data-location],
-    [data-game],
-    [data-names-link],
-    [data-page-link],
-    .time-tag
-  )
-  [data-color="gradient"][data-animated]::after {
-  animation: color-gradient-flow 6s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-color="gradient"][data-animated]::after {
-    animation: none !important;
-  }
 }
